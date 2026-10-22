@@ -25,11 +25,12 @@ import 'package:wms_app/src/presentation/providers/db/models/response_products_m
 import 'package:wms_app/src/presentation/views/recepcion/models/response_lotes_product_model.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/models/picking_batch_model.dart';
 import 'package:collection/collection.dart'; // Importa esta librería
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'conteo_event.dart';
 part 'conteo_state.dart';
 
-class ConteoBloc extends Bloc<ConteoEvent, ConteoState> {
+class ConteoBloc extends Bloc<ConteoEvent, ConteoState> with SafeBlocMixin<ConteoEvent, ConteoState> {
   final ConteoRepository _repository = ConteoRepository();
   //*base de datos
   DataBaseSqlite db = DataBaseSqlite();

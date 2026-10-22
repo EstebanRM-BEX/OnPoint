@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:wms_app/core/services/interfaces/i_websocket_service.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'websocket_event.dart';
 part 'websocket_state.dart';
 
 /// Gestiona el estado de la conexión WebSocket y los mensajes en tiempo real.
 @injectable
-class WebSocketBloc extends Bloc<WebSocketEvent, WebSocketState> {
+class WebSocketBloc extends Bloc<WebSocketEvent, WebSocketState> with SafeBlocMixin<WebSocketEvent, WebSocketState> {
   final IWebSocketService webSocketService;
   late StreamSubscription _messageSubscription;
   late StreamSubscription _statusSubscription;

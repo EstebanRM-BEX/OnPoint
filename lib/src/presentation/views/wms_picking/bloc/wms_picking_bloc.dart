@@ -16,11 +16,12 @@ import 'package:wms_app/src/presentation/views/wms_picking/models/product_templa
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:meta/meta.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'wms_picking_event.dart';
 part 'wms_picking_state.dart';
 
-class WMSPickingBloc extends Bloc<PickingEvent, PickingState> {
+class WMSPickingBloc extends Bloc<PickingEvent, PickingState> with SafeBlocMixin<PickingEvent, PickingState> {
   //*batchs
   List<BatchsModel> listOfBatchs = [];
   // Encabezados secuencia_wms / placa_wms de la última respuesta de /batchs.

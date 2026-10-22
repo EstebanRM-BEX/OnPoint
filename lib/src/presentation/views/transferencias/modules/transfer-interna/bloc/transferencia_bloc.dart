@@ -20,11 +20,12 @@ import 'package:wms_app/src/presentation/views/transferencias/data/transferencia
 import 'package:wms_app/src/presentation/views/transferencias/models/requets_transfer_model.dart';
 import 'package:wms_app/src/presentation/views/transferencias/models/response_transferencias.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/models/picking_batch_model.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'transferencia_event.dart';
 part 'transferencia_state.dart';
 
-class TransferenciaBloc extends Bloc<TransferenciaEvent, TransferenciaState> {
+class TransferenciaBloc extends Bloc<TransferenciaEvent, TransferenciaState> with SafeBlocMixin<TransferenciaEvent, TransferenciaState> {
   //*controller de busqueda
   TextEditingController searchControllerTransfer = TextEditingController();
   TextEditingController segundaUnidadController = TextEditingController();

@@ -24,11 +24,12 @@ import 'package:wms_app/src/presentation/views/wms_packing/models/sen_packing_re
 import 'package:wms_app/src/presentation/views/wms_packing/models/un_packing_request.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/models/BatchWithProducts_model.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/models/picking_batch_model.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'wms_packing_event.dart';
 part 'wms_packing_state.dart';
 
-class WmsPackingBloc extends Bloc<WmsPackingEvent, WmsPackingState> {
+class WmsPackingBloc extends Bloc<WmsPackingEvent, WmsPackingState> with SafeBlocMixin<WmsPackingEvent, WmsPackingState> {
   String scannedValue1 = '';
   String scannedValue2 = '';
   String scannedValue3 = '';

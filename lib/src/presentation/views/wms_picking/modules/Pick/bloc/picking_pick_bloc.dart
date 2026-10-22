@@ -27,11 +27,12 @@ import 'package:wms_app/src/presentation/views/wms_picking/modules/Pick/data/pic
 import 'package:wms_app/src/presentation/views/wms_picking/modules/Pick/models/PickhWithProducts_model.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/modules/Pick/models/response_pick_done_id_model.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/modules/Pick/models/response_pick_model.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'picking_pick_event.dart';
 part 'picking_pick_state.dart';
 
-class PickingPickBloc extends Bloc<PickingPickEvent, PickingPickState> {
+class PickingPickBloc extends Bloc<PickingPickEvent, PickingPickState> with SafeBlocMixin<PickingPickEvent, PickingPickState> {
   PickingPickRepository pickingPickRepository = PickingPickRepository();
 
   List<ResultPick> listOfPick = [];

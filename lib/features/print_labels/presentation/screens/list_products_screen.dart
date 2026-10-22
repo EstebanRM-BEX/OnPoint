@@ -174,6 +174,7 @@ class _PrintLabelsProductsScreenState extends State<PrintLabelsProductsScreen> {
                                 // ids expandidos según la cantidad de cada uno
                                 resIds: bloc.expandedResIds,
                                 companyId: 1,
+                                modulo: 'product.product',
                                 onPrintSuccess: () =>
                                     bloc.add(ClearSelectedProductsEvent()),
                               );

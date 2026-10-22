@@ -19,6 +19,7 @@ import 'package:wms_app/features/packing_pedido/domain/usecases/marcar_ubicacion
 import 'package:wms_app/features/packing_pedido/domain/usecases/separar_producto_usecase.dart';
 import 'package:wms_app/features/packing_pedido/presentation/bloc/common/packing_operacion.dart';
 import 'package:wms_app/features/user/domain/entities/user_novelty.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'packing_scan_event.dart';
 part 'packing_scan_state.dart';
@@ -27,7 +28,7 @@ part 'packing_scan_state.dart';
 /// (completa o parcial con novedad) o dividir. Si el producto maneja
 /// temperatura, al terminar queda pendiente registrarla.
 @injectable
-class PackingScanBloc extends Bloc<PackingScanEvent, PackingScanState> {
+class PackingScanBloc extends Bloc<PackingScanEvent, PackingScanState> with SafeBlocMixin<PackingScanEvent, PackingScanState> {
   final GetBarcodesProductoPackUseCase getBarcodes;
   final GetConfigPackingUseCase getConfig;
   final GetNovedadesPackUseCase getNovedades;

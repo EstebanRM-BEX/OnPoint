@@ -22,12 +22,13 @@ import '../../../../core/utils/prefs/pref_utils.dart';
 import '../../../../src/presentation/providers/db/database.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 export 'user_event.dart';
 export 'user_state.dart';
 
 @injectable
-class UserBloc extends Bloc<UserEvent, UserState> {
+class UserBloc extends Bloc<UserEvent, UserState> with SafeBlocMixin<UserEvent, UserState> {
   final GetUserConfiguration getUserConfiguration;
   final GetDeviceInfo getDeviceInfo;
   final GetUserLocations getUserLocations;

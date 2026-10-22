@@ -4,12 +4,13 @@ import 'package:injectable/injectable.dart';
 import '../../../domain/entities/lote_producto.dart';
 import '../../../domain/usecases/crear_lote_producto_use_case.dart';
 import '../../../domain/usecases/get_lotes_producto_use_case.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'lote_producto_event.dart';
 part 'lote_producto_state.dart';
 
 @injectable
-class LoteProductoBloc extends Bloc<LoteProductoEvent, LoteProductoState> {
+class LoteProductoBloc extends Bloc<LoteProductoEvent, LoteProductoState> with SafeBlocMixin<LoteProductoEvent, LoteProductoState> {
   final GetLotesProductoUseCase getLotesProductoUseCase;
   final CrearLoteProductoUseCase crearLoteProductoUseCase;
 

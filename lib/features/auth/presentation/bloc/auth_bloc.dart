@@ -2,13 +2,14 @@ import 'package:bloc/bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:wms_app/core/usecases/usecase.dart';
 import 'package:wms_app/features/auth/domain/usecases/validate_session.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
 
 /// BLoC para gestionar la autenticación y validación de sesión
 @injectable
-class AuthBloc extends Bloc<AuthEvent, AuthState> {
+class AuthBloc extends Bloc<AuthEvent, AuthState> with SafeBlocMixin<AuthEvent, AuthState> {
   final ValidateSession validateSession;
 
   AuthBloc({required this.validateSession}) : super(AuthInitial()) {

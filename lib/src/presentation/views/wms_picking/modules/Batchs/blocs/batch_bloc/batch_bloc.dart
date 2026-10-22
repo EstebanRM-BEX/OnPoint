@@ -23,11 +23,12 @@ import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:flutter/material.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/models/submeuelle_model.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'batch_event.dart';
 part 'batch_state.dart';
 
-class BatchBloc extends Bloc<BatchEvent, BatchState> {
+class BatchBloc extends Bloc<BatchEvent, BatchState> with SafeBlocMixin<BatchEvent, BatchState> {
   //variable para el type de picking
   String typePicking = '';
 

@@ -26,11 +26,12 @@ import 'package:wms_app/src/presentation/views/recepcion/models/response_lotes_p
 import 'package:wms_app/src/presentation/views/recepcion/models/response_temp_ia_model.dart';
 import 'package:wms_app/src/presentation/views/recepcion/models/response_validate_model.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/models/picking_batch_model.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'recepcion_event.dart';
 part 'recepcion_state.dart';
 
-class RecepcionBloc extends Bloc<RecepcionEvent, RecepcionState> {
+class RecepcionBloc extends Bloc<RecepcionEvent, RecepcionState> with SafeBlocMixin<RecepcionEvent, RecepcionState> {
   //*listado de entradas
   List<ResultEntrada> listOrdenesCompra = [];
   List<ResultEntrada> listFiltersOrdenesCompra = [];

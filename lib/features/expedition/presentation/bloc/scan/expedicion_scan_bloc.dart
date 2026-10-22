@@ -9,6 +9,7 @@ import 'package:wms_app/features/expedition/domain/usecases/deshacer_paquete_use
 import 'package:wms_app/features/expedition/domain/usecases/validar_item_suelto_usecase.dart';
 import 'package:wms_app/features/expedition/domain/usecases/validar_multiple_usecase.dart';
 import 'package:wms_app/features/expedition/domain/usecases/validar_paquete_usecase.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'expedicion_scan_event.dart';
 part 'expedicion_scan_state.dart';
@@ -19,7 +20,7 @@ part 'expedicion_scan_state.dart';
 /// ok, actualiza is_validate en SQLite para mover el ítem entre "Por hacer"
 /// y "Listo".
 @injectable
-class ExpedicionScanBloc extends Bloc<ExpedicionScanEvent, ExpedicionScanState> {
+class ExpedicionScanBloc extends Bloc<ExpedicionScanEvent, ExpedicionScanState> with SafeBlocMixin<ExpedicionScanEvent, ExpedicionScanState> {
   final ValidarPaqueteUseCase validarPaqueteUseCase;
   final ValidarItemSueltoUseCase validarItemSueltoUseCase;
   final ValidarMultipleUseCase validarMultipleUseCase;

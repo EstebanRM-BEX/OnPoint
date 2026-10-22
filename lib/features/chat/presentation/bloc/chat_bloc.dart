@@ -10,6 +10,7 @@ import 'package:wms_app/features/chat/domain/usecases/get_conversations.dart';
 import 'package:wms_app/features/chat/domain/usecases/get_current_user.dart';
 import 'package:wms_app/features/chat/domain/usecases/get_messages.dart';
 import 'package:wms_app/features/chat/domain/usecases/send_message.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'chat_event.dart';
 part 'chat_state.dart';
@@ -18,7 +19,7 @@ part 'chat_state.dart';
 /// único estado inmutable. Es un singleton global: la burbuja lee el badge y
 /// el diálogo comparte la misma instancia.
 @injectable
-class ChatBloc extends Bloc<ChatEvent, ChatState> {
+class ChatBloc extends Bloc<ChatEvent, ChatState> with SafeBlocMixin<ChatEvent, ChatState> {
   final GetCurrentUser getCurrentUser;
   final GetConversations getConversations;
   final GetContacts getContacts;

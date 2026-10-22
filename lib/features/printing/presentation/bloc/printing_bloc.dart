@@ -8,12 +8,13 @@ import '../../domain/entities/printer_report.dart';
 import 'package:wms_app/core/utils/prefs/pref_utils.dart';
 import '../../domain/usecases/get_printers.dart';
 import '../../domain/usecases/print_report.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'printing_event.dart';
 part 'printing_state.dart';
 
 @injectable
-class PrintingBloc extends Bloc<PrintingEvent, PrintingState> {
+class PrintingBloc extends Bloc<PrintingEvent, PrintingState> with SafeBlocMixin<PrintingEvent, PrintingState> {
   final GetPrinters getPrinters;
   final PrintReport printReport;
 

@@ -4,6 +4,7 @@ import 'package:injectable/injectable.dart';
 import 'package:wms_app/core/utils/prefs/secure_storage_utils.dart';
 import 'package:wms_app/features/login/domain/entities/user.dart';
 import 'package:wms_app/features/login/domain/usecases/authenticate_user.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'login_event.dart';
 part 'login_state.dart';
@@ -13,7 +14,7 @@ part 'login_state.dart';
 /// Note: UI-only state (TextEditingControllers, password visibility)
 /// lives in the UI layer, not here.
 @injectable
-class LoginBloc extends Bloc<LoginEvent, LoginState> {
+class LoginBloc extends Bloc<LoginEvent, LoginState> with SafeBlocMixin<LoginEvent, LoginState> {
   final AuthenticateUser authenticateUser;
 
   LoginBloc({

@@ -5,9 +5,10 @@ import '../../domain/usecases/get_local_packaging_types_usecase.dart';
 import '../../domain/usecases/get_packaging_types_usecase.dart';
 import 'packaging_type_event.dart';
 import 'packaging_type_state.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 @injectable
-class PackagingTypeBloc extends Bloc<PackagingTypeEvent, PackagingTypeState> {
+class PackagingTypeBloc extends Bloc<PackagingTypeEvent, PackagingTypeState> with SafeBlocMixin<PackagingTypeEvent, PackagingTypeState> {
   final GetPackagingTypesUseCase getPackagingTypesUseCase;
   final GetLocalPackagingTypesUseCase getLocalPackagingTypesUseCase;
 

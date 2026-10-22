@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 import 'package:injectable/injectable.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:wms_app/core/usecases/usecase.dart';
@@ -22,7 +23,7 @@ part 'home_state.dart';
 /// This BLoC manages the home screen state including user data,
 /// app version checking, and user configurations.
 @injectable
-class HomeBloc extends Bloc<HomeEvent, HomeState> {
+class HomeBloc extends Bloc<HomeEvent, HomeState> with SafeBlocMixin<HomeEvent, HomeState> {
   final GetUserData getUserData;
   final GetAppVersion getAppVersion;
   final GetUserConfigurations getUserConfigurations;

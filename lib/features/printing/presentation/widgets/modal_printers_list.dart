@@ -13,6 +13,11 @@ class ModalPrintersList extends StatefulWidget {
   final String? model;
   final dynamic companyId;
 
+  /// Modelo de Odoo (p.ej. 'product.product'). Si viene, solo se muestran las
+  /// impresoras con algún reporte de ese modelo y, en cada una, solo esos
+  /// reportes. Null = sin filtro.
+  final String? modulo;
+
   /// Se dispara solo cuando la impresión fue exitosa. Lo usa cada pantalla para
   /// limpiar su selección (productos/ubicaciones). En error no se llama, así la
   /// selección permanece intacta.
@@ -23,6 +28,7 @@ class ModalPrintersList extends StatefulWidget {
     required this.resIds,
     this.model,
     required this.companyId,
+    this.modulo,
     this.onPrintSuccess,
   });
 
@@ -31,6 +37,7 @@ class ModalPrintersList extends StatefulWidget {
     required List<dynamic> resIds,
     String? model,
     required dynamic companyId,
+    String? modulo,
     VoidCallback? onPrintSuccess,
   }) {
     return showModalBottomSheet(
@@ -47,6 +54,7 @@ class ModalPrintersList extends StatefulWidget {
           resIds: resIds,
           model: model,
           companyId: companyId,
+          modulo: modulo,
           onPrintSuccess: onPrintSuccess,
         ),
       ),
@@ -64,6 +72,33 @@ class _ModalPrintersListState extends State<ModalPrintersList> {
   void initState() {
     super.initState();
     context.read<PrintingBloc>().add(LoadPrintersEvent());
+  }
+
+  String _normalize(String value) => value.trim().toLowerCase();
+
+  /// Deja solo los reportes cuyo `model` coincide con [ModalPrintersList.modulo]
+  /// y descarta las impresoras que se quedan sin reportes.
+  List<Printer> _filterByModulo(List<Printer> printers) {
+    final modulo = widget.modulo;
+    if (modulo == null || modulo.trim().isEmpty) return printers;
+    final target = _normalize(modulo);
+
+    return printers
+        .map((printer) {
+          final reports = printer.availableReports
+              .where((report) => _normalize(report.model) == target)
+              .toList();
+          if (reports.isEmpty) return null;
+          return Printer(
+            printerId: printer.printerId,
+            printerName: printer.printerName,
+            printerType: printer.printerType,
+            hostmachine: printer.hostmachine,
+            availableReports: reports,
+          );
+        })
+        .whereType<Printer>()
+        .toList();
   }
 
   @override
@@ -216,16 +251,23 @@ class _ModalPrintersListState extends State<ModalPrintersList> {
                             state is PrintingInProgress ||
                             state is PrintSuccess ||
                             state is PrintError) {
-                          final List<Printer> printerList =
+                          final List<Printer> printerList = _filterByModulo(
                               (state is PrintersLoaded)
                                   ? state.printers
                                   : (state is PrintSuccess)
                                       ? state.printers
-                                      : context.read<PrintingBloc>().printers;
+                                      : context.read<PrintingBloc>().printers);
 
                           if (printerList.isEmpty) {
-                            return const Center(
-                                child: Text('No hay impresoras disponibles'));
+                            final modulo = widget.modulo?.trim();
+                            return Center(
+                              child: Text(
+                                (modulo == null || modulo.isEmpty)
+                                    ? 'No hay impresoras disponibles'
+                                    : 'No hay impresoras con reportes para $modulo',
+                                textAlign: TextAlign.center,
+                              ),
+                            );
                           }
 
                           return ListView.builder(
