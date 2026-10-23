@@ -72,50 +72,141 @@ class SessionManager {
       ).toList();
 
       if (itemsBloqueo.isNotEmpty) {
-        // Mostrar diálogo bloqueante
+        // Mostrar diálogo bloqueante mejorado
         showDialog(
           context: context,
           barrierDismissible: false,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('Elementos en cola de procesamiento'),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            title: Row(
               children: [
-                const Text(
-                  'Hay elementos pendientes que no se han enviado al servidor.',
-                  style: TextStyle(fontSize: 14),
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.orange.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 24),
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  'Pendientes: ${itemsBloqueo.length}',
-                  style: const TextStyle(fontWeight: FontWeight.bold),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Text(
+                    'Cola de procesamiento',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
                 ),
               ],
             ),
+            content: SizedBox(
+              width: double.maxFinite,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Tienes elementos que aún no se han enviado al servidor.',
+                    style: TextStyle(fontSize: 13, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.red.withOpacity(0.05),
+                      border: Border.all(color: Colors.red.withOpacity(0.2)),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.schedule, color: Colors.red, size: 20),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${itemsBloqueo.length} elemento${itemsBloqueo.length > 1 ? 's' : ''} pendiente${itemsBloqueo.length > 1 ? 's' : ''}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: Colors.red,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  const Text(
+                    '¿Qué deseas hacer?',
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey),
+                  ),
+                ],
+              ),
+            ),
+            actionsPadding: const EdgeInsets.all(16),
             actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Ver cola'),
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.blue.withOpacity(0.1),
+                    foregroundColor: Colors.blue,
+                    side: const BorderSide(color: Colors.blue),
+                  ),
+                  icon: const Icon(Icons.list),
+                  label: const Text('Ver cola'),
+                ),
               ),
-              TextButton(
-                onPressed: () async {
-                  Navigator.pop(dialogContext);
-                  // TODO: Procesar cola ahora
-                  debugPrint('⚠️ Procesar cola ahora - no implementado');
-                },
-                child: const Text('Procesar ahora'),
+              const SizedBox(width: 8),
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    Navigator.pop(dialogContext);
+                    debugPrint('⚠️ Procesar cola ahora - no implementado');
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.orange.withOpacity(0.1),
+                    foregroundColor: Colors.orange,
+                    side: const BorderSide(color: Colors.orange),
+                  ),
+                  icon: const Icon(Icons.cloud_upload),
+                  label: const Text('Enviar ahora'),
+                ),
               ),
-              TextButton(
-                onPressed: () async {
-                  Navigator.pop(dialogContext);
-                  // Borrar cola y cerrar sesión
-                  for (final item in items) {
-                    await queueRepo.deleteItem(item.id);
-                  }
-                  await closeSession();
-                },
-                child: const Text('Cerrar sesión igual'),
+              const SizedBox(width: 8),
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: () async {
+                    Navigator.pop(dialogContext);
+                    showDialog(
+                      context: context,
+                      builder: (confirmContext) => AlertDialog(
+                        title: const Text('Confirmar'),
+                        content: const Text(
+                          '¿Está seguro? Se eliminará toda la cola de procesamiento.',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(confirmContext),
+                            child: const Text('Cancelar'),
+                          ),
+                          TextButton(
+                            onPressed: () async {
+                              Navigator.pop(confirmContext);
+                              for (final item in items) {
+                                await queueRepo.deleteItem(item.id);
+                              }
+                              await closeSession();
+                            },
+                            child: const Text('Sí, cerrar sesión'),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red.withOpacity(0.1),
+                    foregroundColor: Colors.red,
+                    side: const BorderSide(color: Colors.red),
+                  ),
+                  icon: const Icon(Icons.logout),
+                  label: const Text('Cerrar igual'),
+                ),
               ),
             ],
           ),
