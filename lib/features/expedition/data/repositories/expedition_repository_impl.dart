@@ -201,10 +201,17 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
     try {
       final expedicion = await localDataSource.getExpedicionById(expeditionId);
       debugPrint('🔴 [validarPaquete] expedicion: ${expedicion?.nombre}');
+      debugPrint('🔴 [validarPaquete] packingId buscado: $packingId');
+      debugPrint('🔴 [validarPaquete] itemsPackPendientes count: ${expedicion?.itemsPackPendientes.length}');
+      if (expedicion != null) {
+        for (var p in expedicion.itemsPackPendientes) {
+          debugPrint('🔴 [validarPaquete] - paquete: id=${p.packingId}, name=${p.packageName}');
+        }
+      }
       final paquete = expedicion?.itemsPackPendientes
           .where((p) => p.packingId == packingId)
           .firstOrNull;
-      debugPrint('🔴 [validarPaquete] paquete: ${paquete?.packageName}');
+      debugPrint('🔴 [validarPaquete] paquete encontrado: ${paquete?.packageName}');
 
       // Sin conexión: se valida local marcado como pendiente de enviar; el
       // coordinator lo reintenta solo cuando vuelva la red.
@@ -259,10 +266,17 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
     try {
       final expedicion = await localDataSource.getExpedicionById(expeditionId);
       debugPrint('🔴 [validarItemSuelto] expedicion: ${expedicion?.nombre}');
+      debugPrint('🔴 [validarItemSuelto] packingId buscado: $packingId');
+      debugPrint('🔴 [validarItemSuelto] itemsPendientes count: ${expedicion?.itemsPendientes.length}');
+      if (expedicion != null) {
+        for (var i in expedicion.itemsPendientes) {
+          debugPrint('🔴 [validarItemSuelto] - item: id=${i.packingId}, name=${i.productName}');
+        }
+      }
       final item = expedicion?.itemsPendientes
           .where((i) => i.packingId == packingId)
           .firstOrNull;
-      debugPrint('🔴 [validarItemSuelto] item: ${item?.productName}');
+      debugPrint('🔴 [validarItemSuelto] item encontrado: ${item?.productName}');
 
       if (!await networkInfo.isConnected) {
         await localDataSource.actualizarValidacionItemSuelto(
