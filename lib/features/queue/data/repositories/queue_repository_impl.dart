@@ -23,6 +23,7 @@ class QueueRepositoryImpl implements QueueRepositoryInter {
     String? subtitle,
   }) async {
     final now = DateTime.now();
+    print('🔵 [QueueRepo.enqueueItem] title: $title, subtitle: $subtitle');
     final item = QueueItemModel(
       id: id ?? const Uuid().v4(),
       operation: operation,
@@ -34,7 +35,9 @@ class QueueRepositoryImpl implements QueueRepositoryInter {
       title: title,
       subtitle: subtitle,
     );
+    print('🔵 [QueueRepo.enqueueItem] item.title: ${item.title}, item.subtitle: ${item.subtitle}');
     await _localDataSource.insert(item);
+    print('🔵 [QueueRepo.enqueueItem] Insertado en BD');
   }
 
   @override
