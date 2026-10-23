@@ -44,14 +44,14 @@ class DetallePedidoTab extends StatelessWidget {
         const SizedBox(height: 6),
         if (secuencia.isNotEmpty)
           InfoLineaPack(
-            etiqueta: 'Secuencia WMS',
+            etiqueta: 'Secuencia vehiculo',
             valor: secuencia,
             negrita: true,
             colorValor: primaryColorApp,
           ),
         if (placa.isNotEmpty)
           InfoLineaPack(
-            etiqueta: 'Placa WMS',
+            etiqueta: 'Placa vehiculo',
             valor: placa,
             negrita: true,
             colorValor: primaryColorApp,

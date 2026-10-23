@@ -37,11 +37,11 @@ class WmsHeadersBanner extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (secuencia.isNotEmpty)
-              Text('Secuencia WMS: $secuencia', style: _textStyle),
+              Text('Secuencia de cargue: $secuencia', style: _textStyle),
             if (placa.isNotEmpty)
               Padding(
                 padding: EdgeInsets.only(top: secuencia.isNotEmpty ? 4 : 0),
-                child: Text('Placa WMS: $placa', style: _textStyle),
+                child: Text('Placa vehiculo: $placa', style: _textStyle),
               ),
           ],
         ),

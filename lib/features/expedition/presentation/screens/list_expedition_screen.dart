@@ -348,7 +348,7 @@ class _ListExpeditionScreenState extends State<ListExpeditionScreen>
                                     children: [
                                       if (secuencia.isNotEmpty)
                                         Text(
-                                          'Secuencia WMS: $secuencia',
+                                          'Secuencia de cargue: $secuencia',
                                           style: const TextStyle(
                                             fontSize: 12,
                                             color: Color(0xFF0369A1),
@@ -360,7 +360,7 @@ class _ListExpeditionScreenState extends State<ListExpeditionScreen>
                                           padding:
                                               const EdgeInsets.only(top: 4),
                                           child: Text(
-                                            'Placa WMS: $placa',
+                                            'Placa vehiculo: $placa',
                                             style: const TextStyle(
                                               fontSize: 12,
                                               color: Color(0xFF0369A1),
@@ -402,7 +402,7 @@ class _ListExpeditionScreenState extends State<ListExpeditionScreen>
                               children: [
                                 if (secuencia.isNotEmpty)
                                   Text(
-                                    'Secuencia WMS: $secuencia',
+                                    'Secuencia de cargue: $secuencia',
                                     style: const TextStyle(
                                       fontSize: 12,
                                       color: Color(0xFF0369A1),
@@ -413,7 +413,7 @@ class _ListExpeditionScreenState extends State<ListExpeditionScreen>
                                   Padding(
                                     padding: const EdgeInsets.only(top: 4),
                                     child: Text(
-                                      'Placa WMS: $placa',
+                                      'Placa vehiculo: $placa',
                                       style: const TextStyle(
                                         fontSize: 12,
                                         color: Color(0xFF0369A1),

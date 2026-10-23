@@ -1241,7 +1241,7 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                               child: Row(
                                                 children: [
                                                   Text(
-                                                    'Placa wms: ',
+                                                    'Placa vehiculo: ',
                                                     style: TextStyle(
                                                       fontSize: 12,
                                                       color: primaryColorApp,
@@ -1264,7 +1264,7 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                               child: Row(
                                                 children: [
                                                   Text(
-                                                    'Secuencia wms: ',
+                                                    'Secuencia de cargue: ',
                                                     style: TextStyle(
                                                       fontSize: 12,
                                                       color: primaryColorApp,

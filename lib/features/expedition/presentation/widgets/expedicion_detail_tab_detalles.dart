@@ -270,7 +270,7 @@ class _ExpedicionDetailTabDetallesState
                   children: [
                     if (widget.secuencia.isNotEmpty)
                       Text(
-                        'Secuencia WMS: ${widget.secuencia}',
+                        'Secuencia de cargue: ${widget.secuencia}',
                         style: const TextStyle(
                           fontSize: 11,
                           color: Color(0xFF0369A1),
@@ -281,7 +281,7 @@ class _ExpedicionDetailTabDetallesState
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(
-                          'Placa WMS: ${widget.placa}',
+                          'Placa vehiculo: ${widget.placa}',
                           style: const TextStyle(
                             fontSize: 11,
                             color: Color(0xFF0369A1),

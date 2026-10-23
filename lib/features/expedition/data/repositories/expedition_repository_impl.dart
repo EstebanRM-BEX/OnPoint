@@ -578,7 +578,7 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
       await queueRepo.enqueueItem(
         operation: 'expedition.validate',
         payload: {
-          'endpoint': '/op/api/send_out',
+          'endpoint': 'send_out',
           'body': {
             "params": {
               "device_id": await PrefUtils.getMacPDA(),

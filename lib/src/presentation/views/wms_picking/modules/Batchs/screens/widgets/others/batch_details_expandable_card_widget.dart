@@ -208,9 +208,9 @@ class _BatchDetailsExpandableCardState
                 if (_expanded) ...[
                   const SizedBox(height: 4),
                   if (widget.secuencia.isNotEmpty)
-                    _label('Secuencia WMS: ', widget.secuencia),
+                    _label('Secuencia de cargue: ', widget.secuencia),
                   if (widget.placa.isNotEmpty)
-                    _label('Placa WMS: ', widget.placa),
+                    _label('Placa vehiculo: ', widget.placa),
                   if (manejaPropietario)
                     _label('Propietario: ',
                         batch.propietario ?? 'Sin propietario'),

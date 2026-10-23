@@ -197,10 +197,10 @@ class _DetailBatchSummaryCardState extends State<DetailBatchSummaryCard> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (widget.secuencia.isNotEmpty)
-          _labelValue('Secuencia WMS: ', widget.secuencia,
+          _labelValue('Secuencia de cargue: ', widget.secuencia,
               valueColor: ClusterPalette.brand700),
         if (widget.placa.isNotEmpty)
-          _labelValue('Placa WMS: ', widget.placa,
+          _labelValue('Placa vehiculo: ', widget.placa,
               valueColor: ClusterPalette.brand700),
         if (_handlesOwner)
           _labelValue(
