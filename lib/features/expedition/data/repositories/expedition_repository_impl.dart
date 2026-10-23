@@ -243,7 +243,7 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
         await _enqueueValidationItem(
           expeditionId: expeditionId,
           packingId: packingId,
-          paqueteName: paquete?.packageName ?? 'Paquete',
+          paqueteName: nombrePaquete,
           expedicionName: expedicion?.nombre ?? 'Expedición #$expeditionId',
         );
         return const Right(unit);
