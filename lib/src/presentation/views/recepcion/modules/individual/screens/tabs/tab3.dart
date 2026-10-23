@@ -473,6 +473,7 @@ class _Tab3ScreenRecepState extends State<Tab3ScreenRecep>
                                                 onTap: () {
                                                   ModalPrintersList.show(
                                                       context,
+                                                      modulo: "stock.move.line",
                                                       resIds: [product.idMove],
                                                       companyId: ordenCompra
                                                               ?.warehouseId ??

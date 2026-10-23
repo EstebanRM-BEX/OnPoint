@@ -67,6 +67,7 @@ class RecepcionClaimCardWidget extends StatelessWidget {
                         ? null
                         : () => ModalPrintersList.show(
                             context,
+                            modulo: "stock.move.line",
                             resIds: [claim.productId],
                             companyId: companyId ?? 1,
                           ),

@@ -180,6 +180,7 @@ class _PickDetailScreenState extends State<PickDetailScreen>
                                         onTap: () {
                                           ModalPrintersList.show(
                                             context,
+                                            modulo: 'stock.picking',
                                             resIds: [
                                               bloc.pickWithProducts.pick?.id,
                                             ],
@@ -708,6 +709,8 @@ class _PickDetailScreenState extends State<PickDetailScreen>
                                                     onTap: () {
                                                       ModalPrintersList.show(
                                                         context,
+                                                        modulo:
+                                                            "stock.move.line",
                                                         resIds: [
                                                           productsBatch.id,
                                                         ],

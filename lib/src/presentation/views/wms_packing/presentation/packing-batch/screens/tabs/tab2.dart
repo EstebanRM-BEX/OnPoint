@@ -654,6 +654,7 @@ class _Tab2ScreenState extends State<Tab2Screen> {
                                                           onTap: () {
                                                             ModalPrintersList
                                                                 .show(context,
+                                                                modulo:"stock.move.line",
                                                                     resIds: [
                                                                       product
                                                                           .idMove

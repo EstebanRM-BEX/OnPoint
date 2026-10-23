@@ -88,10 +88,10 @@ class _PackingDetailScreenState extends State<PackingDetailScreen>
                       .listOfProductsForPacking
                       .clear();
                   context.read<WmsPackingBloc>().add(
-                        LoadAllPedidosFromBatchEvent(
-                          widget.packingModel?.batchId ?? 0,
-                        ),
-                      );
+                    LoadAllPedidosFromBatchEvent(
+                      widget.packingModel?.batchId ?? 0,
+                    ),
+                  );
                   Navigator.pushReplacementNamed(
                     context,
                     'packing-list',
@@ -107,8 +107,12 @@ class _PackingDetailScreenState extends State<PackingDetailScreen>
                 IconButton(
                   icon: const Icon(Icons.print, color: Colors.white),
                   onPressed: () {
-                    ModalPrintersList.show(context,
-                        resIds: [widget.packingModel?.id], companyId: 1);
+                    ModalPrintersList.show(
+                      context,
+                      modulo: "stock.picking",
+                      resIds: [widget.packingModel?.id],
+                      companyId: 1,
+                    );
                   },
                 ),
               ],
@@ -129,11 +133,7 @@ class _PackingDetailScreenState extends State<PackingDetailScreen>
                 tabs: [
                   Tab(
                     text: 'Detalles',
-                    icon: Icon(
-                      Icons.details,
-                      color: Colors.white,
-                      size: 20,
-                    ),
+                    icon: Icon(Icons.details, color: Colors.white, size: 20),
                   ),
                   Stack(
                     children: [
@@ -156,10 +156,7 @@ class _PackingDetailScreenState extends State<PackingDetailScreen>
                                 .listOfProductosProgress
                                 .length
                                 .toString(),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
-                            ),
+                            style: TextStyle(color: Colors.white, fontSize: 9),
                           ),
                         ),
                       ),
@@ -169,11 +166,7 @@ class _PackingDetailScreenState extends State<PackingDetailScreen>
                     children: [
                       Tab(
                         text: 'Preparado',
-                        icon: Icon(
-                          Icons.star,
-                          color: Colors.white,
-                          size: 20,
-                        ),
+                        icon: Icon(Icons.star, color: Colors.white, size: 20),
                       ),
                       Positioned(
                         right: 0,
@@ -186,10 +179,7 @@ class _PackingDetailScreenState extends State<PackingDetailScreen>
                                 .productsDone
                                 .length
                                 .toString(),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
-                            ),
+                            style: TextStyle(color: Colors.white, fontSize: 9),
                           ),
                         ),
                       ),
@@ -199,11 +189,7 @@ class _PackingDetailScreenState extends State<PackingDetailScreen>
                     children: [
                       Tab(
                         text: ' Listo ',
-                        icon: Icon(
-                          Icons.done,
-                          color: Colors.white,
-                          size: 20,
-                        ),
+                        icon: Icon(Icons.done, color: Colors.white, size: 20),
                       ),
                       Positioned(
                         left: 0,
@@ -216,10 +202,7 @@ class _PackingDetailScreenState extends State<PackingDetailScreen>
                                 .productsDonePacking
                                 .length
                                 .toString(),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
-                            ),
+                            style: TextStyle(color: Colors.white, fontSize: 9),
                           ),
                         ),
                       ),
@@ -286,10 +269,7 @@ class DialogNewPackage extends StatelessWidget {
         title: Center(
           child: Text(
             'Agregar empaque',
-            style: TextStyle(
-              color: primaryColorApp,
-              fontSize: 18,
-            ),
+            style: TextStyle(color: primaryColorApp, fontSize: 18),
           ),
         ),
         content: const SizedBox(
@@ -334,10 +314,7 @@ class DialogNewPackage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-            child: const Text(
-              'Aceptar',
-              style: TextStyle(color: Colors.white),
-            ),
+            child: const Text('Aceptar', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),

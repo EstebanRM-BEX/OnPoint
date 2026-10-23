@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
 import 'package:wms_app/core/constants/colors.dart';
 import 'package:wms_app/features/inventario/domain/usecases/get_url_imagen_producto.dart';
 import 'package:wms_app/features/packing_pedido/domain/entities/packing_catalogos.dart';
@@ -210,8 +211,13 @@ class _DetailViewState extends State<_DetailView>
     if (ok && mounted) _detail.add(const TodosPreparadosPackCancelados());
   }
 
-  void _imprimir(List<int> ids, {dynamic companyId = 1}) {
-    ModalPrintersList.show(context, resIds: ids, companyId: companyId);
+  void _imprimir(List<int> ids, {dynamic companyId = 1, String modulo = ""}) {
+    ModalPrintersList.show(
+      context,
+      resIds: ids,
+      modulo: modulo,
+      companyId: companyId,
+    );
   }
 
   Future<void> _eliminarPaquete(PaquetePacking p) async {
@@ -274,9 +280,11 @@ class _DetailViewState extends State<_DetailView>
       progresoEmpacado: detalle.progresoEmpacado,
       hayPendientes: detalle.porHacer.isNotEmpty,
       createBackorder: detalle.pedido.createBackorder,
-      onImprimir: () => _imprimir([
-        detalle.pedido.id,
-      ], companyId: detalle.pedido.warehouseId ?? 1),
+      onImprimir: () => _imprimir(
+        [detalle.pedido.id],
+        companyId: detalle.pedido.warehouseId ?? 1,
+        modulo: "stock.picking",
+      ),
     );
     if (crearBackorder == null || !mounted) return;
     context.read<PackingConfirmBloc>().add(
@@ -375,9 +383,11 @@ class _DetailViewState extends State<_DetailView>
             onBack: () => Navigator.of(context).pop(),
             onImprimir: pedido == null
                 ? null
-                : () => _imprimir([
-                    pedido.id,
-                  ], companyId: pedido.warehouseId ?? 1),
+                : () => _imprimir(
+                    [pedido.id],
+                    companyId: pedido.warehouseId ?? 1,
+                    modulo: "stock.picking",
+                  ),
             controller: _tabs,
             onTabTap: (index) {
               if (index == _tabPreparado) {
@@ -451,7 +461,12 @@ class _DetailViewState extends State<_DetailView>
                         activo: _tabs.index == _tabPaquetes,
                         editable: editable,
                         esCluster: detalle.pedido.esCluster,
-                        onImprimir: _imprimir,
+                        modulo: 'stock.quant.package',
+                        onImprimir: (ids, modulo) => _imprimir(
+                          ids,
+                          companyId: pedido?.warehouseId ?? 1,
+                          modulo: modulo,
+                        ),
                         onEliminar: _eliminarPaquete,
                         onEditarPeso: _editarPesoPaquete,
                         onDesempacar: _desempacar,

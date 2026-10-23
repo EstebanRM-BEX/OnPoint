@@ -152,6 +152,7 @@ class _RecepcionMultiusuarioDetailScreenState
               // Mismo selector de impresoras que recepción individual.
               onPressed: () => ModalPrintersList.show(
                 context,
+                modulo: "stock.picking",
                 resIds: [widget.session.pickingId],
                 companyId: widget.session.warehouseId ?? 1,
               ),

@@ -22,7 +22,8 @@ class PaquetesTab extends StatefulWidget {
 
   /// Pedidos cluster muestran el botón de asignar ubicación.
   final bool esCluster;
-  final ValueChanged<List<int>> onImprimir;
+  final String modulo;
+  final void Function(List<int> ids, String modulo) onImprimir;
   final ValueChanged<PaquetePacking> onEliminar;
   final ValueChanged<PaquetePacking> onEditarPeso;
   final void Function(PaquetePacking paquete, ProductoPacking producto)
@@ -34,6 +35,7 @@ class PaquetesTab extends StatefulWidget {
     required this.activo,
     required this.editable,
     required this.esCluster,
+    required this.modulo,
     required this.onImprimir,
     required this.onEliminar,
     required this.onEditarPeso,
@@ -278,7 +280,10 @@ class _PaquetesTabState extends State<PaquetesTab> with WidgetsBindingObserver {
               ? FloatingActionButton.extended(
                   heroTag: 'fab-pack-paquetes',
                   backgroundColor: primaryColorApp,
-                  onPressed: () => widget.onImprimir(seleccion.toList()),
+                  onPressed: () => widget.onImprimir(
+                    seleccion.toList(),
+                    "stock.quant.package",
+                  ),
                   icon: const Icon(Icons.print, color: white),
                   label: Text(
                     '(${seleccion.length})',
@@ -400,7 +405,9 @@ class _PaquetesTabState extends State<PaquetesTab> with WidgetsBindingObserver {
                             ),
                             onExpandir: () =>
                                 bloc.add(PaquetePackExpandido(p.id)),
-                            onImprimir: () => widget.onImprimir([p.id]),
+                            onImprimir: () => widget.onImprimir([
+                              p.id,
+                            ], "stock.quant.package"),
                             onEliminar: () => widget.onEliminar(p),
                             onEditarPeso: () => widget.onEditarPeso(p),
                             onDesempacar: (prod) =>

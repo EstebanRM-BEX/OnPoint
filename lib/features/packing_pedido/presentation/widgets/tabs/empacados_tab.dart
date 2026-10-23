@@ -32,8 +32,12 @@ class EmpacadosTab extends StatelessWidget {
         return ProductoEmpacadoCard(
           producto: p,
           // Mismo destino que el módulo anterior.
-          onImprimir: () =>
-              ModalPrintersList.show(context, resIds: [p.idMove], companyId: 1),
+          onImprimir: () => ModalPrintersList.show(
+            context,
+            resIds: [p.idMove],
+            companyId: 1,
+            modulo: "stock.move.line",
+          ),
           onVerImagenProducto: () => onVerImagenProducto(p.idProduct),
         );
       },

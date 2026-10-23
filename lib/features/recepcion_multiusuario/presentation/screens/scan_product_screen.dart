@@ -221,8 +221,9 @@ class _RecepcionMultiusuarioScanProductScreenState
 
   Future<void> _cargarConfiguracion() async {
     final userId = await PrefUtils.getUserId();
-    final config = await getIt<ConfiguracionCacheService>()
-        .getConfiguration(userId);
+    final config = await getIt<ConfiguracionCacheService>().getConfiguration(
+      userId,
+    );
     if (!mounted) return;
     setState(() {
       _scanDestinationLocationReception =
@@ -513,7 +514,12 @@ class _RecepcionMultiusuarioScanProductScreenState
     Navigator.pushReplacementNamed(
       context,
       AppRoutes.recepcionMultiusuarioLocationDest,
-      arguments: [widget.session, widget.claim, _productValidatedAt, _selectedLote],
+      arguments: [
+        widget.session,
+        widget.claim,
+        _productValidatedAt,
+        _selectedLote,
+      ],
     );
   }
 
@@ -752,6 +758,7 @@ class _RecepcionMultiusuarioScanProductScreenState
                   : () => ModalPrintersList.show(
                       context,
                       resIds: [claim.productId],
+                      modulo: "stock.move.line",
                       companyId: widget.session.warehouseId ?? 1,
                     ),
             ),
@@ -847,8 +854,9 @@ class _RecepcionMultiusuarioScanProductScreenState
                         size: size,
                         onValidateProduct: _validateProduct,
                         onViewImgProduct: _handleViewImage,
-                        stockProductId:
-                            _accessStockInfo ? claim.productId : null,
+                        stockProductId: _accessStockInfo
+                            ? claim.productId
+                            : null,
                         focusNode: _focusProduct,
                         controller: _controllerProduct,
                         productDropdown: RecepcionProductDropdownWidget(

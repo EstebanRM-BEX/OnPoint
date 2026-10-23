@@ -201,6 +201,7 @@ class _BatchDetailScreenState extends State<BatchDetailScreen>
                                           color: white, size: 25),
                                       onPressed: () {
                                         ModalPrintersList.show(context,
+                                        modulo : "stock.picking.batch",
                                             resIds: [
                                               context
                                                   .read<BatchBloc>()
@@ -726,6 +727,7 @@ class _BatchDetailScreenState extends State<BatchDetailScreen>
                                                         onTap: () {
                                                           ModalPrintersList
                                                               .show(context,
+                                                              modulo: 'stock.move.line',
                                                                   resIds: [
                                                                     productsBatch
                                                                         .idMove

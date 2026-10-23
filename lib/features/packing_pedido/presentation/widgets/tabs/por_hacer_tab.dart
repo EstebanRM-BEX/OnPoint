@@ -336,6 +336,7 @@ class _PorHacerTabState extends State<PorHacerTab> with WidgetsBindingObserver {
                         // (id_move) con la compañía 1.
                         onImprimir: () => ModalPrintersList.show(
                           context,
+                          modulo: "stock.move.line",
                           resIds: [p.idMove],
                           companyId: 1,
                         ),

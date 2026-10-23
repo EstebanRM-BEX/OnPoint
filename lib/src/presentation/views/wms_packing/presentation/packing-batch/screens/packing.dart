@@ -466,6 +466,7 @@ class _PackingScreenState extends State<PackingScreen>
                                         GestureDetector(
                                           onTap: () {
                                             ModalPrintersList.show(context,
+                                            modulo: "stock.move.line",
                                                 resIds: [
                                                   packingBloc
                                                       .currentProduct.idMove

@@ -371,6 +371,7 @@ class _Tab2ScreenRecepState extends State<Tab2ScreenRecep> {
                                                   ModalPrintersList.show(
                                                     context,
                                                     resIds: [product.idMove],
+                                                    modulo: "stock.move.line",
                                                     companyId:
                                                         widget
                                                             .ordenCompra

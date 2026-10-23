@@ -55,6 +55,7 @@ class RecepcionPoolItemCardWidget extends StatelessWidget {
                         : () => ModalPrintersList.show(
                             context,
                             resIds: [item.productId],
+                            modulo: "stock.move.line",
                             companyId: companyId ?? 1,
                           ),
                   ),

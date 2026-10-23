@@ -141,79 +141,90 @@ class SessionManager {
             ),
             actionsPadding: const EdgeInsets.all(16),
             actions: [
-              Center(
-                child: Column(
-                  children: [
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () => Navigator.pop(dialogContext),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryColorApp,
-                          foregroundColor: white,
-                        ),
-                        icon: const Icon(Icons.list),
-                        label: const Text('Ver cola'),
+              Column(
+                children: [
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: primaryColorApp,
+                        foregroundColor: white,
                       ),
+                      icon: const Icon(Icons.list),
+                      label: const Text('Ver cola'),
                     ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () async {
-                          Navigator.pop(dialogContext);
-                          debugPrint('⚠️ Procesar cola ahora - no implementado');
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryColorApp,
-                          foregroundColor: white,
-                        ),
-                        icon: const Icon(Icons.cloud_upload),
-                        label: const Text('Enviar ahora'),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () async {
+                        Navigator.pop(dialogContext);
+                        debugPrint('⚠️ Procesar cola ahora - no implementado');
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: primaryColorApp,
+                        foregroundColor: white,
                       ),
+                      icon: const Icon(Icons.cloud_upload),
+                      label: const Text('Enviar ahora'),
                     ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () async {
-                          Navigator.pop(dialogContext);
-                          showDialog(
-                            context: context,
-                            builder: (confirmContext) => AlertDialog(
-                              title: const Text('Confirmar'),
-                              content: const Text(
-                                '¿Está seguro? Se eliminará toda la cola de procesamiento.',
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(confirmContext),
-                                  child: const Text('Cancelar'),
-                                ),
-                                TextButton(
-                                  onPressed: () async {
-                                    Navigator.pop(confirmContext);
-                                    for (final item in items) {
-                                      await queueRepo.deleteItem(item.id);
-                                    }
-                                    await closeSession();
-                                  },
-                                  child: const Text('Sí, cerrar sesión'),
-                                ),
-                              ],
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () async {
+                        Navigator.pop(dialogContext);
+                        showDialog(
+                          context: context,
+                          builder: (confirmContext) => AlertDialog(
+                            title: const Text('Confirmar'),
+                            content: const Text(
+                              '¿Está seguro? Se eliminará toda la cola de procesamiento.',
                             ),
-                          );
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryColorApp,
-                          foregroundColor: white,
-                        ),
-                        icon: const Icon(Icons.logout),
-                        label: const Text('Cerrar igual'),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(confirmContext),
+                                child: const Text('Cancelar'),
+                              ),
+                              TextButton(
+                                onPressed: () async {
+                                  Navigator.pop(confirmContext);
+                                  for (final item in items) {
+                                    await queueRepo.deleteItem(item.id);
+                                  }
+                                  await closeSession();
+                                },
+                                child: const Text('Sí, cerrar sesión'),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: primaryColorApp,
+                        foregroundColor: white,
                       ),
+                      icon: const Icon(Icons.logout),
+                      label: const Text('Cerrar igual'),
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: () => Navigator.pop(dialogContext),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: primaryColorApp),
+                        foregroundColor: primaryColorApp,
+                      ),
+                      icon: const Icon(Icons.close),
+                      label: const Text('Cancelar'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

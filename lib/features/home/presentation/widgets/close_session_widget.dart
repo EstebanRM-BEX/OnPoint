@@ -53,8 +53,11 @@ class CloseSession extends StatelessWidget {
               ),
             ),
             onPressed: () async {
-              // Validar cola de procesamiento antes de cerrar
-              await SessionManager.closeSessionWithQueueValidation(context);
+              // Cerrar este diálogo primero, luego validar cola
+              Navigator.pop(context);
+              if (context.mounted) {
+                await SessionManager.closeSessionWithQueueValidation(context);
+              }
             },
             child: const Text(
               'Aceptar',

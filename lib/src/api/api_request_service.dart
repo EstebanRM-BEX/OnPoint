@@ -129,15 +129,15 @@ class ApiRequestService {
     // Evita el spam: varias peticiones fallando en ráfaga sin conexión
     // mostraban un snackbar de 5s por cada una.
     if (Get.isSnackbarOpen) return;
-    Get.snackbar(
-      'Error de red',
-      'No se pudo conectar al servidor',
-      backgroundColor: white,
-      colorText: primaryColorApp,
-      duration: const Duration(seconds: 5),
-      leftBarIndicatorColor: yellow,
-      icon: Icon(Icons.error, color: primaryColorApp),
-    );
+    // Get.snackbar(
+    //   'Error de red',
+    //   'No se pudo conectar al servidor',
+    //   backgroundColor: white,
+    //   colorText: primaryColorApp,
+    //   duration: const Duration(seconds: 5),
+    //   leftBarIndicatorColor: yellow,
+    //   icon: Icon(Icons.error, color: primaryColorApp),
+    // );
   }
 
   // ─── Métodos públicos ─────────────────────────────────────────────────────────

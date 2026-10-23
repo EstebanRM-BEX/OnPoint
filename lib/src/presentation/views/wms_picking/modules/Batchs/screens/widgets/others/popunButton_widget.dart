@@ -115,6 +115,7 @@ class PopupMenuButtonWidget extends StatelessWidget {
                   });
             } else if (value == '3') {
               ModalPrintersList.show(context,
+              modulo: 'stock.move.line',
                   resIds: [currentProduct.idMove], companyId: 1);
             }
           },

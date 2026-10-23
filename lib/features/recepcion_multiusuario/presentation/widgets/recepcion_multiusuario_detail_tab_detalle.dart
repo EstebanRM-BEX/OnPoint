@@ -147,6 +147,7 @@ class _RecepcionMultiusuarioDetailTabDetalleState
         ModalPrintersList.show(
           context,
           resIds: [_session.pickingId],
+          modulo: "stock.picking",
           companyId: _session.warehouseId ?? 1,
         );
         return;

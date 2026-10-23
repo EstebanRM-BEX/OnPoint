@@ -370,6 +370,7 @@ class Tab4Screen extends StatelessWidget {
                                                 onTap: () {
                                                   ModalPrintersList.show(
                                                       context,
+                                                      modulo : "stock.move.line",
                                                       resIds: [product.idMove],
                                                       companyId: 1);
                                                 },

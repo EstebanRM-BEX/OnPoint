@@ -61,7 +61,10 @@ class ScanProductOrderScreen extends StatefulWidget {
 }
 
 class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
-    with WidgetsBindingObserver, LoadingDialogMixin, DisposableControllersMixin {
+    with
+        WidgetsBindingObserver,
+        LoadingDialogMixin,
+        DisposableControllersMixin {
   final IAudioService _audioService = getIt<IAudioService>();
   final IVibrationService _vibrationService = getIt<IVibrationService>();
   @override
@@ -87,7 +90,7 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
     }
   }
 
-//focus para escanear
+  //focus para escanear
 
   FocusNode focusNode2 = FocusNode(); // producto
   FocusNode focusNode3 = FocusNode(); // cantidad por pda
@@ -106,16 +109,16 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
 
   @override
   List<ChangeNotifier> get disposables => [
-        focusNode2,
-        focusNode3,
-        focusNode4,
-        focusNode5,
-        focusNode6,
-        focusNodeSegundaUnidad,
-        _controllerProduct,
-        _controllerQuantity,
-        _cantidadController,
-      ];
+    focusNode2,
+    focusNode3,
+    focusNode4,
+    focusNode5,
+    focusNode6,
+    focusNodeSegundaUnidad,
+    _controllerProduct,
+    _controllerQuantity,
+    _cantidadController,
+  ];
 
   @override
   void didChangeDependencies() {
@@ -154,7 +157,7 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
     final hasLote = bloc.currentProduct.productTracking == "lot";
     final configMuelle =
         bloc.configurations.result?.result?.scanDestinationLocationReception ??
-            false;
+        false;
 
     if (!bloc.productIsOk && !bloc.quantityIsOk) {
       _requestOnly(focusNode2, 'product');
@@ -229,23 +232,31 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
 
     if (scan == currentProduct.productBarcode?.toLowerCase()) {
       bloc.add(ValidateFieldsOrderEvent(field: "product", isOk: true));
-      bloc.add(ChangeQuantitySeparate(
-        0,
-        int.parse(currentProduct.productId),
-        currentProduct.idRecepcion ?? 0,
-        currentProduct.idMove ?? 0,
-      ));
-      bloc.add(ChangeProductIsOkEvent(
-        currentProduct.idRecepcion ?? 0,
-        true,
-        int.parse(currentProduct.productId),
-        0,
-        currentProduct.idMove ?? 0,
-      ));
+      bloc.add(
+        ChangeQuantitySeparate(
+          0,
+          int.parse(currentProduct.productId),
+          currentProduct.idRecepcion ?? 0,
+          currentProduct.idMove ?? 0,
+        ),
+      );
+      bloc.add(
+        ChangeProductIsOkEvent(
+          currentProduct.idRecepcion ?? 0,
+          true,
+          int.parse(currentProduct.productId),
+          0,
+          currentProduct.idMove ?? 0,
+        ),
+      );
       Future.microtask(() => focusNode2.requestFocus());
     } else {
-      final isok =
-          validateScannedBarcode(scan.trim(), bloc.currentProduct, bloc, true);
+      final isok = validateScannedBarcode(
+        scan.trim(),
+        bloc.currentProduct,
+        bloc,
+        true,
+      );
       if (!isok) {
         _audioService.playErrorSound();
         _vibrationService.vibrate();
@@ -262,10 +273,10 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
     bloc.loteController.clear();
     //tengo una lista de lotes el cual quiero validar si el scan es igual a alguno de los lotes
     LotesProduct? matchedLote = bloc.listLotesProduct.firstWhere(
-        (lotes) => lotes.name?.toLowerCase() == scan.trim(),
-        orElse: () =>
-            LotesProduct() // Si no se encuentra ningún match, devuelve null
-        );
+      (lotes) => lotes.name?.toLowerCase() == scan.trim(),
+      orElse: () =>
+          LotesProduct(), // Si no se encuentra ningún match, devuelve null
+    );
 
     if (matchedLote.name != null) {
       debugPrint('lote encontrado: ${matchedLote.name}');
@@ -306,16 +317,21 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
       }
     }
 
-    if (_cantidadAlcanzada(bloc.quantitySelected, currentProduct.cantidadFaltante)) {
+    if (_cantidadAlcanzada(
+      bloc.quantitySelected,
+      currentProduct.cantidadFaltante,
+    )) {
       return;
     }
     if (scan == currentProduct.productBarcode?.toLowerCase()) {
-      bloc.add(AddQuantitySeparate(
-        currentProduct.idRecepcion,
-        int.parse(currentProduct.productId),
-        currentProduct.idMove ?? 0,
-        1,
-      ));
+      bloc.add(
+        AddQuantitySeparate(
+          currentProduct.idRecepcion,
+          int.parse(currentProduct.productId),
+          currentProduct.idMove ?? 0,
+          1,
+        ),
+      );
       Future.microtask(() => focusNode3.requestFocus());
     } else {
       validateScannedBarcode(scan.trim(), currentProduct, bloc, false);
@@ -335,12 +351,15 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
     if (matchedUbicacion != null) {
       debugPrint('Ubicacion encontrada: ${matchedUbicacion.name}');
       bloc.add(ValidateFieldsOrderEvent(field: "locationDest", isOk: true));
-      bloc.add(ChangeLocationDestIsOkEvent(
+      bloc.add(
+        ChangeLocationDestIsOkEvent(
           currentProduct.idRecepcion ?? 0,
           true,
           int.parse(currentProduct.productId),
           currentProduct.idMove ?? 0,
-          matchedUbicacion));
+          matchedUbicacion,
+        ),
+      );
       Future.microtask(() => focusNode3.requestFocus());
     } else {
       _audioService.playErrorSound();
@@ -379,89 +398,123 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                       ),
                       width: double.infinity,
                       child: BlocConsumer<RecepcionBloc, RecepcionState>(
-                          listener: (context, state) {
-                        debugPrint('STATE ❤️‍🔥 $state');
+                        listener: (context, state) {
+                          debugPrint('STATE ❤️‍🔥 $state');
 
-                        if (state is ViewProductImageSuccess) {
-                          showImageDialog(context, state.imageUrl);
-                        } else if (state is ViewProductImageFailure) {
-                          showScrollableErrorDialog(state.error);
-                        }
+                          if (state is ViewProductImageSuccess) {
+                            showImageDialog(context, state.imageUrl);
+                          } else if (state is ViewProductImageFailure) {
+                            showScrollableErrorDialog(state.error);
+                          }
 
-                        if (state is GetTemperatureProduct) {
-                          //cerramos el dialogo de envio de producto
-                          hideLoadingDialog();
+                          if (state is GetTemperatureProduct) {
+                            //cerramos el dialogo de envio de producto
+                            hideLoadingDialog();
 
-                          //validamos que el permiso de enviar imagenes de temperatura este activo
-                          if (recepcionBloc.configurations.result?.result
-                                  ?.showPhotoTemperature ==
-                              true) {
-                            showDialog(
-                              barrierDismissible:
-                                  false, // Evita que se cierre tocando fuera del diálogo
-                              context: context,
-                              builder: (context) => WillPopScope(
-                                onWillPop: () async =>
-                                    false, // Evita que se cierre con la flecha de atrás
-                                child: DialogCapturaTemperatura(
-                                  moveLineId: state.moveLineId,
+                            //validamos que el permiso de enviar imagenes de temperatura este activo
+                            if (recepcionBloc
+                                    .configurations
+                                    .result
+                                    ?.result
+                                    ?.showPhotoTemperature ==
+                                true) {
+                              showDialog(
+                                barrierDismissible:
+                                    false, // Evita que se cierre tocando fuera del diálogo
+                                context: context,
+                                builder: (context) => WillPopScope(
+                                  onWillPop: () async =>
+                                      false, // Evita que se cierre con la flecha de atrás
+                                  child: DialogCapturaTemperatura(
+                                    moveLineId: state.moveLineId,
+                                  ),
                                 ),
-                              ),
-                            );
-                          } else {
-                            showDialog(
-                              barrierDismissible:
-                                  false, // Evita que se cierre tocando fuera del diálogo
-                              context: context,
-                              builder: (context) => WillPopScope(
-                                onWillPop: () async =>
-                                    false, // Evita que se cierre con la flecha de atrás
-                                child: DialogTemperaturaManual(
-                                  moveLineId: state.moveLineId,
+                              );
+                            } else {
+                              showDialog(
+                                barrierDismissible:
+                                    false, // Evita que se cierre tocando fuera del diálogo
+                                context: context,
+                                builder: (context) => WillPopScope(
+                                  onWillPop: () async =>
+                                      false, // Evita que se cierre con la flecha de atrás
+                                  child: DialogTemperaturaManual(
+                                    moveLineId: state.moveLineId,
+                                  ),
                                 ),
-                              ),
+                              );
+                            }
+                          }
+
+                          if (state is SendTemperatureSuccess) {
+                            //cerramos el dialogo de envio de temperatura
+                            hideLoadingDialog();
+                            goToScreen(
+                              context,
+                              'recepcion',
+                              arguments: [widget.ordenCompra, 1],
                             );
                           }
-                        }
 
-                        if (state is SendTemperatureSuccess) {
-                          //cerramos el dialogo de envio de temperatura
-                          hideLoadingDialog();
-                          goToScreen(context, 'recepcion',
-                              arguments: [widget.ordenCompra, 1]);
-                        }
+                          if (state is SendProductToOrderSuccess) {
+                            //cerramos el dialogo
+                            hideLoadingDialog();
+                            goToScreen(
+                              context,
+                              'recepcion',
+                              arguments: [widget.ordenCompra, 1],
+                            );
+                          }
 
-                        if (state is SendProductToOrderSuccess) {
-                          //cerramos el dialogo
-                          hideLoadingDialog();
-                          goToScreen(context, 'recepcion',
-                              arguments: [widget.ordenCompra, 1]);
-                        }
-
-                        if (state is SendProductToOrderFailure) {
-                          hideLoadingDialog();
-                          Get.snackbar("360 Software Informa", state.error,
+                          if (state is SendProductToOrderFailure) {
+                            hideLoadingDialog();
+                            Get.snackbar(
+                              "360 Software Informa",
+                              state.error,
                               backgroundColor: white,
                               colorText: primaryColorApp,
-                              icon: Icon(Icons.error, color: Colors.red));
-                        }
+                              icon: Icon(Icons.error, color: Colors.red),
+                            );
+                          }
 
-                        if (state is SendProductToOrderLoading) {
-                          showLoadingDialog("Enviando producto...");
-                        }
+                          if (state is SendProductToOrderLoading) {
+                            showLoadingDialog("Enviando producto...");
+                          }
 
-                        //*estado cuando el producto es leido ok
-                        if (state is ChangeProductOrderIsOkState) {
-                          //pasamos al foco de lote
-                          Future.delayed(const Duration(seconds: 1), () {
-                            if (!mounted) return; // ← Añade esta verificación
-                            if (context
-                                    .read<RecepcionBloc>()
-                                    .currentProduct
-                                    .productTracking ==
-                                "lot") {
-                              FocusScope.of(context).requestFocus(focusNode6);
-                            } else {
+                          //*estado cuando el producto es leido ok
+                          if (state is ChangeProductOrderIsOkState) {
+                            //pasamos al foco de lote
+                            Future.delayed(const Duration(seconds: 1), () {
+                              if (!mounted) return; // ← Añade esta verificación
+                              if (context
+                                      .read<RecepcionBloc>()
+                                      .currentProduct
+                                      .productTracking ==
+                                  "lot") {
+                                FocusScope.of(context).requestFocus(focusNode6);
+                              } else {
+                                if (context
+                                        .read<RecepcionBloc>()
+                                        .configurations
+                                        .result
+                                        ?.result
+                                        ?.scanDestinationLocationReception ==
+                                    false) {
+                                  FocusScope.of(
+                                    context,
+                                  ).requestFocus(focusNode3);
+                                } else {
+                                  FocusScope.of(
+                                    context,
+                                  ).requestFocus(focusNode5);
+                                }
+                              }
+                            });
+                            _handleDependencies();
+                          }
+
+                          if (state is ChangeLoteOrderIsOkState) {
+                            Future.delayed(const Duration(seconds: 1), () {
                               if (context
                                       .read<RecepcionBloc>()
                                       .configurations
@@ -473,101 +526,103 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                               } else {
                                 FocusScope.of(context).requestFocus(focusNode5);
                               }
-                            }
-                          });
-                          _handleDependencies();
-                        }
-
-                        if (state is ChangeLoteOrderIsOkState) {
-                          Future.delayed(const Duration(seconds: 1), () {
-                            if (context
-                                    .read<RecepcionBloc>()
-                                    .configurations
-                                    .result
-                                    ?.result
-                                    ?.scanDestinationLocationReception ==
-                                false) {
-                              FocusScope.of(context).requestFocus(focusNode3);
-                            } else {
-                              FocusScope.of(context).requestFocus(focusNode5);
-                            }
-                          });
-                          _handleDependencies();
-                        }
-
-                        if (state is ChangeLocationDestIsOkState) {
-                          //pasamos al foco de lote
-                          Future.delayed(const Duration(seconds: 1), () {
-                            FocusScope.of(context).requestFocus(focusNode3);
-                          });
-                          _handleDependencies();
-                        }
-
-                        if (state is ChangeQuantitySeparateState) {
-                          // if (state.quantity != 0.0) {
-                          if (_cantidadAlcanzada(state.quantity,
-                              recepcionBloc.currentProduct.cantidadFaltante)) {
-                            //termianmso el proceso
-                            _finishSeprateProductOrder(context, state.quantity);
+                            });
+                            _handleDependencies();
                           }
-                          // }
-                        }
-                      }, builder: (context, status) {
-                        return Column(
-                          children: [
-                            const WarningWidgetCubit(),
-                            Padding(
-                              padding: EdgeInsets.only(
+
+                          if (state is ChangeLocationDestIsOkState) {
+                            //pasamos al foco de lote
+                            Future.delayed(const Duration(seconds: 1), () {
+                              FocusScope.of(context).requestFocus(focusNode3);
+                            });
+                            _handleDependencies();
+                          }
+
+                          if (state is ChangeQuantitySeparateState) {
+                            // if (state.quantity != 0.0) {
+                            if (_cantidadAlcanzada(
+                              state.quantity,
+                              recepcionBloc.currentProduct.cantidadFaltante,
+                            )) {
+                              //termianmso el proceso
+                              _finishSeprateProductOrder(
+                                context,
+                                state.quantity,
+                              );
+                            }
+                            // }
+                          }
+                        },
+                        builder: (context, status) {
+                          return Column(
+                            children: [
+                              const WarningWidgetCubit(),
+                              Padding(
+                                padding: EdgeInsets.only(
                                   // bottom: 5,
                                   top: status != ConnectionStatus.online
                                       ? 0
-                                      : 35),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.arrow_back,
-                                        color: white),
-                                    onPressed: () {
-                                      termiateProcess();
+                                      : 35,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    IconButton(
+                                      icon: const Icon(
+                                        Icons.arrow_back,
+                                        color: white,
+                                      ),
+                                      onPressed: () {
+                                        termiateProcess();
 
-                                      goToScreen(
-                                          context, 'recepcion',
-                                          arguments: [widget.ordenCompra, 1]);
-                                    },
-                                  ),
-                                  Padding(
-                                    padding:
-                                        EdgeInsets.only(left: size.width * 0.2),
-                                    child: Text(widget.ordenCompra?.name ?? '',
+                                        goToScreen(
+                                          context,
+                                          'recepcion',
+                                          arguments: [widget.ordenCompra, 1],
+                                        );
+                                      },
+                                    ),
+                                    Padding(
+                                      padding: EdgeInsets.only(
+                                        left: size.width * 0.2,
+                                      ),
+                                      child: Text(
+                                        widget.ordenCompra?.name ?? '',
                                         style: TextStyle(
-                                            color: white, fontSize: 18)),
-                                  ),
-                                  const Spacer(),
-                                  GestureDetector(
-                                    onTap: () {
-                                      ModalPrintersList.show(context,
+                                          color: white,
+                                          fontSize: 18,
+                                        ),
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    GestureDetector(
+                                      onTap: () {
+                                        ModalPrintersList.show(
+                                          context,
                                           resIds: [
-                                            recepcionBloc.currentProduct.idMove
+                                            recepcionBloc.currentProduct.idMove,
                                           ],
+                                          modulo: "stock.move.line",
                                           companyId:
                                               widget.ordenCompra?.warehouseId ??
-                                                  1);
-                                    },
-                                    child: Icon(
-                                      Icons.print,
-                                      color: white,
-                                      size: 25,
+                                              1,
+                                        );
+                                      },
+                                      child: Icon(
+                                        Icons.print,
+                                        color: white,
+                                        size: 25,
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                ],
+                                    const SizedBox(width: 10),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
-                        );
-                      }),
+                            ],
+                          );
+                        },
+                      ),
                     );
                   },
                 ),
@@ -581,8 +636,9 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                           Row(
                             children: [
                               Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(horizontal: 10),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
                                 child: Container(
                                   width: 10,
                                   height: 10,
@@ -596,54 +652,58 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                                 color: Colors.green[100],
                                 elevation: 5,
                                 child: Container(
-                                    // color: Colors.amber,
-                                    width: size.width * 0.85,
-                                    padding: const EdgeInsets.only(
-                                        left: 10,
-                                        right: 10,
-                                        top: 10,
-                                        bottom: 10),
-                                    child: Column(
-                                      children: [
-                                        Row(
+                                  // color: Colors.amber,
+                                  width: size.width * 0.85,
+                                  padding: const EdgeInsets.only(
+                                    left: 10,
+                                    right: 10,
+                                    top: 10,
+                                    bottom: 10,
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Text(
+                                            'Ubicación de origen',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: primaryColorApp,
+                                            ),
+                                          ),
+                                          const Spacer(),
+                                          Image.asset(
+                                            "assets/icons/ubicacion.png",
+                                            color: primaryColorApp,
+                                            width: 20,
+                                          ),
+                                        ],
+                                      ),
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Row(
                                           children: [
                                             Text(
-                                              'Ubicación de origen',
-                                              style: TextStyle(
+                                              recepcionBloc
+                                                      .currentProduct
+                                                      .locationName ??
+                                                  '',
+                                              style: const TextStyle(
                                                 fontSize: 14,
-                                                color: primaryColorApp,
+                                                color: black,
                                               ),
-                                            ),
-                                            const Spacer(),
-                                            Image.asset(
-                                              "assets/icons/ubicacion.png",
-                                              color: primaryColorApp,
-                                              width: 20,
                                             ),
                                           ],
                                         ),
-                                        Align(
-                                          alignment: Alignment.centerLeft,
-                                          child: Row(
-                                            children: [
-                                              Text(
-                                                recepcionBloc.currentProduct
-                                                        .locationName ??
-                                                    '',
-                                                style: const TextStyle(
-                                                    fontSize: 14, color: black),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    )),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             ],
                           ),
 
                           // todo: Producto
-
                           ProductScannerWidget(
                             isProductOk: recepcionBloc.isProductOk,
                             productIsOk: recepcionBloc.productIsOk,
@@ -651,7 +711,8 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                             quantityIsOk: recepcionBloc.quantityIsOk,
                             locationDestIsOk: recepcionBloc.locationsDestIsok,
                             currentProductId: recepcionBloc
-                                .currentProduct.productName
+                                .currentProduct
+                                .productName
                                 .toString(),
                             barcode:
                                 recepcionBloc.currentProduct.productBarcode,
@@ -683,34 +744,45 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                                 context: context,
                                 builder: (context) {
                                   return DialogBarcodes(
-                                      listOfBarcodes:
-                                          recepcionBloc.listOfBarcodes);
+                                    listOfBarcodes:
+                                        recepcionBloc.listOfBarcodes,
+                                  );
                                 },
                               );
                             },
                             onViewImgProduct: () {
-                              recepcionBloc.add(ViewProductImageEvent(int.parse(
-                                  recepcionBloc.currentProduct.productId)));
+                              recepcionBloc.add(
+                                ViewProductImageEvent(
+                                  int.parse(
+                                    recepcionBloc.currentProduct.productId,
+                                  ),
+                                ),
+                              );
                             },
-                            stockProductId: recepcionBloc.configurations
-                                        .result?.result?.accessStockInfoReception ==
+                            stockProductId:
+                                recepcionBloc
+                                        .configurations
+                                        .result
+                                        ?.result
+                                        ?.accessStockInfoReception ==
                                     true
                                 ? int.tryParse(
-                                    '${recepcionBloc.currentProduct.productId}')
+                                    '${recepcionBloc.currentProduct.productId}',
+                                  )
                                 : null,
                           ),
 
                           //todo: lotes
-
                           Visibility(
                             visible:
                                 recepcionBloc.currentProduct.productTracking ==
-                                    "lot",
+                                "lot",
                             child: Row(
                               children: [
                                 Padding(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 10),
+                                    horizontal: 10,
+                                  ),
                                   child: Container(
                                     width: 10,
                                     height: 10,
@@ -725,111 +797,122 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                                 Card(
                                   color: recepcionBloc.isLoteOk
                                       ? recepcionBloc.loteIsOk
-                                          ? Colors.green[100]
-                                          : Colors.grey[300]
+                                            ? Colors.green[100]
+                                            : Colors.grey[300]
                                       : Colors.red[200],
                                   elevation: 5,
                                   child: Container(
-                                      width: size.width * 0.85,
-                                      padding: const EdgeInsets.only(
-                                          left: 10, right: 10, bottom: 5),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Text(
-                                                'Lote del producto',
-                                                style: TextStyle(
-                                                    fontSize: 14,
-                                                    color: primaryColorApp),
+                                    width: size.width * 0.85,
+                                    padding: const EdgeInsets.only(
+                                      left: 10,
+                                      right: 10,
+                                      bottom: 5,
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Text(
+                                              'Lote del producto',
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: primaryColorApp,
                                               ),
-                                              const Spacer(),
-                                              SizedBox(
+                                            ),
+                                            const Spacer(),
+                                            SizedBox(
+                                              height: 20,
+                                              width: 20,
+                                              child: SvgPicture.asset(
+                                                color: primaryColorApp,
+                                                "assets/icons/barcode.svg",
                                                 height: 20,
                                                 width: 20,
-                                                child: SvgPicture.asset(
-                                                  color: primaryColorApp,
-                                                  "assets/icons/barcode.svg",
-                                                  height: 20,
-                                                  width: 20,
-                                                  fit: BoxFit.cover,
-                                                ),
+                                                fit: BoxFit.cover,
                                               ),
-                                              IconButton(
-                                                  onPressed: () {
-                                                    goToScreen(
-                                                      context,
-                                                      'new-lote',
-                                                      arguments: [
-                                                        widget.ordenCompra,
-                                                        widget.currentProduct
-                                                      ],
-                                                    );
-                                                  },
-                                                  icon: Icon(
-                                                    Icons.arrow_forward_ios,
-                                                    color: primaryColorApp,
-                                                    size: 20,
-                                                  ))
-                                            ],
-                                          ),
-                                          Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.start,
-                                            children: [
-                                              LoteScannerWidget(
-                                                controller: recepcionBloc
-                                                    .loteController,
-                                                focusNode: focusNode6,
-                                                enabled: recepcionBloc
-                                                        .productIsOk && //true
-                                                    !recepcionBloc
-                                                        .loteIsOk && //false
-                                                    !recepcionBloc
-                                                        .quantityIsOk && //false
-                                                    !recepcionBloc.viewQuantity,
-                                                hintText: recepcionBloc
-                                                                .lotesProductCurrent
-                                                                .name ==
-                                                            "" ||
-                                                        recepcionBloc
-                                                                .lotesProductCurrent
-                                                                .name ==
-                                                            null
-                                                    ? 'Esperando escaneo'
-                                                    : recepcionBloc
+                                            ),
+                                            IconButton(
+                                              onPressed: () {
+                                                goToScreen(
+                                                  context,
+                                                  'new-lote',
+                                                  arguments: [
+                                                    widget.ordenCompra,
+                                                    widget.currentProduct,
+                                                  ],
+                                                );
+                                              },
+                                              icon: Icon(
+                                                Icons.arrow_forward_ios,
+                                                color: primaryColorApp,
+                                                size: 20,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.start,
+                                          children: [
+                                            LoteScannerWidget(
+                                              controller:
+                                                  recepcionBloc.loteController,
+                                              focusNode: focusNode6,
+                                              enabled:
+                                                  recepcionBloc
+                                                      .productIsOk && //true
+                                                  !recepcionBloc
+                                                      .loteIsOk && //false
+                                                  !recepcionBloc
+                                                      .quantityIsOk && //false
+                                                  !recepcionBloc.viewQuantity,
+                                              hintText:
+                                                  recepcionBloc
+                                                              .lotesProductCurrent
+                                                              .name ==
+                                                          "" ||
+                                                      recepcionBloc
+                                                              .lotesProductCurrent
+                                                              .name ==
+                                                          null
+                                                  ? 'Esperando escaneo'
+                                                  : recepcionBloc
                                                             .lotesProductCurrent
                                                             .name ??
                                                         "",
-                                                onValidateLote: validateLote,
-                                              ),
-                                              ExpirationBadgeWidget(
-                                                expirationDate: recepcionBloc
-                                                    .lotesProductCurrent
-                                                    .expirationDate,
-                                              ),
-                                            ],
-                                          )
-                                        ],
-                                      )),
+                                              onValidateLote: validateLote,
+                                            ),
+                                            ExpirationBadgeWidget(
+                                              expirationDate: recepcionBloc
+                                                  .lotesProductCurrent
+                                                  .expirationDate,
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               ],
                             ),
                           ),
 
                           //todo: ubicacion destino FIJA
-
-                          (recepcionBloc.configurations.result?.result
+                          (recepcionBloc
+                                      .configurations
+                                      .result
+                                      ?.result
                                       ?.scanDestinationLocationReception ==
                                   false)
                               ? Row(
                                   children: [
                                     Padding(
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 10),
+                                        horizontal: 10,
+                                      ),
                                       child: Container(
                                         width: 10,
                                         height: 10,
@@ -842,79 +925,83 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                                     GestureDetector(
                                       onTap: () {
                                         goToScreen(
-                                            context, 'search-location-recep',
-                                            arguments: [
-                                              widget.ordenCompra,
-                                              widget.currentProduct,
-                                            ]);
+                                          context,
+                                          'search-location-recep',
+                                          arguments: [
+                                            widget.ordenCompra,
+                                            widget.currentProduct,
+                                          ],
+                                        );
                                       },
                                       child: Card(
                                         color: Colors.green[100],
                                         elevation: 5,
                                         child: Container(
-                                            // color: Colors.amber,
-                                            width: size.width * 0.85,
-                                            padding: const EdgeInsets.only(
-                                                left: 10,
-                                                right: 10,
-                                                top: 10,
-                                                bottom: 10),
-                                            child: Column(
-                                              children: [
-                                                Row(
-                                                  children: [
-                                                    Text(
-                                                      'Ubicación destino',
-                                                      style: TextStyle(
-                                                        fontSize: 14,
-                                                        color: primaryColorApp,
-                                                      ),
+                                          // color: Colors.amber,
+                                          width: size.width * 0.85,
+                                          padding: const EdgeInsets.only(
+                                            left: 10,
+                                            right: 10,
+                                            top: 10,
+                                            bottom: 10,
+                                          ),
+                                          child: Column(
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  Text(
+                                                    'Ubicación destino',
+                                                    style: TextStyle(
+                                                      fontSize: 14,
+                                                      color: primaryColorApp,
                                                     ),
-                                                    const Spacer(),
-                                                    SizedBox(
+                                                  ),
+                                                  const Spacer(),
+                                                  SizedBox(
+                                                    height: 20,
+                                                    width: 20,
+                                                    child: SvgPicture.asset(
+                                                      color: primaryColorApp,
+                                                      "assets/icons/packing.svg",
                                                       height: 20,
                                                       width: 20,
-                                                      child: SvgPicture.asset(
-                                                        color: primaryColorApp,
-                                                        "assets/icons/packing.svg",
-                                                        height: 20,
-                                                        width: 20,
-                                                        fit: BoxFit.cover,
+                                                      fit: BoxFit.cover,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                              Align(
+                                                alignment: Alignment.centerLeft,
+                                                child: Row(
+                                                  children: [
+                                                    Text(
+                                                      recepcionBloc
+                                                              .currentProduct
+                                                              .locationDestName ??
+                                                          '',
+                                                      style: const TextStyle(
+                                                        fontSize: 14,
+                                                        color: black,
                                                       ),
                                                     ),
                                                   ],
                                                 ),
-                                                Align(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  child: Row(
-                                                    children: [
-                                                      Text(
-                                                        recepcionBloc
-                                                                .currentProduct
-                                                                .locationDestName ??
-                                                            '',
-                                                        style: const TextStyle(
-                                                            fontSize: 14,
-                                                            color: black),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ],
-                                            )),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ],
                                 )
                               :
-
-                              //todo : ubicacion destino DINAMICA
-                              Row(
+                                //todo : ubicacion destino DINAMICA
+                                Row(
                                   children: [
                                     Padding(
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 10),
+                                        horizontal: 10,
+                                      ),
                                       child: Container(
                                         width: 10,
                                         height: 10,
@@ -929,93 +1016,101 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                                     Card(
                                       color: recepcionBloc.isLocationDestOk
                                           ? recepcionBloc.locationsDestIsok
-                                              ? Colors.green[100]
-                                              : Colors.grey[300]
+                                                ? Colors.green[100]
+                                                : Colors.grey[300]
                                           : Colors.red[200],
                                       elevation: 5,
                                       child: Container(
-                                          // color: Colors.amber,
-                                          width: size.width * 0.85,
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 10, vertical: 2),
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(8.0),
-                                            child: Column(
-                                              children: [
-                                                GestureDetector(
-                                                  onTap: !recepcionBloc
-                                                              .locationsDestIsok && //false
-                                                          recepcionBloc
-                                                              .productIsOk && //false
-                                                          !recepcionBloc
-                                                              .quantityIsOk
-                                                      ? () {
-                                                          goToScreen(
-                                                                  context,
-                                                                  'search-location-recep',
-                                                                  arguments: [
-                                                                widget
-                                                                    .ordenCompra,
-                                                                widget
-                                                                    .currentProduct
-                                                              ]);
-                                                        }
-                                                      : null,
-                                                  child: Row(
-                                                    children: [
-                                                      Align(
-                                                        alignment: Alignment
-                                                            .centerLeft,
-                                                        child: Text(
-                                                          'Ubicación destino',
-                                                          style: TextStyle(
-                                                            fontSize: 14,
-                                                            color:
-                                                                primaryColorApp,
-                                                          ),
+                                        // color: Colors.amber,
+                                        width: size.width * 0.85,
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 2,
+                                        ),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(8.0),
+                                          child: Column(
+                                            children: [
+                                              GestureDetector(
+                                                onTap:
+                                                    !recepcionBloc
+                                                            .locationsDestIsok && //false
+                                                        recepcionBloc
+                                                            .productIsOk && //false
+                                                        !recepcionBloc
+                                                            .quantityIsOk
+                                                    ? () {
+                                                        goToScreen(
+                                                          context,
+                                                          'search-location-recep',
+                                                          arguments: [
+                                                            widget.ordenCompra,
+                                                            widget
+                                                                .currentProduct,
+                                                          ],
+                                                        );
+                                                      }
+                                                    : null,
+                                                child: Row(
+                                                  children: [
+                                                    Align(
+                                                      alignment:
+                                                          Alignment.centerLeft,
+                                                      child: Text(
+                                                        'Ubicación destino',
+                                                        style: TextStyle(
+                                                          fontSize: 14,
+                                                          color:
+                                                              primaryColorApp,
                                                         ),
                                                       ),
-                                                      const Spacer(),
-                                                      Image.asset(
-                                                        "assets/icons/ubicacion.png",
-                                                        color: primaryColorApp,
-                                                        width: 20,
-                                                      ),
-                                                    ],
+                                                    ),
+                                                    const Spacer(),
+                                                    Image.asset(
+                                                      "assets/icons/ubicacion.png",
+                                                      color: primaryColorApp,
+                                                      width: 20,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              BarcodeScannerField(
+                                                controller: recepcionBloc
+                                                    .locationDestController,
+                                                focusNode: focusNode5,
+                                                onBarcodeScanned:
+                                                    (value, context) {
+                                                      validateLocationDest(
+                                                        value,
+                                                      );
+                                                    },
+                                              ),
+                                              Align(
+                                                alignment: Alignment.centerLeft,
+                                                child: Text(
+                                                  recepcionBloc
+                                                                  .currentUbicationDest
+                                                                  ?.name ==
+                                                              "" ||
+                                                          recepcionBloc
+                                                                  .currentUbicationDest
+                                                                  ?.name ==
+                                                              null
+                                                      ? 'Esperando escaneo'
+                                                      : recepcionBloc
+                                                                .currentUbicationDest
+                                                                ?.name ??
+                                                            "",
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    color: black,
                                                   ),
                                                 ),
-                                                BarcodeScannerField(
-                                                  controller: recepcionBloc
-                                                      .locationDestController,
-                                                  focusNode: focusNode5,
-                                                  onBarcodeScanned:
-                                                      (value, context) {
-                                                    validateLocationDest(value);
-                                                  },
-                                                ),
-                                                Align(
-                                                  alignment:
-                                                      Alignment.centerLeft,
-                                                  child: Text(
-                                                      recepcionBloc.currentUbicationDest
-                                                                      ?.name ==
-                                                                  "" ||
-                                                              recepcionBloc
-                                                                      .currentUbicationDest
-                                                                      ?.name ==
-                                                                  null
-                                                          ? 'Esperando escaneo'
-                                                          : recepcionBloc
-                                                                  .currentUbicationDest
-                                                                  ?.name ??
-                                                              "",
-                                                      style: TextStyle(
-                                                          fontSize: 14,
-                                                          color: black)),
-                                                )
-                                              ],
-                                            ),
-                                          )),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -1042,53 +1137,61 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                   child: Column(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: Card(
                           color: recepcionBloc.isQuantityOk
                               ? recepcionBloc.quantityIsOk
-                                  ? white
-                                  : Colors.grey[300]
+                                    ? white
+                                    : Colors.grey[300]
                               : Colors.red[200],
                           elevation: 5,
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                            ),
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
                             child: Center(
                               child: Row(
                                 children: [
                                   //*mostramos la cantidad a recoger si la configuracion lo permite
                                   Visibility(
-                                    visible: recepcionBloc.configurations.result
-                                            ?.result?.hideExpectedQty ==
+                                    visible:
+                                        recepcionBloc
+                                            .configurations
+                                            .result
+                                            ?.result
+                                            ?.hideExpectedQty ==
                                         false,
                                     child: Row(
                                       children: [
-                                        const Text('Recoger:',
-                                            style: TextStyle(
-                                                color: Colors.black,
-                                                fontSize: 14)),
+                                        const Text(
+                                          'Recoger:',
+                                          style: TextStyle(
+                                            color: Colors.black,
+                                            fontSize: 14,
+                                          ),
+                                        ),
                                         Padding(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 10),
-                                            child: Text(
-                                              recepcionBloc.currentProduct
-                                                      .cantidadFaltante
-                                                      ?.toString() ??
-                                                  "",
-                                              style: TextStyle(
-                                                color: primaryColorApp,
-                                                fontSize: 14,
-                                              ),
-                                            )),
-                                        Text(
-                                            recepcionBloc.currentProduct.uom ??
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                          ),
+                                          child: Text(
+                                            recepcionBloc
+                                                    .currentProduct
+                                                    .cantidadFaltante
+                                                    ?.toString() ??
                                                 "",
-                                            style: const TextStyle(
-                                                color: Colors.black,
-                                                fontSize: 14)),
+                                            style: TextStyle(
+                                              color: primaryColorApp,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ),
+                                        Text(
+                                          recepcionBloc.currentProduct.uom ??
+                                              "",
+                                          style: const TextStyle(
+                                            color: Colors.black,
+                                            fontSize: 14,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -1097,7 +1200,8 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                                   Expanded(
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 10),
+                                        horizontal: 10,
+                                      ),
                                       alignment: Alignment.center,
                                       child: Stack(
                                         alignment: Alignment.center,
@@ -1109,39 +1213,49 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                                               focusNode: focusNode3,
                                               onBarcodeScanned:
                                                   (value, context) {
-                                                validateQuantity(value);
-                                              },
+                                                    validateQuantity(value);
+                                                  },
                                             ),
                                           ),
                                           Text(
-                                              recepcionBloc.quantitySelected
-                                                  .toString(),
-                                              style: const TextStyle(
-                                                  color: black, fontSize: 14)),
+                                            recepcionBloc.quantitySelected
+                                                .toString(),
+                                            style: const TextStyle(
+                                              color: black,
+                                              fontSize: 14,
+                                            ),
+                                          ),
                                         ],
                                       ),
                                     ),
                                   ),
                                   IconButton(
-                                      onPressed: recepcionBloc.quantityIsOk &&
-                                              recepcionBloc.quantitySelected >=
-                                                  0
-                                          ? () {
-                                              debugPrint('press');
-                                              recepcionBloc.add(
-                                                  ShowQuantityOrderEvent(
-                                                      !recepcionBloc
-                                                          .viewQuantity));
-                                              Future.delayed(
-                                                  const Duration(
-                                                      milliseconds: 100), () {
-                                                FocusScope.of(context)
-                                                    .requestFocus(focusNode4);
-                                              });
-                                            }
-                                          : null,
-                                      icon: Icon(Icons.edit_note_rounded,
-                                          color: primaryColorApp, size: 30)),
+                                    onPressed:
+                                        recepcionBloc.quantityIsOk &&
+                                            recepcionBloc.quantitySelected >= 0
+                                        ? () {
+                                            debugPrint('press');
+                                            recepcionBloc.add(
+                                              ShowQuantityOrderEvent(
+                                                !recepcionBloc.viewQuantity,
+                                              ),
+                                            );
+                                            Future.delayed(
+                                              const Duration(milliseconds: 100),
+                                              () {
+                                                FocusScope.of(
+                                                  context,
+                                                ).requestFocus(focusNode4);
+                                              },
+                                            );
+                                          }
+                                        : null,
+                                    icon: Icon(
+                                      Icons.edit_note_rounded,
+                                      color: primaryColorApp,
+                                      size: 30,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
@@ -1152,28 +1266,32 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                         visible: recepcionBloc.viewQuantity,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 2),
+                            horizontal: 10,
+                            vertical: 2,
+                          ),
                           child: SizedBox(
                             height: 40,
                             child: TextFormField(
                               //tmano del campo
-
                               focusNode: focusNode4,
                               inputFormatters: [
                                 FilteringTextInputFormatter.allow(
-                                    RegExp(r'[0-9.]')),
+                                  RegExp(r'[0-9.]'),
+                                ),
                               ],
                               showCursor: true,
                               onChanged: (value) {
                                 // Verifica si el valor no está vacío y si es un número válido
                                 if (value.isNotEmpty) {
                                   try {
-                                    recepcionBloc.quantitySelected =
-                                        int.parse(value);
+                                    recepcionBloc.quantitySelected = int.parse(
+                                      value,
+                                    );
                                   } catch (e) {
                                     // Manejo de errores si la conversión falla
                                     debugPrint(
-                                        'Error al convertir a entero: $e');
+                                      'Error al convertir a entero: $e',
+                                    );
                                     // Aquí puedes mostrar un mensaje al usuario o manejar el error de otra forma
                                   }
                                 } else {
@@ -1190,15 +1308,21 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                                 labelText: 'Cantidad',
                                 suffixIconButton: IconButton(
                                   onPressed: () {
-                                    recepcionBloc.add(ShowQuantityOrderEvent(
-                                        !recepcionBloc.viewQuantity));
+                                    recepcionBloc.add(
+                                      ShowQuantityOrderEvent(
+                                        !recepcionBloc.viewQuantity,
+                                      ),
+                                    );
                                     _cantidadController.clear();
                                     //cambiamos el foco pa leer por pda la cantidad
                                     Future.delayed(
-                                        const Duration(milliseconds: 100), () {
-                                      FocusScope.of(context)
-                                          .requestFocus(focusNode3);
-                                    });
+                                      const Duration(milliseconds: 100),
+                                      () {
+                                        FocusScope.of(
+                                          context,
+                                        ).requestFocus(focusNode3);
+                                      },
+                                    );
                                   },
                                   icon: const Icon(Icons.clear),
                                 ),
@@ -1208,31 +1332,30 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                         ),
                       ),
                       Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        child: ElevatedButton(
+                          onPressed:
+                              recepcionBloc.quantityIsOk &&
+                                  recepcionBloc.quantitySelected >= 0
+                              ? () {
+                                  //cerramos el teclado
+                                  FocusScope.of(context).unfocus();
+                                  _validatebuttonquantity();
+                                }
+                              : null,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: primaryColorApp,
+                            minimumSize: Size(size.width * 0.93, 35),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
-                          child: ElevatedButton(
-                            onPressed: recepcionBloc.quantityIsOk &&
-                                    recepcionBloc.quantitySelected >= 0
-                                ? () {
-                                    //cerramos el teclado
-                                    FocusScope.of(context).unfocus();
-                                    _validatebuttonquantity();
-                                  }
-                                : null,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: primaryColorApp,
-                              minimumSize: Size(size.width * 0.93, 35),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                            child: const Text(
-                              'APLICAR CANTIDAD',
-                              style:
-                                  TextStyle(color: Colors.white, fontSize: 14),
-                            ),
-                          )),
+                          child: const Text(
+                            'APLICAR CANTIDAD',
+                            style: TextStyle(color: Colors.white, fontSize: 14),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -1245,44 +1368,51 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
   }
 
   bool validateScannedBarcode(
-      String scannedBarcode,
-      LineasTransferencia currentProduct,
-      RecepcionBloc batchBloc,
-      bool isProduct) {
+    String scannedBarcode,
+    LineasTransferencia currentProduct,
+    RecepcionBloc batchBloc,
+    bool isProduct,
+  ) {
     // Buscar el barcode que coincida con el valor escaneado
     Barcodes? matchedBarcode = context
         .read<RecepcionBloc>()
         .listOfBarcodes
         .firstWhere(
-            (barcode) =>
-                barcode.barcode?.toLowerCase() == scannedBarcode.trim(),
-            orElse: () =>
-                Barcodes() // Si no se encuentra ningún match, devuelve null
-            );
+          (barcode) => barcode.barcode?.toLowerCase() == scannedBarcode.trim(),
+          orElse: () =>
+              Barcodes(), // Si no se encuentra ningún match, devuelve null
+        );
     if (matchedBarcode.barcode != null) {
       if (isProduct) {
         batchBloc.add(ValidateFieldsOrderEvent(field: "product", isOk: true));
 
-        batchBloc.add(ChangeQuantitySeparate(
-          0,
-          int.parse(currentProduct.productId),
-          currentProduct.idRecepcion ?? 0,
-          currentProduct.idMove ?? 0,
-        ));
+        batchBloc.add(
+          ChangeQuantitySeparate(
+            0,
+            int.parse(currentProduct.productId),
+            currentProduct.idRecepcion ?? 0,
+            currentProduct.idMove ?? 0,
+          ),
+        );
 
-        batchBloc.add(ChangeProductIsOkEvent(
+        batchBloc.add(
+          ChangeProductIsOkEvent(
             currentProduct.idRecepcion ?? 0,
             true,
             int.parse(currentProduct.productId),
             0,
-            currentProduct.idMove ?? 0));
+            currentProduct.idMove ?? 0,
+          ),
+        );
 
-        batchBloc.add(ChangeIsOkQuantity(
-          currentProduct.idRecepcion ?? 0,
-          true,
-          int.parse(currentProduct.productId),
-          currentProduct.idMove ?? 0,
-        ));
+        batchBloc.add(
+          ChangeIsOkQuantity(
+            currentProduct.idRecepcion ?? 0,
+            true,
+            int.parse(currentProduct.productId),
+            currentProduct.idMove ?? 0,
+          ),
+        );
 
         return true;
       } else {
@@ -1294,12 +1424,14 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
           return false;
         }
 
-        batchBloc.add(AddQuantitySeparate(
-          currentProduct.idRecepcion,
-          int.parse(currentProduct.productId),
-          currentProduct.idMove ?? 0,
-          matchedBarcode.cantidad,
-        ));
+        batchBloc.add(
+          AddQuantitySeparate(
+            currentProduct.idRecepcion,
+            int.parse(currentProduct.productId),
+            currentProduct.idMove ?? 0,
+            matchedBarcode.cantidad,
+          ),
+        );
       }
       _audioService.playErrorSound();
       _vibrationService.vibrate();
@@ -1316,7 +1448,7 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
 
     //validamos que tengamos un lote seleccionado
 
- if (currentProduct.manejaSegundaUnidad == true ||
+    if (currentProduct.manejaSegundaUnidad == true ||
         currentProduct.manejaSegundaUnidad == 1) {
       if (batchBloc.segundaUnidadController.text.trim().isEmpty) {
         _audioService.playErrorSound();
@@ -1334,8 +1466,6 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
       }
     }
 
-
-
     if (currentProduct.productTracking == 'lot') {
       if (context.read<RecepcionBloc>().lotesProductCurrent.id == null) {
         _audioService.playErrorSound();
@@ -1352,7 +1482,10 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
     }
 
     if (batchBloc
-            .configurations.result?.result?.scanDestinationLocationReception ==
+            .configurations
+            .result
+            ?.result
+            ?.scanDestinationLocationReception ==
         true) {
       if (context.read<RecepcionBloc>().currentUbicationDest?.id == null) {
         _audioService.playErrorSound();
@@ -1367,8 +1500,6 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
         return;
       }
     }
-
-   
 
     // double cantidad = double.parse(_cantidadController.text.isEmpty
     //     ? batchBloc.quantitySelected.toString()
@@ -1422,41 +1553,52 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
     }
 
     if (_cantidadAlcanzada(cantidad, currentProduct.cantidadFaltante)) {
-      batchBloc.add(ChangeQuantitySeparate(
+      batchBloc.add(
+        ChangeQuantitySeparate(
           cantidad,
           int.parse(currentProduct.productId),
           currentProduct.idRecepcion ?? 0,
-          currentProduct.idMove ?? 0));
+          currentProduct.idMove ?? 0,
+        ),
+      );
     } else {
       FocusScope.of(context).unfocus();
 
       if (cantidad < (currentProduct.cantidadFaltante ?? 0)) {
         showDialog(
-            context: context,
-            builder: (context) {
-              return DialogOrderAdvetenciaCantidadScreen(
-                  currentProduct: currentProduct,
-                  cantidad: cantidad,
-                  onAccepted: () async {
-                    batchBloc.add(ChangeQuantitySeparate(
-                        cantidad,
-                        int.parse(currentProduct.productId),
-                        currentProduct.idRecepcion ?? 0,
-                        currentProduct.idMove ?? 0));
-                    _cantidadController.clear();
-                    _finishSeprateProductOrder(context, cantidad);
-                  },
-                  onSplit: () {
-                    batchBloc.add(ChangeQuantitySeparate(
-                        cantidad,
-                        int.parse(currentProduct.productId),
-                        currentProduct.idRecepcion ?? 0,
-                        currentProduct.idMove ?? 0));
-                    _cantidadController.clear();
+          context: context,
+          builder: (context) {
+            return DialogOrderAdvetenciaCantidadScreen(
+              currentProduct: currentProduct,
+              cantidad: cantidad,
+              onAccepted: () async {
+                batchBloc.add(
+                  ChangeQuantitySeparate(
+                    cantidad,
+                    int.parse(currentProduct.productId),
+                    currentProduct.idRecepcion ?? 0,
+                    currentProduct.idMove ?? 0,
+                  ),
+                );
+                _cantidadController.clear();
+                _finishSeprateProductOrder(context, cantidad);
+              },
+              onSplit: () {
+                batchBloc.add(
+                  ChangeQuantitySeparate(
+                    cantidad,
+                    int.parse(currentProduct.productId),
+                    currentProduct.idRecepcion ?? 0,
+                    currentProduct.idMove ?? 0,
+                  ),
+                );
+                _cantidadController.clear();
 
-                    _finishSeprateProductOrderSplit(context, cantidad);
-                  });
-            });
+                _finishSeprateProductOrderSplit(context, cantidad);
+              },
+            );
+          },
+        );
       } else if (cantidad > (currentProduct.cantidadFaltante ?? 0)) {
         //validamos si tiene el permiso de mover mas de lo planteado
 
@@ -1479,11 +1621,14 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
         }
 
         if (batchBloc.configurations.result?.result?.allowMoveExcess == true) {
-          batchBloc.add(ChangeQuantitySeparate(
+          batchBloc.add(
+            ChangeQuantitySeparate(
               cantidad,
               int.parse(currentProduct.productId),
               currentProduct.idRecepcion ?? 0,
-              currentProduct.idMove ?? 0));
+              currentProduct.idMove ?? 0,
+            ),
+          );
 
           _finishSeprateProductOrder(context, cantidad);
         } else {
@@ -1518,24 +1663,21 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
     }
 
     context.read<RecepcionBloc>().add(FinalizarRecepcionProducto());
-    context.read<RecepcionBloc>().add(SendProductToOrder(
-          false,
-          cantidad,
-          quantitySegundaUnidad: double.tryParse(
-                  context
-                      .read<RecepcionBloc>()
-                      .segundaUnidadController
-                      .text
-                      .trim()) ??
-              0.0,
-        ));
+    context.read<RecepcionBloc>().add(
+      SendProductToOrder(
+        false,
+        cantidad,
+        quantitySegundaUnidad:
+            double.tryParse(
+              context.read<RecepcionBloc>().segundaUnidadController.text.trim(),
+            ) ??
+            0.0,
+      ),
+    );
     termiateProcess();
   }
 
-  void _finishSeprateProductOrderSplit(
-    BuildContext context,
-    dynamic cantidad,
-  ) {
+  void _finishSeprateProductOrderSplit(BuildContext context, dynamic cantidad) {
     if (context.read<RecepcionBloc>().currentProduct.productTracking == "lot") {
       if (context.read<RecepcionBloc>().currentProduct.loteId == "") {
         _audioService.playErrorSound();
@@ -1550,20 +1692,20 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
         return;
       }
     }
-    context
-        .read<RecepcionBloc>()
-        .add(FinalizarRecepcionProductoSplit(cantidad));
-    context.read<RecepcionBloc>().add(SendProductToOrder(
-          true,
-          cantidad,
-          quantitySegundaUnidad: double.tryParse(
-                  context
-                      .read<RecepcionBloc>()
-                      .segundaUnidadController
-                      .text
-                      .trim()) ??
-              0.0,
-        ));
+    context.read<RecepcionBloc>().add(
+      FinalizarRecepcionProductoSplit(cantidad),
+    );
+    context.read<RecepcionBloc>().add(
+      SendProductToOrder(
+        true,
+        cantidad,
+        quantitySegundaUnidad:
+            double.tryParse(
+              context.read<RecepcionBloc>().segundaUnidadController.text.trim(),
+            ) ??
+            0.0,
+      ),
+    );
     termiateProcess();
   }
 
@@ -1571,8 +1713,11 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
     FocusScope.of(context).unfocus();
 
     context.read<RecepcionBloc>().add(CleanFieldsEvent());
-    context.read<RecepcionBloc>().add(GetPorductsToEntrada(
+    context.read<RecepcionBloc>().add(
+      GetPorductsToEntrada(
         widget.ordenCompra?.id ?? 0,
-        widget.ordenCompra?.type == 'dev' ? 'dev' : 'reception'));
+        widget.ordenCompra?.type == 'dev' ? 'dev' : 'reception',
+      ),
+    );
   }
 }

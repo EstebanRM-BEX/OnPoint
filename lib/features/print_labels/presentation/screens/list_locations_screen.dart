@@ -294,6 +294,7 @@ class _PrintLabelsLocationsScreenState
                                     // ubicación (se repite el id N veces)
                                     resIds: bloc.expandedLocationResIds,
                                     companyId: 1,
+                                    modulo: "stock.location",
                                     onPrintSuccess: () =>
                                         bloc.add(ClearRangeLocationsEvent()));
                               }

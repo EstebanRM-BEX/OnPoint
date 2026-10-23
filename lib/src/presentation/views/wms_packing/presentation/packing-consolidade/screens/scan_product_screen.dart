@@ -458,6 +458,8 @@ class _ScanProductPackingConsolidateScreenState
                                                 .currentProduct
                                                 .idMove
                                           ],
+
+                                          modulo: "stock.move.line",
                                           companyId: 1);
                                     },
                                   ),

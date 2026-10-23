@@ -67,22 +67,16 @@ class _RecepcionScreenState extends State<RecepcionScreen>
                   try {
                     //validamos que type es la recepcion
                     if (widget.ordenCompra?.type == 'dev') {
-                      context
-                          .read<RecepcionBloc>()
-                          .add(FetchDevolucionesOfDB());
-                      goToScreen(
-                        context,
-                        'list-devoluciones',
+                      context.read<RecepcionBloc>().add(
+                        FetchDevolucionesOfDB(),
                       );
+                      goToScreen(context, 'list-devoluciones');
                     } else {
-                      context
-                          .read<RecepcionBloc>()
-                          .add(FetchOrdenesCompraOfBd());
-
-                      goToScreen(
-                        context,
-                        'list-ordenes-compra',
+                      context.read<RecepcionBloc>().add(
+                        FetchOrdenesCompraOfBd(),
                       );
+
+                      goToScreen(context, 'list-ordenes-compra');
                     }
                   } finally {
                     if (mounted) {
@@ -105,9 +99,12 @@ class _RecepcionScreenState extends State<RecepcionScreen>
 
                     setState(() => _isProcessing = true);
                     try {
-                      ModalPrintersList.show(context,
-                          resIds: [widget.ordenCompra?.id],
-                          companyId: widget.ordenCompra?.warehouseId ?? 1);
+                      ModalPrintersList.show(
+                        context,
+                        resIds: [widget.ordenCompra?.id],
+                        modulo: "stock.picking",
+                        companyId: widget.ordenCompra?.warehouseId ?? 1,
+                      );
                     } finally {
                       if (mounted) {
                         setState(() => _isProcessing = false);
@@ -133,11 +130,7 @@ class _RecepcionScreenState extends State<RecepcionScreen>
                 tabs: [
                   Tab(
                     text: 'Detalles',
-                    icon: Icon(
-                      Icons.details,
-                      color: Colors.white,
-                      size: 20,
-                    ),
+                    icon: Icon(Icons.details, color: Colors.white, size: 20),
                   ),
                   Stack(
                     children: [
@@ -166,10 +159,7 @@ class _RecepcionScreenState extends State<RecepcionScreen>
                                 })
                                 .length
                                 .toString(),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
-                            ),
+                            style: TextStyle(color: Colors.white, fontSize: 9),
                           ),
                         ),
                       ),
@@ -179,11 +169,7 @@ class _RecepcionScreenState extends State<RecepcionScreen>
                     children: [
                       Tab(
                         text: 'Listo',
-                        icon: Icon(
-                          Icons.done,
-                          color: Colors.white,
-                          size: 20,
-                        ),
+                        icon: Icon(Icons.done, color: Colors.white, size: 20),
                       ),
                       Positioned(
                         right: 0,
@@ -199,10 +185,7 @@ class _RecepcionScreenState extends State<RecepcionScreen>
                                 })
                                 .length
                                 .toString(),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
-                            ),
+                            style: TextStyle(color: Colors.white, fontSize: 9),
                           ),
                         ),
                       ),
@@ -226,15 +209,9 @@ class _RecepcionScreenState extends State<RecepcionScreen>
                       child: TabBarView(
                         controller: _tabController, // Asignar el TabController
                         children: [
-                          Tab1ScreenRecep(
-                            ordenCompra: widget.ordenCompra,
-                          ),
-                          Tab2ScreenRecep(
-                            ordenCompra: widget.ordenCompra,
-                          ),
-                          Tab3ScreenRecep(
-                            ordenCompra: widget.ordenCompra,
-                          ),
+                          Tab1ScreenRecep(ordenCompra: widget.ordenCompra),
+                          Tab2ScreenRecep(ordenCompra: widget.ordenCompra),
+                          Tab3ScreenRecep(ordenCompra: widget.ordenCompra),
                         ],
                       ),
                     ),

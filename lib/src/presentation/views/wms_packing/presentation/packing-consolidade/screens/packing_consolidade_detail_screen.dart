@@ -89,10 +89,10 @@ class _PackingDetailScreenState extends State<PackingConsolidateDetailScreen>
                       .listOfProductsForPacking
                       .clear();
                   context.read<PackingConsolidateBloc>().add(
-                        LoadAllPedidosFromBatchEvent(
-                          widget.packingModel?.batchId ?? 0,
-                        ),
-                      );
+                    LoadAllPedidosFromBatchEvent(
+                      widget.packingModel?.batchId ?? 0,
+                    ),
+                  );
                   Navigator.pushReplacementNamed(
                     context,
                     'pedido-packing-consolidate-list',
@@ -106,14 +106,14 @@ class _PackingDetailScreenState extends State<PackingConsolidateDetailScreen>
               ),
               actions: [
                 IconButton(
-                  icon: const Icon(
-                    Icons.print,
-                    color: Colors.white,
-                    size: 25,
-                  ),
+                  icon: const Icon(Icons.print, color: Colors.white, size: 25),
                   onPressed: () {
-                    ModalPrintersList.show(context,
-                        resIds: [widget.packingModel?.id], companyId: 1);
+                    ModalPrintersList.show(
+                      context,
+                      resIds: [widget.packingModel?.id],
+                      companyId: 1,
+                      modulo: "stock.picking",
+                    );
                   },
                 ),
               ],
@@ -134,11 +134,7 @@ class _PackingDetailScreenState extends State<PackingConsolidateDetailScreen>
                 tabs: [
                   Tab(
                     text: 'Detalles',
-                    icon: Icon(
-                      Icons.details,
-                      color: Colors.white,
-                      size: 20,
-                    ),
+                    icon: Icon(Icons.details, color: Colors.white, size: 20),
                   ),
                   Stack(
                     children: [
@@ -161,10 +157,7 @@ class _PackingDetailScreenState extends State<PackingConsolidateDetailScreen>
                                 .listOfProductosProgress
                                 .length
                                 .toString(),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
-                            ),
+                            style: TextStyle(color: Colors.white, fontSize: 9),
                           ),
                         ),
                       ),
@@ -174,11 +167,7 @@ class _PackingDetailScreenState extends State<PackingConsolidateDetailScreen>
                     children: [
                       Tab(
                         text: 'Preparado',
-                        icon: Icon(
-                          Icons.star,
-                          color: Colors.white,
-                          size: 20,
-                        ),
+                        icon: Icon(Icons.star, color: Colors.white, size: 20),
                       ),
                       Positioned(
                         right: 0,
@@ -191,10 +180,7 @@ class _PackingDetailScreenState extends State<PackingConsolidateDetailScreen>
                                 .productsDone
                                 .length
                                 .toString(),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
-                            ),
+                            style: TextStyle(color: Colors.white, fontSize: 9),
                           ),
                         ),
                       ),
@@ -204,11 +190,7 @@ class _PackingDetailScreenState extends State<PackingConsolidateDetailScreen>
                     children: [
                       Tab(
                         text: ' Listo ',
-                        icon: Icon(
-                          Icons.done,
-                          color: Colors.white,
-                          size: 20,
-                        ),
+                        icon: Icon(Icons.done, color: Colors.white, size: 20),
                       ),
                       Positioned(
                         right: 0,
@@ -221,10 +203,7 @@ class _PackingDetailScreenState extends State<PackingConsolidateDetailScreen>
                                 .productsDonePacking
                                 .length
                                 .toString(),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
-                            ),
+                            style: TextStyle(color: Colors.white, fontSize: 9),
                           ),
                         ),
                       ),
@@ -291,10 +270,7 @@ class DialogNewPackage extends StatelessWidget {
         title: Center(
           child: Text(
             'Agregar empaque',
-            style: TextStyle(
-              color: primaryColorApp,
-              fontSize: 18,
-            ),
+            style: TextStyle(color: primaryColorApp, fontSize: 18),
           ),
         ),
         content: const SizedBox(
@@ -339,10 +315,7 @@ class DialogNewPackage extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-            child: const Text(
-              'Aceptar',
-              style: TextStyle(color: Colors.white),
-            ),
+            child: const Text('Aceptar', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),

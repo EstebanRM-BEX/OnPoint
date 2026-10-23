@@ -243,6 +243,7 @@ class _ScanViewState extends State<_ScanView> {
                       onBack: () => Navigator.of(context).pop(false),
                       onImprimir: () => ModalPrintersList.show(
                         context,
+                        modulo: "stock.move.line",
                         resIds: [p.idMove],
                         companyId: 1,
                       ),
