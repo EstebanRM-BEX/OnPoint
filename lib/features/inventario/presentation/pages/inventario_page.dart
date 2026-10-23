@@ -299,11 +299,20 @@ class _InventarioScreenState extends State<InventarioScreen>
       input = bloc.quantitySelected.toString();
     }
 
+    // Sanitizar: remover caracteres especiales (guiones bajos, espacios, etc)
+    // Dejar solo dígitos y separadores decimales (. o ,)
+    input = input.replaceAll(RegExp(r'[^0-9.,]'), '');
     input = input.replaceAll(',', '.');
+
+    // Remover múltiples puntos: mantener solo el primero
+    final parts = input.split('.');
+    if (parts.length > 2) {
+      input = '${parts[0]}.${parts[1]}';
+    }
 
     final isValid = RegExp(r'^\d+([.,]?\d+)?$').hasMatch(input);
 
-    if (!isValid) {
+    if (!isValid || input.isEmpty) {
       Get.snackbar(
         'Error',
         'Cantidad inválida',
@@ -318,7 +327,7 @@ class _InventarioScreenState extends State<InventarioScreen>
     }
 
     double? cantidad = double.tryParse(input);
-    if (cantidad == null) {
+    if (cantidad == null || cantidad <= 0) {
       Get.snackbar(
         'Error',
         'Cantidad inválida',
