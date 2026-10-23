@@ -29,7 +29,6 @@ import '../widgets/permissions_widget.dart';
 import '../widgets/user_info_card.dart';
 import '../widgets/warehouses_dialog.dart';
 import 'package:wms_app/src/presentation/providers/db/others/tbl_warehouses/warehouse_repository.dart';
-import 'package:wms_app/features/queue/presentation/pages/queue_debug_page.dart';
 
 class UserPage extends StatefulWidget {
   const UserPage({super.key});
@@ -216,26 +215,9 @@ class _UserPageState extends State<UserPage> {
           const NetworkIndicatorCard(),
           const SizedBox(height: 14),
           const AppInspectorCard(),
-          const SizedBox(height: 14),
-          _buildQueueDebugCard(context),
           const SizedBox(height: 24),
           DangerZoneButton(onPressed: _showDeleteDatabaseConfirmation),
         ],
-      ),
-    );
-  }
-
-  Widget _buildQueueDebugCard(BuildContext context) {
-    return Card(
-      child: ListTile(
-        leading: const Icon(Icons.queue, color: Colors.blue),
-        title: const Text('Cola de Procesamiento'),
-        subtitle: const Text('Ver items pendientes, errores y procesados'),
-        trailing: const Icon(Icons.arrow_forward),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const QueueDebugPage()),
-        ),
       ),
     );
   }
