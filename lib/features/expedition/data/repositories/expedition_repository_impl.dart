@@ -557,6 +557,7 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
   }
 
   /// Encola una validación de expedición para reintento cuando vuelva la conexión.
+  /// Usa un ID determinista basado en expeditionId + packingId para evitar duplicados.
   Future<void> _enqueueValidationItem({
     required int expeditionId,
     required int packingId,
@@ -571,6 +572,9 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
       final subtitle = '$expedicionName | $paqueteName';
       debugPrint('🔴 [_enqueueValidationItem] subtitle: $subtitle');
 
+      // ID determinista para evitar duplicados: expedition.packingId
+      final determinisiticId = 'expedition.$expeditionId.$packingId';
+
       await queueRepo.enqueueItem(
         operation: 'expedition.validate',
         payload: {
@@ -584,10 +588,11 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
           }
         },
         priority: QueuePriority.normal,
+        id: determinisiticId,
         title: 'Expedición',
         subtitle: subtitle,
       );
-      debugPrint('✅ Validación encolada: $paqueteName para expedición $expedicionName');
+      debugPrint('✅ Validación encolada: $paqueteName para expedición $expedicionName (id=$determinisiticId)');
     } catch (e, st) {
       debugPrint('⚠️ Error enqueueing validación: $e');
       debugPrint('⚠️ Stack: $st');
