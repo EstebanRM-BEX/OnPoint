@@ -200,9 +200,11 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
   }) async {
     try {
       final expedicion = await localDataSource.getExpedicionById(expeditionId);
+      debugPrint('🔴 [validarPaquete] expedicion: ${expedicion?.nombre}');
       final paquete = expedicion?.itemsPackPendientes
           .where((p) => p.packingId == packingId)
           .firstOrNull;
+      debugPrint('🔴 [validarPaquete] paquete: ${paquete?.packageName}');
 
       // Sin conexión: se valida local marcado como pendiente de enviar; el
       // coordinator lo reintenta solo cuando vuelva la red.
@@ -256,9 +258,11 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
   }) async {
     try {
       final expedicion = await localDataSource.getExpedicionById(expeditionId);
+      debugPrint('🔴 [validarItemSuelto] expedicion: ${expedicion?.nombre}');
       final item = expedicion?.itemsPendientes
           .where((i) => i.packingId == packingId)
           .firstOrNull;
+      debugPrint('🔴 [validarItemSuelto] item: ${item?.productName}');
 
       if (!await networkInfo.isConnected) {
         await localDataSource.actualizarValidacionItemSuelto(
@@ -549,8 +553,13 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
     required String expedicionName,
   }) async {
     try {
+      debugPrint('🔴 [_enqueueValidationItem] expedicionName: $expedicionName');
+      debugPrint('🔴 [_enqueueValidationItem] paqueteName: $paqueteName');
+
       final queueRepo = getIt<QueueRepositoryInter>();
       final subtitle = '$expedicionName | $paqueteName';
+      debugPrint('🔴 [_enqueueValidationItem] subtitle: $subtitle');
+
       await queueRepo.enqueueItem(
         operation: 'expedition.validate',
         payload: {
@@ -568,8 +577,9 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
         subtitle: subtitle,
       );
       debugPrint('✅ Validación encolada: $paqueteName para expedición $expedicionName');
-    } catch (e) {
+    } catch (e, st) {
       debugPrint('⚠️ Error enqueueing validación: $e');
+      debugPrint('⚠️ Stack: $st');
     }
   }
 
