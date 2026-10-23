@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:wms_app/features/expedition/domain/entities/item_suelto_expedicion.dart';
@@ -91,11 +92,13 @@ class ExpedicionScanBloc extends Bloc<ExpedicionScanEvent, ExpedicionScanState> 
 
     if (event.paquete != null) {
       final paquete = event.paquete!;
+      debugPrint('🟢 [ExpedicionScanBloc] PAQUETE NOMBRE: ${paquete.packageName}');
       final result = await validarPaqueteUseCase(ValidarPaqueteParams(
         expeditionId: paquete.expeditionId ?? 0,
         packingId: paquete.packingId ?? 0,
         paqueteName: paquete.packageName,
       ));
+      debugPrint('🟢 [ExpedicionScanBloc] RESULT validarPaquete: $result');
       result.fold(
         (failure) => emit(event.porEscaneo
             ? ExpedicionScanErrorDirecto(failure.message)

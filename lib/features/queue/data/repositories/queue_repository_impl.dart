@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../domain/entities/queue_item_entity.dart';
@@ -23,7 +24,8 @@ class QueueRepositoryImpl implements QueueRepositoryInter {
     String? subtitle,
   }) async {
     final now = DateTime.now();
-    print('🔵 [QueueRepo.enqueueItem] title: $title, subtitle: $subtitle');
+    debugPrint('✋ [QueueRepo.enqueueItem] ENTRADA - title: $title');
+    debugPrint('✋ [QueueRepo.enqueueItem] ENTRADA - subtitle: $subtitle');
     final item = QueueItemModel(
       id: id ?? const Uuid().v4(),
       operation: operation,
@@ -35,9 +37,11 @@ class QueueRepositoryImpl implements QueueRepositoryInter {
       title: title,
       subtitle: subtitle,
     );
-    print('🔵 [QueueRepo.enqueueItem] item.title: ${item.title}, item.subtitle: ${item.subtitle}');
+    debugPrint('✋ [QueueRepo.enqueueItem] MODELO CREADO - item.id: ${item.id}');
+    debugPrint('✋ [QueueRepo.enqueueItem] MODELO CREADO - item.title: ${item.title}');
+    debugPrint('✋ [QueueRepo.enqueueItem] MODELO CREADO - item.subtitle: ${item.subtitle}');
     await _localDataSource.insert(item);
-    print('🔵 [QueueRepo.enqueueItem] Insertado en BD');
+    debugPrint('✋ [QueueRepo.enqueueItem] SALIDA - Insertado en BD');
   }
 
   @override
