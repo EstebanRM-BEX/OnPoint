@@ -875,14 +875,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i208.ConfiguracionCacheService>(),
       ),
     );
-    gh.lazySingleton<_i133.QueueSyncService>(
-      () => _i133.QueueSyncService(
-        gh<_i103.QueueRepositoryInter>(),
-        gh<_i75.NetworkInfo>(),
-        retryInterval: gh<Duration>(),
-        purgeDoneAfter: gh<Duration>(),
-      ),
-    );
     gh.lazySingleton<_i300.RecepcionMultiusuarioRepository>(
       () => _i107.RecepcionMultiusuarioRepositoryImpl(
         remoteDataSource: gh<_i106.RecepcionMultiusuarioRemoteDataSource>(),
@@ -1177,6 +1169,12 @@ extension GetItInjectableX on _i174.GetIt {
         localDataSource: gh<_i486.ExpeditionLocalDataSource>(),
         networkInfo: gh<_i75.NetworkInfo>(),
         transferRepository: gh<_i895.TransferenciasRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i133.QueueSyncService>(
+      () => _i133.QueueSyncService(
+        gh<_i103.QueueRepositoryInter>(),
+        gh<_i75.NetworkInfo>(),
       ),
     );
     gh.lazySingleton<_i601.FetchComponentsFromDbUseCase>(

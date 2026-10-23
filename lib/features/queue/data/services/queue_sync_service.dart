@@ -16,15 +16,19 @@ class QueueSyncService {
   final NetworkInfo _networkInfo;
   final Map<String, QueueHandler> _handlers = {};
 
-  Duration retryInterval;
-  Duration purgeDoneAfter;
+  static const Duration _defaultRetryInterval = Duration(seconds: 30);
+  static const Duration _defaultPurgeDoneAfter = Duration(days: 7);
+
+  late Duration retryInterval;
+  late Duration purgeDoneAfter;
 
   QueueSyncService(
     this._repository,
-    this._networkInfo, {
-    this.retryInterval = const Duration(seconds: 30),
-    this.purgeDoneAfter = const Duration(days: 7),
-  });
+    this._networkInfo,
+  ) {
+    retryInterval = _defaultRetryInterval;
+    purgeDoneAfter = _defaultPurgeDoneAfter;
+  }
 
   StreamSubscription<List<QueueItemEntity>>? _subscription;
   AppLifecycleListener? _lifecycle;
