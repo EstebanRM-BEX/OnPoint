@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/widgets.dart';
+import 'package:injectable/injectable.dart';
 import 'package:wms_app/core/network/network_info.dart';
 import '../../domain/entities/queue_item_entity.dart';
 import '../../domain/repositories/queue_repository_inter.dart';
@@ -9,6 +10,7 @@ typedef QueueHandler = Future<void> Function(
   Map<String, dynamic> payload,
 );
 
+@lazySingleton
 class QueueSyncService {
   final QueueRepositoryInter _repository;
   final NetworkInfo _networkInfo;

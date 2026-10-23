@@ -48,7 +48,6 @@ abstract class RegisterModule {
   QueueRepositoryInter get queueRepository =>
       QueueRepositoryImpl(queueLocalDataSource);
 
-  @lazySingleton
-  QueueSyncService get queueSyncService =>
-      QueueSyncService(queueRepository, getIt<NetworkInfo>());
+  /// QueueSyncService se registra automáticamente por @injectable
+  /// en NetworkInfoImpl (ver core/network/network_info.dart)
 }

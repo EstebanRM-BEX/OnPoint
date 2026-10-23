@@ -420,6 +420,9 @@ import 'features/product_stock/domain/repositories/product_stock_repository.dart
     as _i875;
 import 'features/product_stock/domain/usecases/get_product_stock_info.dart'
     as _i360;
+import 'features/queue/data/services/queue_sync_service.dart' as _i133;
+import 'features/queue/domain/repositories/queue_repository_inter.dart'
+    as _i103;
 import 'features/queue/queue.dart' as _i380;
 import 'features/recepcion_multiusuario/data/datasources/recepcion_multiusuario_local_data_source.dart'
     as _i330;
@@ -572,9 +575,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i380.QueueRepositoryInter>(
       () => registerModule.queueRepository,
-    );
-    gh.lazySingleton<_i380.QueueSyncService>(
-      () => registerModule.queueSyncService,
     );
     gh.lazySingleton<_i895.TransferenciasRepository>(
       () => _i895.TransferenciasRepository(),
@@ -873,6 +873,14 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i570.InfoRapidaLocalDataSourceImpl(
         gh<_i611.InfoRapidaEntorno>(),
         gh<_i208.ConfiguracionCacheService>(),
+      ),
+    );
+    gh.lazySingleton<_i133.QueueSyncService>(
+      () => _i133.QueueSyncService(
+        gh<_i103.QueueRepositoryInter>(),
+        gh<_i75.NetworkInfo>(),
+        retryInterval: gh<Duration>(),
+        purgeDoneAfter: gh<Duration>(),
       ),
     );
     gh.lazySingleton<_i300.RecepcionMultiusuarioRepository>(
