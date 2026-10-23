@@ -7,10 +7,12 @@ import 'package:wms_app/features/expedition/domain/repositories/expedition_repos
 class ValidarItemSueltoParams {
   final int expeditionId;
   final int packingId;
+  final String? productName;
 
   const ValidarItemSueltoParams({
     required this.expeditionId,
     required this.packingId,
+    this.productName,
   });
 }
 
@@ -26,6 +28,7 @@ class ValidarItemSueltoUseCase
     return await repository.validarItemSuelto(
       expeditionId: params.expeditionId,
       packingId: params.packingId,
+      productName: params.productName,
     );
   }
 }

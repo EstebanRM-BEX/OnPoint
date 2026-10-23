@@ -94,6 +94,7 @@ class ExpedicionScanBloc extends Bloc<ExpedicionScanEvent, ExpedicionScanState> 
       final result = await validarPaqueteUseCase(ValidarPaqueteParams(
         expeditionId: paquete.expeditionId ?? 0,
         packingId: paquete.packingId ?? 0,
+        paqueteName: paquete.packageName,
       ));
       result.fold(
         (failure) => emit(event.porEscaneo
@@ -112,6 +113,7 @@ class ExpedicionScanBloc extends Bloc<ExpedicionScanEvent, ExpedicionScanState> 
       final result = await validarItemSueltoUseCase(ValidarItemSueltoParams(
         expeditionId: item.expeditionId ?? 0,
         packingId: item.packingId ?? 0,
+        productName: item.productName,
       ));
       result.fold(
         (failure) => emit(event.porEscaneo

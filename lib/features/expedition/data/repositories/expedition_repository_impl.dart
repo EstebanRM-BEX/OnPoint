@@ -197,21 +197,16 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
   Future<Either<Failure, Unit>> validarPaquete({
     required int expeditionId,
     required int packingId,
+    String? paqueteName,
   }) async {
     try {
       final expedicion = await localDataSource.getExpedicionById(expeditionId);
-      debugPrint('🔴 [validarPaquete] expedicion: ${expedicion?.nombre}');
-      debugPrint('🔴 [validarPaquete] packingId buscado: $packingId');
-      debugPrint('🔴 [validarPaquete] itemsPackPendientes count: ${expedicion?.itemsPackPendientes.length}');
-      if (expedicion != null) {
-        for (var p in expedicion.itemsPackPendientes) {
-          debugPrint('🔴 [validarPaquete] - paquete: id=${p.packingId}, name=${p.packageName}');
-        }
-      }
-      final paquete = expedicion?.itemsPackPendientes
-          .where((p) => p.packingId == packingId)
-          .firstOrNull;
-      debugPrint('🔴 [validarPaquete] paquete encontrado: ${paquete?.packageName}');
+      final nombrePaquete = paqueteName ??
+          expedicion?.itemsPackPendientes
+              .where((p) => p.packingId == packingId)
+              .firstOrNull
+              ?.packageName ??
+          'Paquete';
 
       // Sin conexión: se valida local marcado como pendiente de enviar; el
       // coordinator lo reintenta solo cuando vuelva la red.
@@ -221,7 +216,7 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
         await _enqueueValidationItem(
           expeditionId: expeditionId,
           packingId: packingId,
-          paqueteName: paquete?.packageName ?? 'Paquete',
+          paqueteName: nombrePaquete,
           expedicionName: expedicion?.nombre ?? 'Expedición #$expeditionId',
         );
         return const Right(unit);
@@ -262,6 +257,7 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
   Future<Either<Failure, Unit>> validarItemSuelto({
     required int expeditionId,
     required int packingId,
+    String? productName,
   }) async {
     try {
       final expedicion = await localDataSource.getExpedicionById(expeditionId);
@@ -277,6 +273,7 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
           .where((i) => i.packingId == packingId)
           .firstOrNull;
       debugPrint('🔴 [validarItemSuelto] item encontrado: ${item?.productName}');
+      final nombreProducto = productName ?? item?.productName ?? 'Producto';
 
       if (!await networkInfo.isConnected) {
         await localDataSource.actualizarValidacionItemSuelto(
@@ -285,7 +282,7 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
         await _enqueueValidationItem(
           expeditionId: expeditionId,
           packingId: packingId,
-          paqueteName: item?.productName ?? 'Producto',
+          paqueteName: nombreProducto,
           expedicionName: expedicion?.nombre ?? 'Expedición #$expeditionId',
         );
         return const Right(unit);
@@ -311,7 +308,7 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
         await _enqueueValidationItem(
           expeditionId: expeditionId,
           packingId: packingId,
-          paqueteName: item?.productName ?? 'Producto',
+          paqueteName: nombreProducto,
           expedicionName: expedicion?.nombre ?? 'Expedición #$expeditionId',
         );
         return const Right(unit);

@@ -7,10 +7,12 @@ import 'package:wms_app/features/expedition/domain/repositories/expedition_repos
 class ValidarPaqueteParams {
   final int expeditionId;
   final int packingId;
+  final String? paqueteName;
 
   const ValidarPaqueteParams({
     required this.expeditionId,
     required this.packingId,
+    this.paqueteName,
   });
 }
 
@@ -25,6 +27,7 @@ class ValidarPaqueteUseCase implements UseCase<Unit, ValidarPaqueteParams> {
     return await repository.validarPaquete(
       expeditionId: params.expeditionId,
       packingId: params.packingId,
+      paqueteName: params.paqueteName,
     );
   }
 }

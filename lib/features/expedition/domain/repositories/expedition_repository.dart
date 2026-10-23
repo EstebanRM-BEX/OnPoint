@@ -19,12 +19,14 @@ abstract class ExpeditionRepository {
   Future<Either<Failure, Unit>> validarPaquete({
     required int expeditionId,
     required int packingId,
+    String? paqueteName,
   });
 
   /// Valida un producto suelto (sin paquete) de una expedición.
   Future<Either<Failure, Unit>> validarItemSuelto({
     required int expeditionId,
     required int packingId,
+    String? productName,
   });
 
   /// Valida en una sola llamada varios paquetes y/o productos sueltos de una
