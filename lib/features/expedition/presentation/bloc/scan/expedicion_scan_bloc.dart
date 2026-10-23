@@ -92,7 +92,7 @@ class ExpedicionScanBloc extends Bloc<ExpedicionScanEvent, ExpedicionScanState> 
 
     if (event.paquete != null) {
       final paquete = event.paquete!;
-      debugPrint('🟢 [ExpedicionScanBloc] PAQUETE NOMBRE: ${paquete.packageName}');
+      debugPrint('🟢 [ExpedicionScanBloc] PAQUETE: id=${paquete.packingId}, nombre=${paquete.packageName}, barcode=${paquete.packingBarcode}');
       final result = await validarPaqueteUseCase(ValidarPaqueteParams(
         expeditionId: paquete.expeditionId ?? 0,
         packingId: paquete.packingId ?? 0,
