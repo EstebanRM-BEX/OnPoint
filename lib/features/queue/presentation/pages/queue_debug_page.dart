@@ -801,23 +801,29 @@ class _QueueItemCardState extends State<_QueueItemCard> {
   }
 
   Widget _buildSubtitleWithLines(String subtitle, Color color) {
-    final lines = subtitle.split('\n');
+    final parts = subtitle.split('|').map((p) => p.trim()).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: lines.map((line) {
+      children: parts.asMap().entries.map((entry) {
+        final index = entry.key;
+        final text = entry.value;
         return Padding(
-          padding: const EdgeInsets.only(bottom: 4),
+          padding: EdgeInsets.only(bottom: index < parts.length - 1 ? 3 : 0),
           child: Row(
             children: [
-              Icon(Icons.inventory_2_outlined, size: 13, color: Colors.grey[500]),
+              Icon(
+                index == 0 ? Icons.business : Icons.inventory_2_outlined,
+                size: 13,
+                color: Colors.grey[500],
+              ),
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
-                  line.trim(),
+                  text,
                   style: TextStyle(
                     fontSize: 11,
                     color: Colors.grey[600],
-                    fontWeight: FontWeight.w400,
+                    fontWeight: index == 0 ? FontWeight.w600 : FontWeight.w400,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

@@ -550,7 +550,7 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
   }) async {
     try {
       final queueRepo = getIt<QueueRepositoryInter>();
-      final subtitle = '$expedicionName\n$paqueteName';
+      final subtitle = '$expedicionName | $paqueteName';
       await queueRepo.enqueueItem(
         operation: 'expedition.validate',
         payload: {
