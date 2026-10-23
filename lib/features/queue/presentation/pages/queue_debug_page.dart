@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_it/get_it.dart';
 import 'package:wms_app/core/constants/colors.dart';
+import 'package:wms_app/core/network/network_info.dart';
 import 'package:wms_app/shared/widgets/onpoint_header_surface.dart';
 import '../../domain/entities/queue_item_entity.dart';
 import '../../domain/repositories/queue_repository_inter.dart';
@@ -231,6 +232,22 @@ class _QueueDebugPageState extends State<QueueDebugPage> {
 
   Future<void> _sendNow(BuildContext context) async {
     try {
+      // Validar conexión ANTES de intentar enviar
+      final networkInfo = GetIt.I<NetworkInfo>();
+      final hasInternet = await networkInfo.isConnected;
+
+      if (!hasInternet) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('❌ Sin conexión a internet - no se puede enviar'),
+            duration: Duration(seconds: 3),
+            backgroundColor: Colors.red,
+          ),
+        );
+        return;
+      }
+
       final repo = GetIt.I<QueueRepositoryInter>();
       final items = await repo.watchAll().first;
 
