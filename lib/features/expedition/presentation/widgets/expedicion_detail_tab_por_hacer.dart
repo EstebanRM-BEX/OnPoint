@@ -328,6 +328,8 @@ class _ExpedicionDetailTabPorHacerState
     PaqueteExpedicion? paquete,
     ItemSueltoExpedicion? itemSuelto,
   }) {
+    debugPrint('🟣 [_validarPorScan] paquete?.packageName: ${paquete?.packageName}');
+    debugPrint('🟣 [_validarPorScan] itemSuelto?.productName: ${itemSuelto?.productName}');
     context.read<ExpedicionScanBloc>().add(
           ValidarExpedicionScanEvent(
             paquete: paquete,
