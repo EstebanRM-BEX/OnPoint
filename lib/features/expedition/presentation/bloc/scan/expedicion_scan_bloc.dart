@@ -92,11 +92,11 @@ class ExpedicionScanBloc extends Bloc<ExpedicionScanEvent, ExpedicionScanState> 
 
     if (event.paquete != null) {
       final paquete = event.paquete!;
-      debugPrint('🟢 [ExpedicionScanBloc] PAQUETE: id=${paquete.packingId}, nombre=${paquete.packageName}, barcode=${paquete.packingBarcode}');
+      debugPrint('🟢 [ExpedicionScanBloc] PAQUETE: id=${paquete.packingId}, displayName=${paquete.displayName}');
       final result = await validarPaqueteUseCase(ValidarPaqueteParams(
         expeditionId: paquete.expeditionId ?? 0,
         packingId: paquete.packingId ?? 0,
-        paqueteName: paquete.packageName,
+        paqueteName: paquete.displayName,
       ));
       debugPrint('🟢 [ExpedicionScanBloc] RESULT validarPaquete: $result');
       result.fold(
@@ -116,7 +116,7 @@ class ExpedicionScanBloc extends Bloc<ExpedicionScanEvent, ExpedicionScanState> 
       final result = await validarItemSueltoUseCase(ValidarItemSueltoParams(
         expeditionId: item.expeditionId ?? 0,
         packingId: item.packingId ?? 0,
-        productName: item.productName,
+        productName: item.displayName,
       ));
       result.fold(
         (failure) => emit(event.porEscaneo

@@ -25,4 +25,7 @@ class PaqueteExpedicion {
     this.syncPending,
     this.items = const [],
   });
+
+  /// Nombre efectivo del paquete: packageName si existe, sino packingBarcode
+  String get displayName => packageName ?? packingBarcode ?? 'Paquete';
 }

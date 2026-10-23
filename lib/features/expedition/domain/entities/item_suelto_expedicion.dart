@@ -27,4 +27,7 @@ class ItemSueltoExpedicion {
     this.isValidate,
     this.syncPending,
   });
+
+  /// Nombre efectivo del producto: productName si existe, sino barcode o productCode
+  String get displayName => productName ?? barcode ?? productCode ?? 'Producto';
 }
