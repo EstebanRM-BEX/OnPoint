@@ -199,15 +199,21 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
     required int packingId,
   }) async {
     try {
+      final expedicion = await localDataSource.getExpedicionById(expeditionId);
+      final paquete = expedicion?.itemsPackPendientes
+          .where((p) => p.packingId == packingId)
+          .firstOrNull;
+
       // Sin conexión: se valida local marcado como pendiente de enviar; el
       // coordinator lo reintenta solo cuando vuelva la red.
       if (!await networkInfo.isConnected) {
         await localDataSource.actualizarValidacionPaquete(packingId, true,
             syncPending: true);
-        _enqueueValidationItem(
+        await _enqueueValidationItem(
           expeditionId: expeditionId,
-          packingIds: [packingId],
-          title: 'Validar paquete',
+          packingId: packingId,
+          paqueteName: paquete?.packageName ?? 'Paquete',
+          expedicionName: expedicion?.nombre ?? 'Expedición #$expeditionId',
         );
         return const Right(unit);
       }
@@ -230,10 +236,11 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
         // validamos local y encolamos para que el coordinator lo reintente.
         await localDataSource.actualizarValidacionPaquete(packingId, true,
             syncPending: true);
-        _enqueueValidationItem(
+        await _enqueueValidationItem(
           expeditionId: expeditionId,
-          packingIds: [packingId],
-          title: 'Validar paquete',
+          packingId: packingId,
+          paqueteName: paquete?.packageName ?? 'Paquete',
+          expedicionName: expedicion?.nombre ?? 'Expedición #$expeditionId',
         );
         return const Right(unit);
       }
@@ -248,14 +255,20 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
     required int packingId,
   }) async {
     try {
+      final expedicion = await localDataSource.getExpedicionById(expeditionId);
+      final item = expedicion?.itemsPendientes
+          .where((i) => i.packingId == packingId)
+          .firstOrNull;
+
       if (!await networkInfo.isConnected) {
         await localDataSource.actualizarValidacionItemSuelto(
             expeditionId, packingId, true,
             syncPending: true);
-        _enqueueValidationItem(
+        await _enqueueValidationItem(
           expeditionId: expeditionId,
-          packingIds: [packingId],
-          title: 'Validar producto',
+          packingId: packingId,
+          paqueteName: item?.productName ?? 'Producto',
+          expedicionName: expedicion?.nombre ?? 'Expedición #$expeditionId',
         );
         return const Right(unit);
       }
@@ -277,10 +290,11 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
         await localDataSource.actualizarValidacionItemSuelto(
             expeditionId, packingId, true,
             syncPending: true);
-        _enqueueValidationItem(
+        await _enqueueValidationItem(
           expeditionId: expeditionId,
-          packingIds: [packingId],
-          title: 'Validar producto',
+          packingId: packingId,
+          paqueteName: item?.productName ?? 'Producto',
+          expedicionName: expedicion?.nombre ?? 'Expedición #$expeditionId',
         );
         return const Right(unit);
       }
@@ -320,6 +334,36 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
       if (!await networkInfo.isConnected) {
         debugPrint('🔷 [validarMultiple INNER] SIN CONEXIÓN - marcando local');
         await marcarLocal(syncPending: true);
+
+        final expedicion = await localDataSource.getExpedicionById(expeditionId);
+        final expedicionName = expedicion?.nombre ?? 'Expedición #$expeditionId';
+
+        // Encolar cada paquete por separado
+        for (final packingId in packingIdsPaquetes) {
+          final paquete = expedicion?.itemsPackPendientes
+              .where((p) => p.packingId == packingId)
+              .firstOrNull;
+          await _enqueueValidationItem(
+            expeditionId: expeditionId,
+            packingId: packingId,
+            paqueteName: paquete?.packageName ?? 'Paquete',
+            expedicionName: expedicionName,
+          );
+        }
+
+        // Encolar cada item suelto por separado
+        for (final packingId in packingIdsItemsSueltos) {
+          final item = expedicion?.itemsPendientes
+              .where((i) => i.packingId == packingId)
+              .firstOrNull;
+          await _enqueueValidationItem(
+            expeditionId: expeditionId,
+            packingId: packingId,
+            paqueteName: item?.productName ?? 'Producto',
+            expedicionName: expedicionName,
+          );
+        }
+
         return const Right(unit);
       }
 
@@ -345,16 +389,34 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
         await marcarLocal(syncPending: true);
         debugPrint('🔴 [Expedición] Marcado como pendiente localmente');
 
-        final subtitle = await _buildExpeditionSubtitle(
-          expeditionId,
-          packingIdsPaquetes,
-          packingIdsItemsSueltos,
-        );
-        _enqueueValidationItem(
-          expeditionId: expeditionId,
-          packingIds: todos,
-          title: 'Expedición #$expeditionId - $subtitle',
-        );
+        final expedicion = await localDataSource.getExpedicionById(expeditionId);
+        final expedicionName = expedicion?.nombre ?? 'Expedición #$expeditionId';
+
+        // Encolar cada paquete por separado
+        for (final packingId in packingIdsPaquetes) {
+          final paquete = expedicion?.itemsPackPendientes
+              .where((p) => p.packingId == packingId)
+              .firstOrNull;
+          await _enqueueValidationItem(
+            expeditionId: expeditionId,
+            packingId: packingId,
+            paqueteName: paquete?.packageName ?? 'Paquete',
+            expedicionName: expedicionName,
+          );
+        }
+
+        // Encolar cada item suelto por separado
+        for (final packingId in packingIdsItemsSueltos) {
+          final item = expedicion?.itemsPendientes
+              .where((i) => i.packingId == packingId)
+              .firstOrNull;
+          await _enqueueValidationItem(
+            expeditionId: expeditionId,
+            packingId: packingId,
+            paqueteName: item?.productName ?? 'Producto',
+            expedicionName: expedicionName,
+          );
+        }
 
         debugPrint('📋 [Expedición] Retornando Right(unit)');
         return const Right(unit);
@@ -479,39 +541,12 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
     }
   }
 
-  Future<String> _buildExpeditionSubtitle(
-    int expeditionId,
-    List<int> packingIdsPaquetes,
-    List<int> packingIdsItemsSueltos,
-  ) async {
-    try {
-      final countCajas = packingIdsPaquetes.length;
-      final countProductos = packingIdsItemsSueltos.length;
-
-      String subtitle = '';
-
-      if (countCajas > 0) {
-        subtitle += 'Cajas ($countCajas)';
-      }
-
-      if (countProductos > 0) {
-        if (subtitle.isNotEmpty) subtitle += ' | ';
-        subtitle += 'Productos ($countProductos)';
-      }
-
-      debugPrint('✅ Expedición subtitle: $subtitle');
-      return subtitle.isNotEmpty ? subtitle : 'Expedición #$expeditionId';
-    } catch (e) {
-      debugPrint('⚠️ Error construyendo subtitle de expedición: $e');
-      return 'Expedición #$expeditionId';
-    }
-  }
-
   /// Encola una validación de expedición para reintento cuando vuelva la conexión.
   Future<void> _enqueueValidationItem({
     required int expeditionId,
-    required List<int> packingIds,
-    required String title,
+    required int packingId,
+    required String paqueteName,
+    required String expedicionName,
   }) async {
     try {
       final queueRepo = getIt<QueueRepositoryInter>();
@@ -523,15 +558,15 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
             "params": {
               "device_id": await PrefUtils.getMacPDA(),
               "expedition_id": expeditionId,
-              "packing_id": packingIds,
+              "packing_id": [packingId],
             }
           }
         },
         priority: QueuePriority.normal,
-        title: title,
-        subtitle: 'Expedición #$expeditionId',
+        title: expedicionName,
+        subtitle: paqueteName,
       );
-      debugPrint('✅ Validación encolada: $title para expedición #$expeditionId');
+      debugPrint('✅ Validación encolada: $paqueteName para expedición $expedicionName');
     } catch (e) {
       debugPrint('⚠️ Error enqueueing validación: $e');
     }
