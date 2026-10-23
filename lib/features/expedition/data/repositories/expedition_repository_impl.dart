@@ -1,10 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:injectable/injectable.dart';
+import 'package:wms_app/injection_container.dart';
 import 'package:intl/intl.dart';
 import 'package:wms_app/core/error/exceptions.dart';
 import 'package:wms_app/core/error/failures.dart';
 import 'package:wms_app/core/network/network_info.dart';
 import 'package:wms_app/core/utils/prefs/pref_utils.dart';
+import 'package:wms_app/features/queue/queue.dart';
 import 'package:wms_app/features/expedition/data/datasources/expedition_local_data_source.dart';
 import 'package:wms_app/features/expedition/data/datasources/expedition_remote_data_source.dart';
 import 'package:wms_app/features/expedition/data/models/item_expedicion_model.dart';
@@ -201,6 +204,11 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
       if (!await networkInfo.isConnected) {
         await localDataSource.actualizarValidacionPaquete(packingId, true,
             syncPending: true);
+        _enqueueValidationItem(
+          expeditionId: expeditionId,
+          packingIds: [packingId],
+          title: 'Validar paquete',
+        );
         return const Right(unit);
       }
 
@@ -222,6 +230,11 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
         // validamos local y encolamos para que el coordinator lo reintente.
         await localDataSource.actualizarValidacionPaquete(packingId, true,
             syncPending: true);
+        _enqueueValidationItem(
+          expeditionId: expeditionId,
+          packingIds: [packingId],
+          title: 'Validar paquete',
+        );
         return const Right(unit);
       }
     } catch (e) {
@@ -239,6 +252,11 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
         await localDataSource.actualizarValidacionItemSuelto(
             expeditionId, packingId, true,
             syncPending: true);
+        _enqueueValidationItem(
+          expeditionId: expeditionId,
+          packingIds: [packingId],
+          title: 'Validar producto',
+        );
         return const Right(unit);
       }
 
@@ -259,6 +277,11 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
         await localDataSource.actualizarValidacionItemSuelto(
             expeditionId, packingId, true,
             syncPending: true);
+        _enqueueValidationItem(
+          expeditionId: expeditionId,
+          packingIds: [packingId],
+          title: 'Validar producto',
+        );
         return const Right(unit);
       }
     } catch (e) {
@@ -272,6 +295,7 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
     required List<int> packingIdsPaquetes,
     required List<int> packingIdsItemsSueltos,
   }) async {
+    debugPrint('🔷 [validarMultiple] Iniciando validación múltiple. ExpeditionId: $expeditionId, Paquetes: ${packingIdsPaquetes.length}, Items: ${packingIdsItemsSueltos.length}');
     final todos = [...packingIdsPaquetes, ...packingIdsItemsSueltos];
     if (todos.isEmpty) {
       return const Left(ServerFailure('No hay elementos seleccionados'));
@@ -292,28 +316,52 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
     }
 
     try {
+      debugPrint('🔷 [validarMultiple INNER] Verificando conexión...');
       if (!await networkInfo.isConnected) {
+        debugPrint('🔷 [validarMultiple INNER] SIN CONEXIÓN - marcando local');
         await marcarLocal(syncPending: true);
         return const Right(unit);
       }
 
+      debugPrint('🔷 [validarMultiple INNER] CON CONEXIÓN - llamando remoteDataSource');
       try {
         final ok = await remoteDataSource.validarMultiple(
           expeditionId: expeditionId,
           packingIds: todos,
         );
+        debugPrint('🔷 [validarMultiple INNER] Respuesta: $ok');
         if (!ok) {
           return const Left(ServerFailure('No se pudo validar la selección'));
         }
         await marcarLocal(syncPending: false);
         return const Right(unit);
       } on ServerException catch (e) {
+        debugPrint('🔷 [validarMultiple INNER] ServerException: ${e.message}');
         return Left(ServerFailure(e.message));
-      } on NetworkException catch (_) {
+      } on NetworkException catch (e) {
+        debugPrint('🔷 [validarMultiple INNER] NetworkException: ${e.message}');
+        debugPrint('🔴 [Expedición] NetworkException capturada: ${e.message}');
+        debugPrint('🔴 [Expedición] ExpeditionId: $expeditionId, Paquetes: ${packingIdsPaquetes.length}, Items: ${packingIdsItemsSueltos.length}');
         await marcarLocal(syncPending: true);
+        debugPrint('🔴 [Expedición] Marcado como pendiente localmente');
+
+        final subtitle = await _buildExpeditionSubtitle(
+          expeditionId,
+          packingIdsPaquetes,
+          packingIdsItemsSueltos,
+        );
+        _enqueueValidationItem(
+          expeditionId: expeditionId,
+          packingIds: todos,
+          title: 'Expedición #$expeditionId - $subtitle',
+        );
+
+        debugPrint('📋 [Expedición] Retornando Right(unit)');
         return const Right(unit);
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('🔴 [validarMultiple OUTER] Excepción no capturada: $e');
+      debugPrint('📍 [validarMultiple OUTER] Stack: $stackTrace');
       return Left(ServerFailure('Error al validar la selección: $e'));
     }
   }
@@ -430,4 +478,63 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
       return Left(ServerFailure('Error al confirmar la expedición: $e'));
     }
   }
+
+  Future<String> _buildExpeditionSubtitle(
+    int expeditionId,
+    List<int> packingIdsPaquetes,
+    List<int> packingIdsItemsSueltos,
+  ) async {
+    try {
+      final countCajas = packingIdsPaquetes.length;
+      final countProductos = packingIdsItemsSueltos.length;
+
+      String subtitle = '';
+
+      if (countCajas > 0) {
+        subtitle += 'Cajas ($countCajas)';
+      }
+
+      if (countProductos > 0) {
+        if (subtitle.isNotEmpty) subtitle += ' | ';
+        subtitle += 'Productos ($countProductos)';
+      }
+
+      debugPrint('✅ Expedición subtitle: $subtitle');
+      return subtitle.isNotEmpty ? subtitle : 'Expedición #$expeditionId';
+    } catch (e) {
+      debugPrint('⚠️ Error construyendo subtitle de expedición: $e');
+      return 'Expedición #$expeditionId';
+    }
+  }
+
+  /// Encola una validación de expedición para reintento cuando vuelva la conexión.
+  Future<void> _enqueueValidationItem({
+    required int expeditionId,
+    required List<int> packingIds,
+    required String title,
+  }) async {
+    try {
+      final queueRepo = getIt<QueueRepositoryInter>();
+      await queueRepo.enqueueItem(
+        operation: 'expedition.validate',
+        payload: {
+          'endpoint': '/op/api/send_out',
+          'body': {
+            "params": {
+              "device_id": await PrefUtils.getMacPDA(),
+              "expedition_id": expeditionId,
+              "packing_id": packingIds,
+            }
+          }
+        },
+        priority: QueuePriority.normal,
+        title: title,
+        subtitle: 'Expedición #$expeditionId',
+      );
+      debugPrint('✅ Validación encolada: $title para expedición #$expeditionId');
+    } catch (e) {
+      debugPrint('⚠️ Error enqueueing validación: $e');
+    }
+  }
+
 }
