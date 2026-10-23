@@ -638,7 +638,7 @@ class InventarioBloc extends Bloc<InventarioEvent, InventarioState>
         emit(SendProductFailure(failure.message));
       },
       (resultado) {
-        if (resultado.status == 'success') {
+        if (resultado.status == 'success' || resultado.status == 'enqueued') {
           clenanFields();
           cantidadController.clear();
           emit(SendProductSuccess());

@@ -50,6 +50,9 @@ import 'package:wms_app/src/presentation/widgets/network_quality_overlay.dart';
 import 'package:wms_app/src/presentation/providers/network_overlay/network_overlay_cubit.dart';
 import 'package:wms_app/core/services/interfaces/i_websocket_service.dart';
 import 'package:wms_app/features/expedition/data/services/expedition_sync_coordinator.dart';
+import 'package:wms_app/features/queue/queue.dart';
+import 'package:wms_app/features/inventario/inventario_injection.dart';
+import 'package:wms_app/features/expedition/expedition_injection.dart';
 import 'package:wms_app/features/websocket/presentation/bloc/websocket_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -135,6 +138,12 @@ void main() {
         unencodePath: '/api',
         httpHandler: HttpResponseHandler(),
       );
+
+      // Initialize Queue System
+      final queueSyncService = getIt<QueueSyncService>();
+      await queueSyncService.start();
+      setupInventarioQueueHandlers();
+      setupExpeditionQueueHandlers();
 
       // Registro de Blocs vivos/cerrados para el Inspector (Configuración).
       Bloc.observer = AppBlocObserver.instance;

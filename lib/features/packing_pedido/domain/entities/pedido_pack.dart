@@ -59,6 +59,10 @@ class PedidoPack extends Equatable {
   final bool isStarted;
   final bool isTerminate;
 
+  // Encabezados WMS
+  final String secuenciaWms;
+  final String placaWms;
+
   const PedidoPack({
     required this.id,
     this.batchId,
@@ -101,6 +105,8 @@ class PedidoPack extends Equatable {
     this.isSelected = false,
     this.isStarted = false,
     this.isTerminate = false,
+    this.secuenciaWms = '',
+    this.placaWms = '',
   });
 
   bool get esCluster => configPacking == 'cluster';

@@ -457,8 +457,7 @@ class _QueueItemCardState extends State<_QueueItemCard> {
                         ),
                         if ((item.subtitle ?? '').isNotEmpty) ...[
                           const SizedBox(height: 6),
-                          _buildSubtitleRow(
-                            Icons.inventory_2_outlined,
+                          _buildSubtitleWithLines(
                             item.subtitle ?? '',
                             Colors.grey[600]!,
                           ),
@@ -799,6 +798,36 @@ class _QueueItemCardState extends State<_QueueItemCard> {
     }
 
     return item.operation;
+  }
+
+  Widget _buildSubtitleWithLines(String subtitle, Color color) {
+    final lines = subtitle.split('\n');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: lines.map((line) {
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(
+            children: [
+              Icon(Icons.inventory_2_outlined, size: 13, color: Colors.grey[500]),
+              const SizedBox(width: 5),
+              Expanded(
+                child: Text(
+                  line.trim(),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Colors.grey[600],
+                    fontWeight: FontWeight.w400,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
   }
 
   Widget _buildSubtitleRow(IconData icon, String subtitle, Color color) {

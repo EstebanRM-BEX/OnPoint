@@ -1124,8 +1124,6 @@ class _PickDetailScreenState extends State<PickDetailScreen>
     if (pick == null) return const SizedBox.shrink();
     return PickDetailsExpandableCard(
       pick: pick,
-      secuencia: bloc.secuencia,
-      placa: bloc.placa,
       porcentajeSeparadas: bloc.calcularUnidadesSeparadas(),
     );
   }

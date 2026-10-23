@@ -165,6 +165,7 @@ void main() {
         remoteDataSource: _Remote(),
         localDataSource: InventarioLocalDataSourceImpl(dbMock),
         networkInfo: _Net(),
+        database: dbMock,
       );
       bloc = inv.InventarioBloc(
         buscarProductos: _BuscarProductos(),

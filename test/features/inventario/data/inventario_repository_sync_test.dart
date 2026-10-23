@@ -7,12 +7,15 @@ import 'package:wms_app/features/inventario/data/datasources/inventario_local_da
 import 'package:wms_app/features/inventario/data/datasources/inventario_remote_data_source.dart';
 import 'package:wms_app/features/inventario/data/models/producto_inventario_model.dart';
 import 'package:wms_app/features/inventario/data/repositories/inventario_repository_impl.dart';
+import 'package:wms_app/src/presentation/providers/db/database.dart';
 
 class _Remote extends Mock implements InventarioRemoteDataSource {}
 
 class _Local extends Mock implements InventarioLocalDataSource {}
 
 class _Red extends Mock implements NetworkInfo {}
+
+class _Db extends Mock implements DataBaseSqlite {}
 
 void main() {
   late _Remote remote;
@@ -34,6 +37,7 @@ void main() {
     remote = _Remote();
     local = _Local();
     final red = _Red();
+    final db = _Db();
     when(() => red.isConnected).thenAnswer((_) async => true);
     when(() => local.empresaActual()).thenAnswer((_) async => empresa);
     when(() => local.empresaCatalogo()).thenAnswer((_) async => empresa);
@@ -57,6 +61,7 @@ void main() {
       remoteDataSource: remote,
       localDataSource: local,
       networkInfo: red,
+      database: db,
     );
   });
 

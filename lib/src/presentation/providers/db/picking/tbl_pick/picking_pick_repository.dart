@@ -65,6 +65,9 @@ class PickingPickRepository {
             PickingPickTable.columnBarcodeMuelle: pickItem.barcodeMuelle ?? '',
             PickingPickTable.columnMuelleId: pickItem.muelleId,
             PickingPickTable.columnIdMuellePadre: pickItem.idMuellePadre,
+            PickingPickTable.columnPlacaWms: pickItem.placaWms,
+            PickingPickTable.columnSecuenciaWms: pickItem.secuenciaWms,
+
             PickingPickTable.columnIndexList: pickItem.indexList,
             PickingPickTable.columnIsSendOddo:
                 pickItem.isSendOdoo == true ? 1 : 0,
@@ -81,7 +84,9 @@ class PickingPickRepository {
                 pickItem.productoFinalReferencia ?? '',
             // create_backorder
             PickingPickTable.createBackorder: pickItem.createBackorder ?? '',
-            PickingPickTable.columnManejoPropietario: pickItem.manejoPropietario ?? 0,
+            PickingPickTable.columnManejoPropietario: (pickItem.manejoPropietario is bool)
+                ? (pickItem.manejoPropietario == true ? 1 : 0)
+                : (pickItem.manejoPropietario ?? 0),
             PickingPickTable.columnPropietario: pickItem.propietario ?? '',
           };
 
@@ -153,6 +158,9 @@ class PickingPickRepository {
           PickingPickTable.columnIsSendOddo,
           PickingPickTable.columnIsSendOddoDate,
           PickingPickTable.columnOrderBy,
+          PickingPickTable.columnPlacaWms,
+          PickingPickTable.columnSecuenciaWms,
+
           PickingPickTable.columnOrderPicking,
           // Datos de picking de componentes
           PickingPickTable.productoFinalNombre,

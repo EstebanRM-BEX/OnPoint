@@ -463,10 +463,11 @@ class _InventarioScreenState extends State<InventarioScreen>
           context.read<InventarioBloc>().add(CleanFieldsEent());
           Get.snackbar(
             '360 Software Informa',
-            "Se ha registrado el producto correctamente",
+            "Producto registrado correctamente ✓",
             backgroundColor: white,
             colorText: primaryColorApp,
-            icon: Icon(Icons.error, color: Colors.green),
+            icon: Icon(Icons.check_circle, color: Colors.green),
+            duration: const Duration(seconds: 2),
           );
         }
 

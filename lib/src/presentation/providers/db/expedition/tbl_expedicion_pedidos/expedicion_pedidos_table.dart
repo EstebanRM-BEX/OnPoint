@@ -26,6 +26,8 @@ class ExpedicionPedidosTable {
   static const String columnIsTerminated = 'is_terminated';
   static const String columnBackorderId = 'backorder_id';
   static const String columnBackorderName = 'backorder_name';
+  static const String columnSecuenciaWms = 'secuencia_wms';
+  static const String columnPlacaWms = 'placa_wms';
 
   static String createTable() {
     return '''
@@ -54,7 +56,9 @@ class ExpedicionPedidosTable {
         $columnZonaEntrega TEXT,
         $columnIsTerminated INTEGER DEFAULT 0,
         $columnBackorderId INTEGER DEFAULT 0,
-        $columnBackorderName TEXT
+        $columnBackorderName TEXT,
+        $columnSecuenciaWms TEXT,
+        $columnPlacaWms TEXT
       );
   ''';
   }

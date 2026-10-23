@@ -1,4 +1,3 @@
-import 'package:wms_app/core/network/wms_headers.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -51,10 +50,21 @@ class PickingPickRepository {
               List<dynamic> batches = jsonResponse['result']['result'];
               List<ResultPick> products =
                   batches.map((data) => ResultPick.fromMap(data)).toList();
+
+              // Tomar secuenciaWms y placaWms del primer item (si vienen)
+              String secuencia = '';
+              String placa = '';
+              if (products.isNotEmpty) {
+                secuencia = products.first.secuenciaWms ?? '';
+                placa = products.first.placaWms ?? '';
+              }
+
+              debugPrint('📋 WMS Headers: secuencia="$secuencia", placa="$placa"');
+
               return ResponsePickResult(
                 code: 200,
-                secuencia: WmsHeaders.fromResponse(response).secuencia,
-                placa: WmsHeaders.fromResponse(response).placa,
+                secuencia: secuencia,
+                placa: placa,
                 result: products,
                 updateVersion:
                     jsonResponse['result']['update_version'] ?? false,

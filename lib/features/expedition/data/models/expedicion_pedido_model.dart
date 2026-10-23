@@ -37,6 +37,8 @@ class ExpedicionPedidoModel extends ExpedicionPedido {
     super.itemsPackPendientes = const [],
     super.itemsValidados = const [],
     super.itemsPendientes = const [],
+    super.secuenciaWms,
+    super.placaWms,
   });
 
   factory ExpedicionPedidoModel.fromJson(Map<String, dynamic> json) {
@@ -98,6 +100,8 @@ class ExpedicionPedidoModel extends ExpedicionPedido {
       itemsPackPendientes: pendientes,
       itemsValidados: itemsSueltosValidados,
       itemsPendientes: itemsSueltosPendientes,
+      secuenciaWms: dynamicToString(json['secuencia_wms']),
+      placaWms: dynamicToString(json['placa_wms']),
     );
   }
 
@@ -139,6 +143,8 @@ class ExpedicionPedidoModel extends ExpedicionPedido {
           (map[ExpedicionPedidosTable.columnIsTerminated] as int?) == 1,
       backorderId: map[ExpedicionPedidosTable.columnBackorderId] as int?,
       backorderName: map[ExpedicionPedidosTable.columnBackorderName] as String?,
+      secuenciaWms: map[ExpedicionPedidosTable.columnSecuenciaWms] as String?,
+      placaWms: map[ExpedicionPedidosTable.columnPlacaWms] as String?,
     );
   }
 

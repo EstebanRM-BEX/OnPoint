@@ -13,7 +13,13 @@ final class PickingPickCompoBDLoading extends PickingPickState {}
 
 final class PickingPickLoaded extends PickingPickState {
   final List<ResultPick> result;
-  PickingPickLoaded(this.result);
+  final String secuencia;
+  final String placa;
+  PickingPickLoaded(
+    this.result, {
+    this.secuencia = '',
+    this.placa = '',
+  });
 }
 
 final class PickingPickCompoLoading extends PickingPickState {}

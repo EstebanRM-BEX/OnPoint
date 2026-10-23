@@ -23,7 +23,8 @@ enum HomeModuleId {
   ),
   infoRapida('Info Rápida', 'Consulta directa', Icons.qr_code_scanner),
   etiquetas('Etiquetas', 'Impresión', Icons.print_outlined),
-  expedicion('Expedición', 'Despachos', Icons.local_shipping_outlined);
+  expedicion('Expedición', 'Despachos', Icons.local_shipping_outlined),
+  cola('Cola', 'Procesamiento', Icons.cloud_queue_outlined);
 
   /// Módulos que aparecen ocultos hasta que alguien los habilite.
   static const Set<HomeModuleId> hiddenByDefault = {};

@@ -46,6 +46,9 @@ class PickingPickTable {
   static const String columnOrderPicking = 'order_picking';
 
   static const String columnTypePick = 'type_pick';
+  static const String columnPlacaWms = 'placa_wms';
+  static const String columnSecuenciaWms = 'secuencia_wms';
+
 
 
   //datos de picking de componentes
@@ -108,7 +111,9 @@ class PickingPickTable {
         $createBackorder TEXT,
         $columnPropietario TEXT,
         $columnManejoPropietario INTEGER DEFAULT 0,
-        $columnOrderPicking TEXT
+        $columnOrderPicking TEXT,
+        $columnSecuenciaWms TEXT,
+        $columnPlacaWms TEXT
 
       )
     ''';

@@ -140,6 +140,10 @@ class ResultPick {
     String? propietario;
   dynamic? manejoPropietario;
 
+  // Encabezados WMS
+  final String? secuenciaWms;
+  final String? placaWms;
+
   ResultPick(
       {this.id,
       this.name,
@@ -192,7 +196,9 @@ class ResultPick {
     this.manejoPropietario,
       this.quantityDone,
       this.referencia, //dato solo para pick done
-      this.quantityOrdered});
+      this.quantityOrdered,
+      this.secuenciaWms,
+      this.placaWms});
 
   factory ResultPick.fromMap(Map<String, dynamic> json) => ResultPick(
         id: json["id"],
@@ -254,6 +260,8 @@ class ResultPick {
         quantityOrdered: json["quantity_ordered"],
           propietario: json["propietario"],
         manejoPropietario: json["manejo_propietario"],
+        secuenciaWms: json["secuencia_wms"],
+        placaWms: json["placa_wms"],
       );
 
   Map<String, dynamic> toMap() => {
@@ -313,6 +321,8 @@ class ResultPick {
         "quantity_done": quantityDone,
         "quantity_ordered": quantityOrdered,
          "propietario": propietario,
-        "manejo_propietario": manejoPropietario
+        "manejo_propietario": manejoPropietario,
+        "placa_wms" : placaWms,
+        "secuencia_wms" : secuenciaWms
       };
 }

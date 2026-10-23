@@ -32,6 +32,10 @@ class ExpedicionPedido {
   final List<ItemSueltoExpedicion> itemsValidados;
   final List<ItemSueltoExpedicion> itemsPendientes;
 
+  // Encabezados WMS
+  final String? secuenciaWms;
+  final String? placaWms;
+
   const ExpedicionPedido({
     this.expeditionId,
     this.nombre,
@@ -62,5 +66,7 @@ class ExpedicionPedido {
     this.itemsPackPendientes = const [],
     this.itemsValidados = const [],
     this.itemsPendientes = const [],
+    this.secuenciaWms,
+    this.placaWms,
   });
 }

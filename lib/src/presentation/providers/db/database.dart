@@ -110,7 +110,7 @@ class DataBaseSqlite {
 
     _database = await openDatabase(
       'wmsapp.db',
-      version: 74,
+      version: 75,
       onConfigure: (db) async {
         try {
           // ✅ CORRECCIÓN: Usamos rawQuery porque este PRAGMA devuelve el valor "wal"
@@ -1444,6 +1444,24 @@ class DataBaseSqlite {
         } catch (e) {
           debugPrint("Error actualizando a v74 ($col): $e");
         }
+      }
+    }
+
+    if (oldVersion < 75) {
+      // Agregar campos secuencia_wms y placa_wms en tabla de picking
+      try {
+        await db.execute(
+          'ALTER TABLE ${PickingPickTable.tableName} ADD COLUMN ${PickingPickTable.columnSecuenciaWms} TEXT',
+        );
+      } catch (e) {
+        debugPrint("Error actualizando a v75 (columnSecuenciaWms): $e");
+      }
+      try {
+        await db.execute(
+          'ALTER TABLE ${PickingPickTable.tableName} ADD COLUMN ${PickingPickTable.columnPlacaWms} TEXT',
+        );
+      } catch (e) {
+        debugPrint("Error actualizando a v75 (columnPlacaWms): $e");
       }
     }
   }

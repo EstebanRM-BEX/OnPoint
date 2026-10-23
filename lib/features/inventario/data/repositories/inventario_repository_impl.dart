@@ -9,6 +9,7 @@ import 'package:wms_app/core/network/network_info.dart';
 import 'package:wms_app/core/utils/performance/catalogo_sync_trace.dart';
 import 'package:wms_app/features/inventario/data/datasources/inventario_local_data_source.dart';
 import 'package:wms_app/features/inventario/data/datasources/inventario_remote_data_source.dart';
+import 'package:wms_app/src/presentation/providers/db/database.dart';
 import 'package:wms_app/features/inventario/domain/entities/barcode_producto.dart';
 import 'package:wms_app/features/inventario/domain/entities/lote_producto_inventario.dart';
 import 'package:wms_app/features/inventario/domain/entities/producto_inventario.dart';
@@ -17,17 +18,21 @@ import 'package:wms_app/features/inventario/domain/entities/resultado_envio_inve
 import 'package:wms_app/features/inventario/domain/entities/ubicacion_inventario.dart';
 import 'package:wms_app/features/inventario/domain/repositories/inventario_repository.dart';
 import 'package:wms_app/features/user/domain/entities/user_configuration.dart';
+import 'package:wms_app/features/queue/queue.dart';
+import 'package:get_it/get_it.dart';
 
 @LazySingleton(as: InventarioRepository)
 class InventarioRepositoryImpl implements InventarioRepository {
   final InventarioRemoteDataSource remoteDataSource;
   final InventarioLocalDataSource localDataSource;
   final NetworkInfo networkInfo;
+  final DataBaseSqlite database;
 
   InventarioRepositoryImpl({
     required this.remoteDataSource,
     required this.localDataSource,
     required this.networkInfo,
+    required this.database,
   });
 
   // ─── Sync (descarga y reemplaza el catálogo de una vez) ─────────────────────
@@ -310,7 +315,94 @@ class InventarioRepositoryImpl implements InventarioRepository {
     required dynamic quantity,
   }) async {
     if (!await networkInfo.isConnected) {
-      return const Left(NetworkFailure('No hay conexión a Internet'));
+      // Sin conexión → enqueue a la cola en lugar de fallar
+      try {
+        // Obtener nombres reales de producto y ubicación de la BD local
+        String nombreProducto = 'Producto #$productId';
+        String nombreUbicacion = 'Ubicación #$locationId';
+
+        try {
+          // Consultar nombre y UOM del producto en tblproductos_inventario
+          final db = await database.getDatabaseInstance();
+          final productResult = await db.query(
+            'tblproductos_inventario',
+            columns: ['name', 'uom'],
+            where: 'product_id = ?',
+            whereArgs: [productId],
+            limit: 1,
+          );
+          debugPrint('📦 Product query result: $productResult');
+          if (productResult.isNotEmpty && productResult.first['name'] != null) {
+            nombreProducto = productResult.first['name'] as String;
+            final uom = productResult.first['uom'] as String?;
+            if (uom != null && uom.isNotEmpty) {
+              nombreProducto = '$nombreProducto ($uom)';
+            }
+          }
+        } catch (e) {
+          debugPrint('⚠️ Error obteniendo nombre producto: $e');
+        }
+
+        try {
+          // Consultar nombre de ubicación en tblUbicaciones
+          final db = await database.getDatabaseInstance();
+          var locationResult = await db.query(
+            'tblUbicaciones',
+            columns: ['name'],
+            where: 'location_id = ?',
+            whereArgs: [locationId],
+            limit: 1,
+          );
+
+          // Si no encuentra por location_id, busca por id
+          if (locationResult.isEmpty) {
+            locationResult = await db.query(
+              'tblUbicaciones',
+              columns: ['name'],
+              where: 'id = ?',
+              whereArgs: [locationId],
+              limit: 1,
+            );
+          }
+
+          debugPrint('📍 Location query result: $locationResult, locationId: $locationId');
+          if (locationResult.isNotEmpty && locationResult.first['name'] != null) {
+            nombreUbicacion = locationResult.first['name'] as String;
+          }
+        } catch (e) {
+          debugPrint('⚠️ Error obteniendo nombre ubicación: $e');
+        }
+
+        debugPrint('✅ Queue subtitle: $nombreProducto | × $quantity unid. | $nombreUbicacion');
+        final subtitle = '$nombreProducto | × $quantity unid. | $nombreUbicacion';
+
+        await GetIt.I<QueueRepositoryInter>().enqueueItem(
+          operation: 'inventario.create_move',
+          payload: {
+            'endpoint': '/op/api/quant_post',
+            'body': {
+              'location_id': locationId,
+              'product_id': productId,
+              'lot_id': lotId,
+              'quantity': quantity,
+            },
+            'isunecodePath': false,
+          },
+          priority: QueuePriority.normal,
+          title: 'Inventario Rápido',
+          subtitle: subtitle,
+        );
+
+        // Éxito: enqueued, se enviará cuando haya conexión
+        return Right(
+          ResultadoEnvioInventario(
+            message: 'Producto guardado localmente. Se enviará cuando haya conexión',
+            status: 'enqueued',
+          ),
+        );
+      } catch (e) {
+        return Left(ServerFailure('Error al guardar localmente: $e'));
+      }
     }
 
     try {

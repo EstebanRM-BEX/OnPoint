@@ -420,6 +420,7 @@ import 'features/product_stock/domain/repositories/product_stock_repository.dart
     as _i875;
 import 'features/product_stock/domain/usecases/get_product_stock_info.dart'
     as _i360;
+import 'features/queue/queue.dart' as _i380;
 import 'features/recepcion_multiusuario/data/datasources/recepcion_multiusuario_local_data_source.dart'
     as _i330;
 import 'features/recepcion_multiusuario/data/datasources/recepcion_multiusuario_remote_data_source.dart'
@@ -564,6 +565,16 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i552.DataBaseSqlite>(() => registerModule.database);
     gh.lazySingleton<_i319.ApiRequestService>(
       () => registerModule.apiRequestService,
+    );
+    gh.lazySingleton<_i380.QueueDatabase>(() => registerModule.queueDatabase);
+    gh.lazySingleton<_i380.QueueLocalDataSourceInter>(
+      () => registerModule.queueLocalDataSource,
+    );
+    gh.lazySingleton<_i380.QueueRepositoryInter>(
+      () => registerModule.queueRepository,
+    );
+    gh.lazySingleton<_i380.QueueSyncService>(
+      () => registerModule.queueSyncService,
     );
     gh.lazySingleton<_i895.TransferenciasRepository>(
       () => _i895.TransferenciasRepository(),
@@ -864,13 +875,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i208.ConfiguracionCacheService>(),
       ),
     );
-    gh.lazySingleton<_i925.InventarioRepository>(
-      () => _i426.InventarioRepositoryImpl(
-        remoteDataSource: gh<_i592.InventarioRemoteDataSource>(),
-        localDataSource: gh<_i812.InventarioLocalDataSource>(),
-        networkInfo: gh<_i75.NetworkInfo>(),
-      ),
-    );
     gh.lazySingleton<_i300.RecepcionMultiusuarioRepository>(
       () => _i107.RecepcionMultiusuarioRepositoryImpl(
         remoteDataSource: gh<_i106.RecepcionMultiusuarioRemoteDataSource>(),
@@ -1149,6 +1153,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i739.ValidarRecepcionMultiUseCase>(
       () => _i739.ValidarRecepcionMultiUseCase(
         gh<_i300.RecepcionMultiusuarioRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i925.InventarioRepository>(
+      () => _i426.InventarioRepositoryImpl(
+        remoteDataSource: gh<_i592.InventarioRemoteDataSource>(),
+        localDataSource: gh<_i812.InventarioLocalDataSource>(),
+        networkInfo: gh<_i75.NetworkInfo>(),
+        database: gh<_i552.DataBaseSqlite>(),
       ),
     );
     gh.lazySingleton<_i777.ExpeditionRepository>(

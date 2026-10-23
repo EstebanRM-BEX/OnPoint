@@ -3,6 +3,8 @@ import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
 import 'package:wms_app/src/presentation/providers/db/database.dart';
+import 'package:wms_app/features/queue/queue.dart';
+import 'package:wms_app/core/network/network_info.dart';
 
 import 'package:wms_app/src/api/api_request_service.dart';
 
@@ -34,4 +36,19 @@ abstract class RegisterModule {
 
   @lazySingleton
   ApiRequestService get apiRequestService => ApiRequestService();
+
+  @lazySingleton
+  QueueDatabase get queueDatabase => QueueDatabase();
+
+  @lazySingleton
+  QueueLocalDataSourceInter get queueLocalDataSource =>
+      QueueLocalDataSourceImpl(queueDatabase);
+
+  @lazySingleton
+  QueueRepositoryInter get queueRepository =>
+      QueueRepositoryImpl(queueLocalDataSource);
+
+  @lazySingleton
+  QueueSyncService get queueSyncService =>
+      QueueSyncService(queueRepository, getIt<NetworkInfo>());
 }

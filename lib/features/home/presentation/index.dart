@@ -28,6 +28,7 @@ import 'package:wms_app/src/presentation/views/wms_packing/presentation/packing-
 import 'package:wms_app/src/presentation/views/wms_picking/modules/Batchs/blocs/batch_bloc/batch_bloc.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/modules/Batchs/screens/widgets/others/dialog_loadingPorduct_widget.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wms_app/features/queue/presentation/pages/queue_debug_page.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -225,6 +226,11 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     HomeModuleId.expedicion => () => Navigator.pushReplacementNamed(
       context,
       AppRoutes.listExpedition,
+    ),
+    HomeModuleId.cola => () => Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => const QueueDebugPage(),
+      ),
     ),
   };
 

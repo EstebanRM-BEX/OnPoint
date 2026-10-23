@@ -2588,8 +2588,6 @@ class PickingPickBloc extends Bloc<PickingPickEvent, PickingPickState> with Safe
       final result = await pickingPickRepository.resPicks(event.isLoadinDialog);
 
       // Guardar secuencia y placa de los encabezados
-      secuencia = result.secuencia;
-      placa = result.placa;
 
       //validacion de la version de la app
       if ((result.updateVersion ?? false) == true) {
@@ -2633,12 +2631,20 @@ class PickingPickBloc extends Bloc<PickingPickEvent, PickingPickState> with Safe
         }
 
         add(FetchPickingPickFromDBEvent(true));
-        emit(PickingPickLoaded(result.result ?? []));
+        emit(PickingPickLoaded(
+          result.result ?? [],
+          secuencia: secuencia,
+          placa: placa,
+        ));
         return;
       } else {
         listOfPick = [];
         listOfPickFiltered = [];
-        emit(PickingPickLoaded(result.result ?? []));
+        emit(PickingPickLoaded(
+          result.result ?? [],
+          secuencia: secuencia,
+          placa: placa,
+        ));
       }
     } catch (e) {
       emit(PickingPickError(e.toString()));

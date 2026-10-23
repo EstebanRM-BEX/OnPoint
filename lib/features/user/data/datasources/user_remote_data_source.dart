@@ -123,13 +123,20 @@ class UserRemoteDataSourceImpl implements UserRemoteDataSource {
     String? scope,
   }) async {
     final incremental = since != null && scope != null;
-    final response = await apiService.postPicking(
-      endpoint: 'ubicaciones',
-      body: {
-        'jsonrpc': '2.0',
-        'method': 'call',
-        'params': incremental ? {'since': since, 'scope': scope} : {},
-      },
+
+    // Construir endpoint con query parameters
+    String endpoint = 'ubicaciones';
+    if (incremental) {
+      final params = <String>[];
+      if (since != null) params.add('since=$since');
+      if (scope != null) params.add('scope=$scope');
+      if (params.isNotEmpty) {
+        endpoint = '$endpoint?${params.join('&')}';
+      }
+    }
+
+    final response = await apiService.get(
+      endpoint: endpoint,
       isunecodePath: true,
       isLoadinDialog: false,
     );

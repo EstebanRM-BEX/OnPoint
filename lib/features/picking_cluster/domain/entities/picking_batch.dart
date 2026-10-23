@@ -35,6 +35,10 @@ class PickingBatch extends Equatable {
   final String? pendingPhase;
   final List<ZonaTrabajo> zonasTrabajo;
 
+  // Encabezados WMS
+  final String secuenciaWms;
+  final String placaWms;
+
   const PickingBatch({
     this.id,
     this.name,
@@ -66,6 +70,8 @@ class PickingBatch extends Equatable {
     this.propietario,
     this.pendingPhase,
     this.zonasTrabajo = const [],
+    this.secuenciaWms = '',
+    this.placaWms = '',
   });
 
   PickingBatch copyWith({

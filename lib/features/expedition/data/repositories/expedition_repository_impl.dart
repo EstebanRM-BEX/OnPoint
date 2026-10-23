@@ -550,6 +550,7 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
   }) async {
     try {
       final queueRepo = getIt<QueueRepositoryInter>();
+      final subtitle = '$expedicionName\n$paqueteName';
       await queueRepo.enqueueItem(
         operation: 'expedition.validate',
         payload: {
@@ -563,8 +564,8 @@ class ExpeditionRepositoryImpl implements ExpeditionRepository {
           }
         },
         priority: QueuePriority.normal,
-        title: expedicionName,
-        subtitle: paqueteName,
+        title: 'Expedición',
+        subtitle: subtitle,
       );
       debugPrint('✅ Validación encolada: $paqueteName para expedición $expedicionName');
     } catch (e) {

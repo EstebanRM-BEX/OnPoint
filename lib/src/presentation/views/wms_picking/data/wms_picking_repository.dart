@@ -1,4 +1,3 @@
-import 'package:wms_app/core/network/wms_headers.dart';
 // // ignore_for_file: avoid_print
 
 // ignore_for_file: unrelated_type_equality_checks, avoid_print,
@@ -63,10 +62,13 @@ class WmsPickingRepository {
               List<dynamic> batches = jsonResponse['result']['result'];
               List<BatchsModel> products =
                   batches.map((data) => BatchsModel.fromMap(data)).toList();
+              // Extraer secuencia_wms y placa_wms del JSON body
+              final secuencia = jsonResponse['result']['secuencia_wms'] as String? ?? '';
+              final placa = jsonResponse['result']['placa_wms'] as String? ?? '';
               return DataBatch(
                   code: 200,
-                  secuencia: WmsHeaders.fromResponse(response).secuencia,
-                  placa: WmsHeaders.fromResponse(response).placa,
+                  secuencia: secuencia,
+                  placa: placa,
                   msg: jsonResponse['result']['msg'] ?? 'Success',
                   updateVersion:
                       jsonResponse['result']['update_version'] ?? false,
@@ -182,10 +184,13 @@ class WmsPickingRepository {
               List<dynamic> batches = jsonResponse['result']['result'];
               List<BatchsModel> products =
                   batches.map((data) => BatchsModel.fromMap(data)).toList();
+              // Extraer secuencia_wms y placa_wms del JSON body
+              final secuencia = jsonResponse['result']['secuencia_wms'] as String? ?? '';
+              final placa = jsonResponse['result']['placa_wms'] as String? ?? '';
               return DataBatch(
                   code: 200,
-                  secuencia: WmsHeaders.fromResponse(response).secuencia,
-                  placa: WmsHeaders.fromResponse(response).placa,
+                  secuencia: secuencia,
+                  placa: placa,
                   msg: jsonResponse['result']['msg'] ?? 'Success',
                   updateVersion:
                       jsonResponse['result']['update_version'] ?? false,

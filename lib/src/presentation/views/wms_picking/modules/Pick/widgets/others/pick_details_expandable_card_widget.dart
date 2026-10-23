@@ -9,15 +9,11 @@ import 'package:wms_app/src/presentation/views/wms_picking/modules/Pick/models/r
 /// comprimido por defecto: nombre + zona; al expandir muestra el resto.
 class PickDetailsExpandableCard extends StatefulWidget {
   final ResultPick pick;
-  final String secuencia;
-  final String placa;
   final dynamic porcentajeSeparadas;
 
   const PickDetailsExpandableCard({
     super.key,
     required this.pick,
-    this.secuencia = '',
-    this.placa = '',
     this.porcentajeSeparadas,
   });
 
@@ -135,10 +131,10 @@ class _PickDetailsExpandableCardState extends State<PickDetailsExpandableCard> {
                 ),
                 if (_expanded) ...[
                   const SizedBox(height: 4),
-                  if (widget.secuencia.isNotEmpty)
-                    _label('Secuencia WMS: ', widget.secuencia),
-                  if (widget.placa.isNotEmpty)
-                    _label('Placa WMS: ', widget.placa),
+                  if (pick.secuenciaWms != "")
+                    _label('Secuencia WMS: ', pick.secuenciaWms!),
+                  if (pick.placaWms != "")
+                    _label('Placa WMS: ', pick.placaWms!),
                   _label('Operación: ', pick.pickingType ?? ''),
                   if (pick.observacion != null && pick.observacion!.isNotEmpty)
                     _label('Observación: ', pick.observacion!),
