@@ -53,17 +53,8 @@ class CloseSession extends StatelessWidget {
               ),
             ),
             onPressed: () async {
-              showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (context) => const DialogLoading(
-                  message: 'Cerrando sesión...',
-                ),
-              );
-
-              // Reinicia el árbol: destruye todos los blocs y el diálogo de
-              // carga junto con ellos, y redirige vía CheckAuthPage.
-              await SessionManager.closeSession();
+              // Validar cola de procesamiento antes de cerrar
+              await SessionManager.closeSessionWithQueueValidation(context);
             },
             child: const Text(
               'Aceptar',
