@@ -52,6 +52,7 @@ import 'package:wms_app/src/presentation/providers/db/packing/tbl_products_pedid
 import 'package:wms_app/src/presentation/providers/db/packing/tbl_products_pedido/productos_pedido_pack_table.dart';
 import 'package:wms_app/src/presentation/providers/db/picking/tbl_batch/batch_picking_repository.dart';
 import 'package:wms_app/src/presentation/providers/db/picking/tbl_batch/batch_picking_table.dart';
+import 'package:wms_app/src/presentation/providers/db/picking/tbl_batch/batch_origin_table.dart';
 import 'package:wms_app/src/presentation/providers/db/others/tbl_configurations/configuration_repository.dart';
 import 'package:wms_app/src/presentation/providers/db/others/tbl_configurations/configuration_table.dart';
 import 'package:wms_app/src/presentation/providers/db/others/tbl_novedades/novedades_repoisitory.dart';
@@ -110,7 +111,7 @@ class DataBaseSqlite {
 
     _database = await openDatabase(
       'wmsapp.db',
-      version: 76,
+      version: 77,
       onConfigure: (db) async {
         try {
           // ✅ CORRECCIÓN: Usamos rawQuery porque este PRAGMA devuelve el valor "wal"
@@ -1480,6 +1481,16 @@ class DataBaseSqlite {
         );
       } catch (e) {
         debugPrint("Error actualizando a v76 (columnPlacaWms): $e");
+      }
+    }
+
+    if (oldVersion < 77) {
+      // Crear tabla de origins de batch para guardar secuencia_wms y placa_wms
+      try {
+        await db.execute(BatchOriginTable.createTable());
+        debugPrint("✓ Tabla BatchOriginTable creada en v77");
+      } catch (e) {
+        debugPrint("Error actualizando a v77 (BatchOriginTable): $e");
       }
     }
   }

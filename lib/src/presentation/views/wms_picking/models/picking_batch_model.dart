@@ -247,15 +247,34 @@ class Origin {
   final int? id;
   final String? name;
   final int? idBatch;
+  final String? secuenciaWms;
+  final String? placaWms;
 
-  Origin({this.id, this.name, this.idBatch});
+  Origin({
+    this.id,
+    this.name,
+    this.idBatch,
+    this.secuenciaWms,
+    this.placaWms,
+  });
 
   factory Origin.fromJson(String str) => Origin.fromMap(json.decode(str));
   String toJson() => json.encode(toMap());
-  factory Origin.fromMap(Map<String, dynamic> json) =>
-      Origin(id: json['id'], name: json['name'], idBatch: json['id_batch']);
+  factory Origin.fromMap(Map<String, dynamic> json) => Origin(
+        id: json['id'],
+        name: json['name'],
+        idBatch: json['id_batch'],
+        secuenciaWms: json['secuencia_wms']?.toString(),
+        placaWms: json['placa_wms']?.toString(),
+      );
 
-  Map<String, dynamic> toMap() => {'id': id, 'name': name, 'id_batch': idBatch};
+  Map<String, dynamic> toMap() => {
+        'id': id,
+        'name': name,
+        'id_batch': idBatch,
+        'secuencia_wms': secuenciaWms,
+        'placa_wms': placaWms,
+      };
 }
 
 class ProductsBatch {
