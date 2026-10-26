@@ -4,8 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:wms_app/src/presentation/providers/db/database.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/models/picking_batch_model.dart';
-import 'batch_picking_table.dart'; // Importa el archivo de la tabla
-import 'batch_origin_table.dart'; // Importa tabla de origins
+import 'batch_picking_table.dart';
 
 class BatchPickingRepository {
   Future<void> insertAllBatches(
@@ -62,35 +61,6 @@ class BatchPickingRepository {
             data,
             conflictAlgorithm: ConflictAlgorithm.replace,
           );
-
-          // Eliminar y reinsertar origins (tabla opcional para picking clusters)
-          try {
-            batch.delete(
-              BatchOriginTable.tableName,
-              where: '${BatchOriginTable.columnBatchId} = ?',
-              whereArgs: [batchItem.id],
-            );
-
-            // Insertar cada origin
-            for (final origin in (batchItem.origin ?? [])) {
-              if (origin.id != null) {
-                batch.insert(
-                  BatchOriginTable.tableName,
-                  {
-                    BatchOriginTable.columnBatchId: batchItem.id,
-                    BatchOriginTable.columnOriginId: origin.id,
-                    BatchOriginTable.columnOriginName: origin.name,
-                    BatchOriginTable.columnSecuenciaWms: origin.secuenciaWms,
-                    BatchOriginTable.columnPlacaWms: origin.placaWms,
-                  },
-                  conflictAlgorithm: ConflictAlgorithm.replace,
-                );
-              }
-            }
-          } catch (e) {
-            // Tabla tblbatch_origins puede no existir en picking clusters
-            debugPrint("⚠️ No se pudo guardar origins: $e");
-          }
         }
       }
 
