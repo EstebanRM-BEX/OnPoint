@@ -41,11 +41,10 @@ class PedidoPackCard extends StatelessWidget {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      if (p.zonaEntrega.isNotEmpty)
-                        Text(
-                          p.zonaEntrega,
-                          style: const TextStyle(fontSize: 12, color: black),
-                        ),
+                      InfoLineaPack(
+                        etiqueta: 'Zona de entrega',
+                        valor: p.zonaEntrega,
+                      ),
                       if (p.manejoPropietario)
                         InfoLineaPack(
                           etiqueta: 'Propietario',
@@ -74,6 +73,14 @@ class PedidoPackCard extends StatelessWidget {
                       InfoLineaPack(
                         etiqueta: 'Ubicación',
                         valor: p.ubicacionVisible,
+                      ),
+                      InfoLineaPack(
+                        etiqueta: 'Secuencia de cargue',
+                        valor: p.secuenciaWms,
+                      ),
+                      InfoLineaPack(
+                        etiqueta: 'Placa vehiculo',
+                        valor: p.placaWms,
                       ),
                       const Divider(color: black, thickness: 1, height: 8),
                       InfoLineaPack(

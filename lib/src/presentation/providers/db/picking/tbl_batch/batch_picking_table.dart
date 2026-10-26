@@ -37,9 +37,10 @@ class BatchPickingTable {
     //propietario
   static const String columnPropietario = 'propietario';
     static const String columnManejoPropietario = 'manejo_propietario';
-  
 
-
+  // secuencia_wms y placa_wms
+  static const String columnSecuenciaWms = 'secuencia_wms';
+  static const String columnPlacaWms = 'placa_wms';
 
   // Método para crear la tabla
   static String createTable() {
@@ -75,7 +76,9 @@ class BatchPickingTable {
         $columnPropietario TEXT,
         $columnManejoPropietario INTEGER DEFAULT 0,
         $columnZonaEntrega TEXT,
-        $columnPendingPhase TEXT
+        $columnPendingPhase TEXT,
+        $columnSecuenciaWms TEXT,
+        $columnPlacaWms TEXT
       )
     ''';
   }

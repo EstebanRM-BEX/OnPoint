@@ -150,9 +150,6 @@ class _DetailClusterScreenState extends State<DetailClusterScreen>
                   if (bloc.currentBatch != null)
                     DetailBatchSummaryCard(
                       batch: bloc.currentBatch!,
-                      secuencia:
-                          context.read<PickingClusterListBloc>().secuencia,
-                      placa: context.read<PickingClusterListBloc>().placa,
                     ),
                   Expanded(
                     child: products.isEmpty

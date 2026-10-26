@@ -29,8 +29,34 @@ class ExpedicionCardWidget extends StatelessWidget {
             children: [
               if (expedicion.zonaEntrega != null &&
                   expedicion.zonaEntrega!.isNotEmpty)
-                Text(expedicion.zonaEntrega!,
-                    style: const TextStyle(fontSize: 12, color: black)),
+                Row(
+                  children: [
+                    Text('Zona de entrega: ',
+                        style: const TextStyle(fontSize: 12, color: primaryColorApp)),
+                    Text(expedicion.zonaEntrega!,
+                        style: const TextStyle(fontSize: 12, color: black)),
+                  ],
+                ),
+              if (expedicion.secuenciaWms != null &&
+                  expedicion.secuenciaWms!.isNotEmpty)
+                Row(
+                  children: [
+                    Text('Secuencia de cargue: ',
+                        style: const TextStyle(fontSize: 12, color: primaryColorApp)),
+                    Text(expedicion.secuenciaWms!,
+                        style: const TextStyle(fontSize: 12, color: black)),
+                  ],
+                ),
+              if (expedicion.placaWms != null &&
+                  expedicion.placaWms!.isNotEmpty)
+                Row(
+                  children: [
+                    Text('Placa vehiculo: ',
+                        style: const TextStyle(fontSize: 12, color: primaryColorApp)),
+                    Text(expedicion.placaWms!,
+                        style: const TextStyle(fontSize: 12, color: black)),
+                  ],
+                ),
               Visibility(
                 visible: expedicion.manejoPropietario == true,
                 child: Text(

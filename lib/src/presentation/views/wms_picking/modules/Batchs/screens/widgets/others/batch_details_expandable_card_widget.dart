@@ -11,16 +11,12 @@ import 'package:wms_app/src/presentation/views/wms_picking/models/picking_batch_
 /// comprimido por defecto: nombre, zona y % separado; al expandir, el resto.
 class BatchDetailsExpandableCard extends StatefulWidget {
   final BatchsModel batch;
-  final String secuencia;
-  final String placa;
   final String porcentajeSeparadas;
 
   const BatchDetailsExpandableCard({
     super.key,
     required this.batch,
     required this.porcentajeSeparadas,
-    this.secuencia = '',
-    this.placa = '',
   });
 
   @override
@@ -207,10 +203,10 @@ class _BatchDetailsExpandableCardState
                 ),
                 if (_expanded) ...[
                   const SizedBox(height: 4),
-                  if (widget.secuencia.isNotEmpty)
-                    _label('Secuencia de cargue: ', widget.secuencia),
-                  if (widget.placa.isNotEmpty)
-                    _label('Placa vehiculo: ', widget.placa),
+                  if (batch.secuenciaWms?.isNotEmpty ?? false)
+                    _label('Secuencia de cargue: ', batch.secuenciaWms ?? ''),
+                  if (batch.placaWms?.isNotEmpty ?? false)
+                    _label('Placa vehiculo: ', batch.placaWms ?? ''),
                   if (manejaPropietario)
                     _label('Propietario: ',
                         batch.propietario ?? 'Sin propietario'),

@@ -15,15 +15,11 @@ class DetallePedidoTab extends StatelessWidget {
   final VoidCallback? onConfirmar;
 
   /// Encabezados secuencia_wms / placa_wms; vacíos no se muestran.
-  final String secuencia;
-  final String placa;
 
   const DetallePedidoTab({
     super.key,
     required this.detalle,
     required this.onConfirmar,
-    this.secuencia = '',
-    this.placa = '',
   });
 
   @override
@@ -42,17 +38,15 @@ class DetallePedidoTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        if (secuencia.isNotEmpty)
           InfoLineaPack(
-            etiqueta: 'Secuencia vehiculo',
-            valor: secuencia,
+            etiqueta: 'Secuencia de cargue',
+            valor: p.secuenciaWms,
             negrita: true,
             colorValor: primaryColorApp,
           ),
-        if (placa.isNotEmpty)
           InfoLineaPack(
             etiqueta: 'Placa vehiculo',
-            valor: placa,
+            valor: p.placaWms,
             negrita: true,
             colorValor: primaryColorApp,
           ),

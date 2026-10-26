@@ -10,7 +10,7 @@ import 'package:sqflite/sqflite.dart';
 @lazySingleton
 class PackingPedidoDatabase {
   static const fileName = 'packing_pedido_v2.db';
-  static const version = 2;
+  static const version = 3;
 
   static const tPedidos = 'pp_pedidos';
   static const tProductos = 'pp_productos';
@@ -46,6 +46,14 @@ class PackingPedidoDatabase {
         if (oldV < 2) {
           await db.execute(
             'ALTER TABLE $tProductos ADD COLUMN id_preparado INTEGER;',
+          );
+        }
+        if (oldV < 3) {
+          await db.execute(
+            'ALTER TABLE $tPedidos ADD COLUMN secuencia_wms TEXT;',
+          );
+          await db.execute(
+            'ALTER TABLE $tPedidos ADD COLUMN placa_wms TEXT;',
           );
         }
       },
@@ -104,7 +112,9 @@ class PackingPedidoDatabase {
         end_time_transfer TEXT,
         is_selected INTEGER NOT NULL DEFAULT 0,
         is_started INTEGER NOT NULL DEFAULT 0,
-        is_terminate INTEGER NOT NULL DEFAULT 0
+        is_terminate INTEGER NOT NULL DEFAULT 0,
+        secuencia_wms TEXT,
+        placa_wms TEXT
       )''');
 
     // Una fila por parte de un stock.move: al dividir, un mismo id_move queda

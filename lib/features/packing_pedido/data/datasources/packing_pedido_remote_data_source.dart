@@ -25,14 +25,10 @@ class PesoPaqueteApi {
 class PedidosPackApiResult {
   final List<PedidoPackApi> pedidos;
   final bool updateVersion;
-  final String secuencia;
-  final String placa;
 
   const PedidosPackApiResult({
     required this.pedidos,
     this.updateVersion = false,
-    this.secuencia = '',
-    this.placa = '',
   });
 }
 
@@ -316,16 +312,11 @@ class PackingPedidoRemoteDataSourceImpl
       isLoadinDialog: isLoadingDialog,
     );
     final r = result(decode(response));
-    // Extraer secuencia_wms y placa_wms del JSON body (si vienen)
-    final secuencia = OdooParse.str(r['secuencia_wms']);
-    final placa = OdooParse.str(r['placa_wms']);
     return PedidosPackApiResult(
       pedidos: [
         for (final p in OdooParse.maps(r['result'])) PedidoPackApi.fromMap(p),
       ],
       updateVersion: OdooParse.boolean(r['update_version']),
-      secuencia: secuencia,
-      placa: placa,
     );
   }
 

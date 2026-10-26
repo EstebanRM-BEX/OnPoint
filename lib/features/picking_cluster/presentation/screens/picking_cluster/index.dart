@@ -397,11 +397,6 @@ class _PickingClusterScreenState extends State<PickingClusterScreen> {
                     onCleared: _clearSearch,
                     onActivateScanner: () => focusNodeBuscar.requestFocus(),
                   ),
-                  WmsHeadersBanner(
-                    secuencia: context.read<PickingClusterListBloc>().secuencia,
-                    placa: context.read<PickingClusterListBloc>().placa,
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                  ),
                   Expanded(child: _buildList(state, visible)),
                 ],
               );

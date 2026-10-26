@@ -63,12 +63,8 @@ class WmsPickingRepository {
               List<BatchsModel> products =
                   batches.map((data) => BatchsModel.fromMap(data)).toList();
               // Extraer secuencia_wms y placa_wms del JSON body
-              final secuencia = jsonResponse['result']['secuencia_wms'] as String? ?? '';
-              final placa = jsonResponse['result']['placa_wms'] as String? ?? '';
               return DataBatch(
                   code: 200,
-                  secuencia: secuencia,
-                  placa: placa,
                   msg: jsonResponse['result']['msg'] ?? 'Success',
                   updateVersion:
                       jsonResponse['result']['update_version'] ?? false,
@@ -185,12 +181,8 @@ class WmsPickingRepository {
               List<BatchsModel> products =
                   batches.map((data) => BatchsModel.fromMap(data)).toList();
               // Extraer secuencia_wms y placa_wms del JSON body
-              final secuencia = jsonResponse['result']['secuencia_wms'] as String? ?? '';
-              final placa = jsonResponse['result']['placa_wms'] as String? ?? '';
               return DataBatch(
                   code: 200,
-                  secuencia: secuencia,
-                  placa: placa,
                   msg: jsonResponse['result']['msg'] ?? 'Success',
                   updateVersion:
                       jsonResponse['result']['update_version'] ?? false,

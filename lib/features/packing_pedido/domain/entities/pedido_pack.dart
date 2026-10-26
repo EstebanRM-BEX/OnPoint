@@ -184,6 +184,8 @@ class PedidoPack extends Equatable {
       isSelected: isSelected ?? this.isSelected,
       isStarted: isStarted ?? this.isStarted,
       isTerminate: isTerminate ?? this.isTerminate,
+      placaWms: placaWms,
+      secuenciaWms: secuenciaWms,
     );
   }
 

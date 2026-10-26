@@ -226,8 +226,6 @@ class _BatchDetailScreenState extends State<BatchDetailScreen>
                         batch: context.read<BatchBloc>().batchWithProducts.batch!,
                         porcentajeSeparadas:
                             context.read<BatchBloc>().calcularProgresoReal(),
-                        secuencia: context.read<WMSPickingBloc>().secuencia,
-                        placa: context.read<WMSPickingBloc>().placa,
                       ),
                       Visibility(
                         visible: context.read<BatchBloc>().isSearch,

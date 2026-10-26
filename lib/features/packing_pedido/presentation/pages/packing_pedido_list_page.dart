@@ -123,8 +123,6 @@ class _PackingPedidoListViewState extends State<_PackingPedidoListView> {
       MaterialPageRoute(
         builder: (_) => PackingPedidoDetailPage(
           pedidoId: pedido.id,
-          secuencia: _bloc.state.secuencia,
-          placa: _bloc.state.placa,
         ),
       ),
     );
@@ -222,11 +220,7 @@ class _PackingPedidoListViewState extends State<_PackingPedidoListView> {
                     onActivateScanner: () => _scanFocus.requestFocus(),
                   ),
                   if (state.sincronizando) const LinearProgressIndicator(),
-                  WmsHeadersBanner(
-                    secuencia: state.secuencia,
-                    placa: state.placa,
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                  ),
+                 
                   Expanded(
                     child: RefreshIndicator(
                       onRefresh: () async =>

@@ -55,6 +55,10 @@ class PedidoPackTable {
   // create_backorder
   static const String columnCreateBackorder = 'create_backorder';
 
+  // secuencia_wms y placa_wms
+  static const String columnSecuenciaWms = 'secuencia_wms';
+  static const String columnPlacaWms = 'placa_wms';
+
   // Método para crear la tabla
   static String createTable() {
     return '''
@@ -105,7 +109,9 @@ class PedidoPackTable {
         $columnIsStarted INTEGER,
                 $columnPropietario TEXT,
         $columnManejoPropietario INTEGER DEFAULT 0,
-        $columnNumeroPaquetes INTEGER
+        $columnNumeroPaquetes INTEGER,
+        $columnSecuenciaWms TEXT,
+        $columnPlacaWms TEXT
       )
     ''';
   }

@@ -168,6 +168,8 @@ class PedidoPackRepository {
         PedidoPackTable.columnManejoPropietario: pedido.manejoPropietario is bool
             ? (pedido.manejoPropietario == true ? 1 : 0)
             : pedido.manejoPropietario,
+        PedidoPackTable.columnSecuenciaWms: pedido.secuenciaWms,
+        PedidoPackTable.columnPlacaWms: pedido.placaWms,
       };
 
       // Eliminar cualquier entrada donde el valor sea null, si la columna no acepta nulls.

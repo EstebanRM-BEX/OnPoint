@@ -26,6 +26,12 @@ class QueueSyncService {
     this._repository,
     this._networkInfo,
   ) {
+    if (_repository == null) {
+      throw ArgumentError('QueueRepositoryInter cannot be null');
+    }
+    if (_networkInfo == null) {
+      throw ArgumentError('NetworkInfo cannot be null');
+    }
     retryInterval = _defaultRetryInterval;
     purgeDoneAfter = _defaultPurgeDoneAfter;
   }

@@ -245,6 +245,8 @@ class ResultElementModel {
         "list_items": listItems == null
             ? []
             : List<dynamic>.from(listItems!.map((x) => x.toJson())),
+        "secuencia_wms": secuenciaWms,
+        "placa_wms": placaWms,
       };
 }
 

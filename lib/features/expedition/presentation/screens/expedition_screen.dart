@@ -123,22 +123,11 @@ class _ExpedicionDetailScreenState extends State<ExpedicionDetailScreen>
                                 );
                               }
 
-                              final listState =
-                                  context.watch<ExpedicionListBloc>().state;
-                              final secuencia = listState is ExpedicionesLoaded
-                                  ? listState.secuencia
-                                  : '';
-                              final placa = listState is ExpedicionesLoaded
-                                  ? listState.placa
-                                  : '';
-
                               return TabBarView(
                                 controller: _tabController,
                                 children: [
                                   ExpedicionDetailTabDetalles(
                                     detail: detail!,
-                                    secuencia: secuencia,
-                                    placa: placa,
                                   ),
                                   ExpedicionDetailTabPorHacer(detail: detail),
                                   ExpedicionDetailTabListo(detail: detail),

@@ -11,14 +11,10 @@ import 'package:wms_app/features/user/presentation/widgets/dialog_info_widget.da
 /// expandir muestra el resto.
 class DetailBatchSummaryCard extends StatefulWidget {
   final PickingBatch batch;
-  final String secuencia;
-  final String placa;
 
   const DetailBatchSummaryCard({
     super.key,
     required this.batch,
-    this.secuencia = '',
-    this.placa = '',
   });
 
   @override
@@ -196,11 +192,11 @@ class _DetailBatchSummaryCardState extends State<DetailBatchSummaryCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (widget.secuencia.isNotEmpty)
-          _labelValue('Secuencia de cargue: ', widget.secuencia,
+        if (batch.secuenciaWms.isNotEmpty)
+          _labelValue('Secuencia de cargue: ', batch.secuenciaWms,
               valueColor: ClusterPalette.brand700),
-        if (widget.placa.isNotEmpty)
-          _labelValue('Placa vehiculo: ', widget.placa,
+        if (batch.placaWms.isNotEmpty)
+          _labelValue('Placa vehiculo: ', batch.placaWms,
               valueColor: ClusterPalette.brand700),
         if (_handlesOwner)
           _labelValue(

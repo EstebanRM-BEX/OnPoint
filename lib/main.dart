@@ -140,10 +140,17 @@ void main() {
       );
 
       // Initialize Queue System
-      final queueSyncService = getIt<QueueSyncService>();
-      await queueSyncService.start();
-      setupInventarioQueueHandlers();
-      setupExpeditionQueueHandlers();
+      // Pequeño delay para asegurar que NetworkInfo esté completamente inicializado
+      await Future.delayed(const Duration(milliseconds: 100));
+      try {
+        final queueSyncService = getIt<QueueSyncService>();
+        await queueSyncService.start();
+        setupInventarioQueueHandlers();
+        setupExpeditionQueueHandlers();
+      } catch (e) {
+        // Log pero no rompe la app si Queue falla (es un módulo no crítico)
+        debugPrint('⚠️ Error inicializando Queue: $e');
+      }
 
       // Registro de Blocs vivos/cerrados para el Inspector (Configuración).
       Bloc.observer = AppBlocObserver.instance;

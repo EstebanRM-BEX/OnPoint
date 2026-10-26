@@ -187,6 +187,38 @@ class PickingBatchCard extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
+        if (batch.secuenciaWms.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text.rich(
+              TextSpan(
+                text: 'Secuencia de cargue: ',
+                style: labelStyle,
+                children: [
+                  TextSpan(
+                    text: batch.secuenciaWms,
+                    style: const TextStyle(color: ClusterPalette.slate800),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (batch.placaWms.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text.rich(
+              TextSpan(
+                text: 'Placa vehiculo: ',
+                style: labelStyle,
+                children: [
+                  TextSpan(
+                    text: batch.placaWms,
+                    style: const TextStyle(color: ClusterPalette.slate800),
+                  ),
+                ],
+              ),
+            ),
+          ),
         const SizedBox(height: 6),
         Row(
           children: [

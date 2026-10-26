@@ -35,16 +35,12 @@ class DataBatch {
   final String? msg;
   final bool? updateVersion;
   final List<BatchsModel>? result;
-  final String secuencia;
-  final String placa;
 
   DataBatch({
     this.code,
     this.msg,
     this.updateVersion,
     this.result,
-    this.secuencia = '',
-    this.placa = '',
   });
 
   factory DataBatch.fromJson(String str) => DataBatch.fromMap(json.decode(str));
@@ -112,6 +108,9 @@ class BatchsModel {
   final dynamic? manejoPropietario;
   final String? pendingPhase;
 
+  final String? secuenciaWms;
+  final String? placaWms;
+
   List<ProductsBatch>? listItems;
 
   BatchsModel({
@@ -148,6 +147,8 @@ class BatchsModel {
     this.propietario,
     this.manejoPropietario,
     this.pendingPhase,
+    this.secuenciaWms,
+    this.placaWms,
   });
 
   factory BatchsModel.fromJson(String str) =>
@@ -195,6 +196,8 @@ class BatchsModel {
     propietario: json["propietario"],
     manejoPropietario: json["manejo_propietario"],
     pendingPhase: json["pending_phase"] is String ? json["pending_phase"] : null,
+    secuenciaWms: json["secuencia_wms"]?.toString(),
+    placaWms: json["placa_wms"]?.toString(),
   );
 
   Map<String, dynamic> toMap() => {
@@ -235,6 +238,8 @@ class BatchsModel {
     "propietario" : propietario,
     "manejo_propietario" : manejoPropietario,
     "pending_phase": pendingPhase,
+    "secuencia_wms": secuenciaWms,
+    "placa_wms": placaWms,
   };
 }
 

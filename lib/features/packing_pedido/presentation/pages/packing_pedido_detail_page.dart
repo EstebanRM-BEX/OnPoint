@@ -434,8 +434,6 @@ class _DetailViewState extends State<_DetailView>
                     children: [
                       DetallePedidoTab(
                         detalle: detalle,
-                        secuencia: widget.secuencia,
-                        placa: widget.placa,
                         onConfirmar:
                             editable && !state.config.hideValidatePacking
                             ? _confirmarPedido

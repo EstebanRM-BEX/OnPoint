@@ -126,6 +126,9 @@ class PedidoPackingResult {
     String? propietario;
   dynamic manejoPropietario;
 
+  String? secuenciaWms;
+  String? placaWms;
+
   final List<ProductoPedido>? listaProductos;
   final List<Paquete>? listaPaquetes;
 
@@ -179,6 +182,8 @@ class PedidoPackingResult {
     this.createBackorder,
         this.propietario,
     this.manejoPropietario,
+    this.secuenciaWms,
+    this.placaWms,
   });
 
   factory PedidoPackingResult.fromJson(String str) =>
@@ -244,7 +249,9 @@ class PedidoPackingResult {
                 json["lista_paquetes"]!.map((x) => Paquete.fromMap(x))),
         createBackorder: json["create_backorder"],
         propietario: json['propietario'] is bool ? null : json['propietario'] as String?,
-        manejoPropietario: json["manejo_propietario"]
+        manejoPropietario: json["manejo_propietario"],
+        secuenciaWms: json["secuencia_wms"] as String?,
+        placaWms: json["placa_wms"] as String?,
       );
 
   Map<String, dynamic> toMap() => {
@@ -301,5 +308,7 @@ class PedidoPackingResult {
         "create_backorder": createBackorder,
                 "propietario": propietario,
         "manejo_propietario" : manejoPropietario,
+        "secuencia_wms": secuenciaWms,
+        "placa_wms": placaWms,
       };
 }

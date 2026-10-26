@@ -57,6 +57,8 @@ class PackingDbMappers {
     'is_selected': _b(p.isSelected),
     'is_started': _b(p.isStarted),
     'is_terminate': _b(p.isTerminate),
+    'secuencia_wms': p.secuenciaWms,
+    'placa_wms': p.placaWms,
   };
 
   static PedidoPack pedidoFromRow(Map<String, Object?> r) => PedidoPack(
@@ -101,6 +103,8 @@ class PackingDbMappers {
     isSelected: _bool(r['is_selected']),
     isStarted: _bool(r['is_started']),
     isTerminate: _bool(r['is_terminate']),
+    secuenciaWms: _s(r['secuencia_wms']),
+    placaWms: _s(r['placa_wms']),
   );
 
   // ── Producto ──────────────────────────────────────────────────────────────

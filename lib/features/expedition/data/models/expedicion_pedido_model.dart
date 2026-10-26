@@ -177,6 +177,8 @@ class ExpedicionPedidoModel extends ExpedicionPedido {
           isTerminated == null ? null : (isTerminated == true ? 1 : 0),
       ExpedicionPedidosTable.columnBackorderId: backorderId,
       ExpedicionPedidosTable.columnBackorderName: backorderName,
+      ExpedicionPedidosTable.columnSecuenciaWms: secuenciaWms,
+      ExpedicionPedidosTable.columnPlacaWms: placaWms,
     };
     data.removeWhere((key, value) => value == null);
     return data;
