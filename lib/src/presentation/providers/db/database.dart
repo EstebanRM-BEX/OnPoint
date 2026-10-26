@@ -1492,6 +1492,22 @@ class DataBaseSqlite {
       } catch (e) {
         debugPrint("Error actualizando a v77 (BatchOriginTable): $e");
       }
+
+      // Agregar columnas secuencia_wms y placa_wms a tabla tbldoc_origin si existen
+      try {
+        await db.execute(
+          'ALTER TABLE tbldoc_origin ADD COLUMN secuencia_wms TEXT',
+        );
+      } catch (e) {
+        debugPrint("Info: columna secuencia_wms ya existe o error: $e");
+      }
+      try {
+        await db.execute(
+          'ALTER TABLE tbldoc_origin ADD COLUMN placa_wms TEXT',
+        );
+      } catch (e) {
+        debugPrint("Info: columna placa_wms ya existe o error: $e");
+      }
     }
   }
 
