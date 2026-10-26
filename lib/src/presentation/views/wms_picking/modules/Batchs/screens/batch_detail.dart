@@ -43,6 +43,14 @@ class _BatchDetailScreenState extends State<BatchDetailScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Cargar origins automáticamente cuando se abre el detalle
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final batchId =
+          context.read<BatchBloc>().batchWithProducts.batch?.id ?? 0;
+      if (batchId > 0) {
+        context.read<WMSPickingBloc>().add(LoadDocOriginsEvent(batchId));
+      }
+    });
   }
 
   @override
@@ -196,181 +204,6 @@ class _BatchDetailScreenState extends State<BatchDetailScreen>
                                               color: white, fontSize: 12)),
                                     ),
                                     const Spacer(),
-                                    IconButton(
-                                      icon: const Icon(Icons.local_shipping,
-                                          color: white, size: 25),
-                                      onPressed: () {
-                                        context
-                                            .read<WMSPickingBloc>()
-                                            .add(LoadDocOriginsEvent(
-                                              context
-                                                  .read<BatchBloc>()
-                                                  .batchWithProducts
-                                                  .batch
-                                                  ?.id ??
-                                                  0,
-                                            ));
-                                        showDialog(
-                                            context: context,
-                                            builder:
-                                                (context) =>
-                                                    BackdropFilter(
-                                                      filter: ImageFilter
-                                                          .blur(
-                                                              sigmaX:
-                                                                  5,
-                                                              sigmaY:
-                                                                  5),
-                                                      child:
-                                                          AlertDialog(
-                                                        actionsAlignment:
-                                                            MainAxisAlignment
-                                                                .center,
-                                                        title: Center(
-                                                            child:
-                                                                Text(
-                                                              "Documentos de origen",
-                                                              textAlign:
-                                                                  TextAlign
-                                                                      .center,
-                                                              style: TextStyle(
-                                                                  color:
-                                                                      primaryColorApp,
-                                                                  fontSize:
-                                                                      20),
-                                                            )),
-                                                        content:
-                                                            //lista de documentos
-                                                            SizedBox(
-                                                          height: 300,
-                                                          width:
-                                                              size.width *
-                                                                  0.9,
-                                                          child: ListView
-                                                              .builder(
-                                                            itemCount: context
-                                                                .read<
-                                                                    WMSPickingBloc>()
-                                                                .listOfOrigins
-                                                                .length,
-                                                            itemBuilder:
-                                                                (context,
-                                                                    index) {
-                                                              final origin = context
-                                                                  .read<
-                                                                      WMSPickingBloc>()
-                                                                  .listOfOrigins[index];
-                                                              return Card(
-                                                                color:
-                                                                    white,
-                                                                elevation:
-                                                                    2,
-                                                                child: Padding(
-                                                                  padding: const EdgeInsets
-                                                                      .all(
-                                                                      12),
-                                                                  child: Column(
-                                                                    crossAxisAlignment:
-                                                                        CrossAxisAlignment
-                                                                            .start,
-                                                                    mainAxisSize:
-                                                                        MainAxisSize
-                                                                            .min,
-                                                                    children: [
-                                                                      Text(
-                                                                        'Pedido: ${origin.name ?? 'Sin nombre'}',
-                                                                        style: const TextStyle(
-                                                                            fontSize:
-                                                                                13,
-                                                                            fontWeight:
-                                                                                FontWeight
-                                                                                    .bold,
-                                                                            color:
-                                                                                black),
-                                                                      ),
-                                                                      const SizedBox(
-                                                                          height:
-                                                                              6),
-                                                                      Row(
-                                                                        children: [
-                                                                          const Text(
-                                                                              'Secuencia: ',
-                                                                              style: TextStyle(
-                                                                                  fontSize:
-                                                                                      12,
-                                                                                  color: Colors
-                                                                                      .grey)),
-                                                                          Text(
-                                                                              origin.secuenciaWms ??
-                                                                                  '-',
-                                                                              style: const TextStyle(
-                                                                                  fontSize:
-                                                                                      12,
-                                                                                  fontWeight:
-                                                                                      FontWeight
-                                                                                          .w600,
-                                                                                  color:
-                                                                                      black)),
-                                                                        ],
-                                                                      ),
-                                                                      const SizedBox(
-                                                                          height:
-                                                                              4),
-                                                                      Row(
-                                                                        children: [
-                                                                          const Text(
-                                                                              'Placa: ',
-                                                                              style: TextStyle(
-                                                                                  fontSize:
-                                                                                      12,
-                                                                                  color: Colors
-                                                                                      .grey)),
-                                                                          Text(
-                                                                              origin.placaWms ??
-                                                                                  '-',
-                                                                              style: const TextStyle(
-                                                                                  fontSize:
-                                                                                      12,
-                                                                                  fontWeight:
-                                                                                      FontWeight
-                                                                                          .w600,
-                                                                                  color:
-                                                                                      black)),
-                                                                        ],
-                                                                      ),
-                                                                    ],
-                                                                  ),
-                                                                ),
-                                                              );
-                                                            },
-                                                          ),
-                                                        ),
-                                                        actions: [
-                                                          ElevatedButton(
-                                                              onPressed:
-                                                                  () {
-                                                                Navigator.pop(
-                                                                    context);
-                                                              },
-                                                              style: ElevatedButton.styleFrom(
-                                                                  backgroundColor:
-                                                                      primaryColorApp,
-                                                                  shape:
-                                                                      RoundedRectangleBorder(
-                                                                          borderRadius:
-                                                                              BorderRadius.circular(
-                                                                                  10))),
-                                                              child: const Text(
-                                                                'Aceptar',
-                                                                style: TextStyle(
-                                                                    color:
-                                                                        white),
-                                                              ))
-                                                        ],
-                                                      ),
-                                                    ));
-                                      },
-                                    ),
                                     IconButton(
                                       icon: const Icon(Icons.print,
                                           color: white, size: 25),

@@ -1,10 +1,12 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:wms_app/core/constants/colors.dart';
 import 'package:wms_app/core/utils/get_colors_utils.dart';
 import 'package:wms_app/features/user/presentation/widgets/dialog_info_widget.dart';
+import 'package:wms_app/src/presentation/views/wms_picking/bloc/wms_picking_bloc.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/models/picking_batch_model.dart';
 
 /// Resumen del batch actual (misma info que la card de wms_picking/index.dart),
@@ -195,6 +197,132 @@ class _BatchDetailsExpandableCardState
                         ],
                       ),
                     ),
+                    GestureDetector(
+                      onTap: () {
+                        context.read<WMSPickingBloc>().add(
+                              LoadDocOriginsEvent(batch.id ?? 0),
+                            );
+                        showDialog(
+                          context: context,
+                          builder: (context) => BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                            child: AlertDialog(
+                              actionsAlignment: MainAxisAlignment.center,
+                              title: Center(
+                                child: Text(
+                                  "Documentos de origen",
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: primaryColorApp,
+                                    fontSize: 20,
+                                  ),
+                                ),
+                              ),
+                              content: SizedBox(
+                                height: 300,
+                                width: MediaQuery.sizeOf(context).width * 0.9,
+                                child: ListView.builder(
+                                  itemCount: context
+                                      .read<WMSPickingBloc>()
+                                      .listOfOrigins
+                                      .length,
+                                  itemBuilder: (context, index) {
+                                    final origin = context
+                                        .read<WMSPickingBloc>()
+                                        .listOfOrigins[index];
+                                    return Card(
+                                      color: Colors.white,
+                                      elevation: 2,
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(12),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              'Pedido: ${origin.name ?? 'Sin nombre'}',
+                                              style: const TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 6),
+                                            Row(
+                                              children: [
+                                                const Text(
+                                                  'Secuencia: ',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.grey,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  origin.secuenciaWms ?? '-',
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: Colors.black,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Row(
+                                              children: [
+                                                const Text(
+                                                  'Placa: ',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.grey,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  origin.placaWms ?? '-',
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: Colors.black,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                              actions: [
+                                ElevatedButton(
+                                  onPressed: () {
+                                    Navigator.pop(context);
+                                  },
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: primaryColorApp,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                  ),
+                                  child: const Text(
+                                    'Aceptar',
+                                    style: TextStyle(color: Colors.white),
+                                  ),
+                                )
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                      child: Icon(
+                        Icons.local_shipping,
+                        color: primaryColorApp,
+                        size: 18,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
                     Icon(
                       _expanded ? Icons.expand_less : Icons.expand_more,
                       color: primaryColorApp,
