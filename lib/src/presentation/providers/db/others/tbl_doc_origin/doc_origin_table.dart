@@ -10,6 +10,8 @@ class DocOriginTable {
   static const String columnName = 'name';
   static const String columnIdBatch = 'id_batch';
   static const String columnOriginType = 'origin_type';
+  static const String columnSecuenciaWms = 'secuencia_wms';
+  static const String columnPlacaWms = 'placa_wms';
 
   // Método para crear la tabla
   static String createTable() {
@@ -19,6 +21,8 @@ class DocOriginTable {
         $columnName VARCHAR(255),
         $columnIdBatch INTEGER,
         $columnOriginType VARCHAR(100),
+        $columnSecuenciaWms TEXT,
+        $columnPlacaWms TEXT,
         FOREIGN KEY ($columnIdBatch) REFERENCES ${BatchPickingTable.tableName} (id)
       );
     ''';

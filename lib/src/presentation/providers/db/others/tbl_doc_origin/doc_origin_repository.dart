@@ -19,6 +19,8 @@ class DocOriginRepository {
             DocOriginTable.columnName: batchItem.name ?? '',
             DocOriginTable.columnIdBatch: batchItem.idBatch,
             DocOriginTable.columnOriginType: originType,
+            DocOriginTable.columnSecuenciaWms: batchItem.secuenciaWms,
+            DocOriginTable.columnPlacaWms: batchItem.placaWms,
           };
 
           // Elimina si existe (por ID), y luego inserta
@@ -47,13 +49,16 @@ class DocOriginRepository {
     try {
       final db = await DataBaseSqlite().getDatabaseInstance();
 
-      // Consulta optimizada: solo columnas necesarias
+      // Consulta optimizada: incluir secuencia_wms y placa_wms
       final List<Map<String, dynamic>> maps = await db.query(
         DocOriginTable.tableName,
         columns: [
           DocOriginTable.columnId,
           DocOriginTable.columnName,
+          DocOriginTable.columnIdBatch,
           DocOriginTable.columnOriginType,
+          DocOriginTable.columnSecuenciaWms,
+          DocOriginTable.columnPlacaWms,
         ],
         where:
             '${DocOriginTable.columnIdBatch} = ? AND ${DocOriginTable.columnOriginType} = ?',
