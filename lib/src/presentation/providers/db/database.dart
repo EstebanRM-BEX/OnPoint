@@ -111,7 +111,7 @@ class DataBaseSqlite {
 
     _database = await openDatabase(
       'wmsapp.db',
-      version: 77,
+      version: 78,
       onConfigure: (db) async {
         try {
           // ✅ CORRECCIÓN: Usamos rawQuery porque este PRAGMA devuelve el valor "wal"
@@ -1492,21 +1492,29 @@ class DataBaseSqlite {
       } catch (e) {
         debugPrint("Error actualizando a v77 (BatchOriginTable): $e");
       }
+    }
 
-      // Agregar columnas secuencia_wms y placa_wms a tabla tbldoc_origin si existen
+    if (oldVersion < 78) {
+      // FORCE: Agregar columnas secuencia_wms y placa_wms a tabla tbldoc_origin
+      // Estas columnas son necesarias para persistir datos de origins
+      debugPrint("⚙️ Ejecutando migración v78: Agregando columnas a tbldoc_origin");
+
       try {
         await db.execute(
           'ALTER TABLE tbldoc_origin ADD COLUMN secuencia_wms TEXT',
         );
+        debugPrint("✓ Columna secuencia_wms agregada a tbldoc_origin");
       } catch (e) {
-        debugPrint("Info: columna secuencia_wms ya existe o error: $e");
+        debugPrint("⚠️ Error agregando secuencia_wms: $e");
       }
+
       try {
         await db.execute(
           'ALTER TABLE tbldoc_origin ADD COLUMN placa_wms TEXT',
         );
+        debugPrint("✓ Columna placa_wms agregada a tbldoc_origin");
       } catch (e) {
-        debugPrint("Info: columna placa_wms ya existe o error: $e");
+        debugPrint("⚠️ Error agregando placa_wms: $e");
       }
     }
   }
