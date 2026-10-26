@@ -111,7 +111,7 @@ class DataBaseSqlite {
 
     _database = await openDatabase(
       'wmsapp.db',
-      version: 78,
+      version: 80,
       onConfigure: (db) async {
         try {
           // ✅ CORRECCIÓN: Usamos rawQuery porque este PRAGMA devuelve el valor "wal"
@@ -231,55 +231,7 @@ class DataBaseSqlite {
     ''');
 
     //* tabla de productos de un batch picking
-    await db.execute('''
-      CREATE TABLE tblbatch_products (
-        row_id INTEGER PRIMARY KEY AUTOINCREMENT,
-        id INTEGER,
-        type TEXT,
-        pedido TEXT,
-        pedido_id INTEGER,
-        id_product INTEGER,
-        batch_id INTEGER,
-        expire_date VARCHAR(255),
-        product_id INTEGER,
-        picking_id TEXT,
-        lot_id TEXT,
-        lote_id INTEGER,
-        id_move INTEGER,
-        location_id TEXT,
-        location_dest_id TEXT,
-        id_location_dest INTEGER,
-        quantity INTEGER,
-        barcode TEXT,
-        rimoval_priority INTEGER,
-        barcode_location_dest TEXT,
-        barcode_location TEXT,
-        quantity_separate INTEGER,
-        is_selected INTEGER,
-        is_separate INTEGER,
-        is_pending INTEGER,
-        order_product INTEGER,
-        time_separate DECIMAL(10,2),
-        time_separate_start VARCHAR(255),
-        time_separate_end VARCHAR(255),
-        origin VARCHAR(255),
-        observation TEXT,
-        unidades TEXT,
-        weight INTEGER,
-        is_muelle INTEGER,
-        muelle_id INTEGER,
-        is_location_is_ok INTEGER,
-        product_tracking TEXT,
-        product_is_ok INTEGER,
-        is_quantity_is_ok INTEGER,
-        location_dest_is_ok INTEGER,
-        fecha_transaccion VARCHAR(255),
-        is_send_odoo INTEGER,
-        is_send_odoo_date VARCHAR(255),
-        UNIQUE(id_product, batch_id, id_move),
-        FOREIGN KEY (batch_id) REFERENCES tblbatchs (id)
-          )
-     ''');
+    await db.execute(_createBatchProductsSql('tblbatch_products'));
 
     await db.execute('''
       CREATE TABLE tblbatch_pedidos_validate (
@@ -291,6 +243,8 @@ class DataBaseSqlite {
         id_muelle INTEGER,
         barcode_muelle TEXT,
         is_validated INTEGER,
+        secuencia_wms TEXT,
+        placa_wms TEXT,
         FOREIGN KEY (batch_id) REFERENCES tblbatchs (id)
       )
     ''');
@@ -1517,6 +1471,36 @@ class DataBaseSqlite {
         debugPrint("⚠️ Error agregando placa_wms: $e");
       }
     }
+
+    if (oldVersion < 79) {
+      // secuencia_wms y placa_wms por pedido en tblbatch_pedidos_validate
+      for (final col in ['secuencia_wms', 'placa_wms']) {
+        try {
+          await db.execute(
+            'ALTER TABLE tblbatch_pedidos_validate ADD COLUMN $col TEXT',
+          );
+        } catch (e) {
+          debugPrint("Error actualizando a v79 ($col): $e");
+        }
+      }
+    }
+
+    if (oldVersion < 80) {
+      // PK (id, type) en tblbatchs y type en el UNIQUE de tblbatch_products:
+      // picking y cluster comparten ids de batch y se pisaban el caché.
+      try {
+        await _rebuildTable(
+          db,
+          BatchPickingTable.tableName,
+          BatchPickingTable.createTable(
+              name: '${BatchPickingTable.tableName}_new'),
+        );
+        await _rebuildTable(db, 'tblbatch_products',
+            _createBatchProductsSql('tblbatch_products_new'));
+      } catch (e) {
+        debugPrint("Error actualizando a v80 (tblbatchs/tblbatch_products): $e");
+      }
+    }
   }
 
   //todo repositorios de las tablas
@@ -1687,7 +1671,12 @@ class DataBaseSqlite {
         final batch = txn.batch();
 
         // Obtener todos los registros existentes una sola vez
-        final existing = await txn.query('tblbatch_products');
+        final existing = await txn.query(
+          'tblbatch_products',
+          columns: ['id_product', 'batch_id', 'id_move'],
+          where: 'type = ?',
+          whereArgs: [type],
+        );
         final existingSet = existing
             .map((e) => '${e['id_product']}_${e['batch_id']}_${e['id_move']}')
             .toSet();
@@ -1746,8 +1735,14 @@ class DataBaseSqlite {
             batch.update(
               'tblbatch_products',
               data,
-              where: 'id_product = ? AND batch_id = ? AND id_move = ?',
-              whereArgs: [product.idProduct, product.batchId, product.idMove],
+              where:
+                  'id_product = ? AND batch_id = ? AND id_move = ? AND type = ?',
+              whereArgs: [
+                product.idProduct,
+                product.batchId,
+                product.idMove,
+                type,
+              ],
             );
           } else {
             // Insertar si no existe
@@ -1776,6 +1771,89 @@ class DataBaseSqlite {
     } catch (e) {
       debugPrint("Error al contar productos de SQLite: $e");
       return 0;
+    }
+  }
+
+  // `type` en el UNIQUE: el mismo batch de Odoo puede estar cacheado a la vez
+  // como 'batch' y como 'cluster' sin que uno pise el avance del otro.
+  static String _createBatchProductsSql(String name) => '''
+      CREATE TABLE $name (
+        row_id INTEGER PRIMARY KEY AUTOINCREMENT,
+        id INTEGER,
+        type TEXT,
+        pedido TEXT,
+        pedido_id INTEGER,
+        id_product INTEGER,
+        batch_id INTEGER,
+        expire_date VARCHAR(255),
+        product_id INTEGER,
+        picking_id TEXT,
+        lot_id TEXT,
+        lote_id INTEGER,
+        id_move INTEGER,
+        location_id TEXT,
+        location_dest_id TEXT,
+        id_location_dest INTEGER,
+        quantity INTEGER,
+        barcode TEXT,
+        rimoval_priority INTEGER,
+        barcode_location_dest TEXT,
+        barcode_location TEXT,
+        quantity_separate INTEGER,
+        is_selected INTEGER,
+        is_separate INTEGER,
+        is_pending INTEGER,
+        order_product INTEGER,
+        time_separate DECIMAL(10,2),
+        time_separate_start VARCHAR(255),
+        time_separate_end VARCHAR(255),
+        origin VARCHAR(255),
+        observation TEXT,
+        unidades TEXT,
+        weight INTEGER,
+        is_muelle INTEGER,
+        muelle_id INTEGER,
+        is_location_is_ok INTEGER,
+        product_tracking TEXT,
+        product_is_ok INTEGER,
+        is_quantity_is_ok INTEGER,
+        location_dest_is_ok INTEGER,
+        fecha_transaccion VARCHAR(255),
+        is_send_odoo INTEGER,
+        is_send_odoo_date VARCHAR(255),
+        UNIQUE(id_product, batch_id, id_move, type),
+        FOREIGN KEY (batch_id) REFERENCES tblbatchs (id)
+      )
+    ''';
+
+  /// Recrea [table] con el esquema de [createSql] (que debe crear
+  /// `${table}_new`) copiando las columnas en común. Mismo orden que recomienda
+  /// SQLite (crear nueva → copiar → drop → rename) para no romper las FK de
+  /// las tablas hijas.
+  Future<void> _rebuildTable(
+      Database db, String table, String createSql) async {
+    final tmp = '${table}_new';
+    // Savepoint: si algo falla a mitad, la tabla original queda intacta.
+    await db.execute('SAVEPOINT rebuild_$table');
+    try {
+      await db.execute('DROP TABLE IF EXISTS $tmp');
+      await db.execute(createSql);
+      final oldCols = (await db.rawQuery('PRAGMA table_info($table)'))
+          .map((c) => c['name'] as String)
+          .toSet();
+      final cols = (await db.rawQuery('PRAGMA table_info($tmp)'))
+          .map((c) => c['name'] as String)
+          .where((c) => c != 'row_id' && oldCols.contains(c))
+          .join(', ');
+      await db.execute(
+          'INSERT OR IGNORE INTO $tmp ($cols) SELECT $cols FROM $table');
+      await db.execute('DROP TABLE $table');
+      await db.execute('ALTER TABLE $tmp RENAME TO $table');
+      await db.execute('RELEASE rebuild_$table');
+    } catch (_) {
+      await db.execute('ROLLBACK TO rebuild_$table');
+      await db.execute('RELEASE rebuild_$table');
+      rethrow;
     }
   }
 
@@ -1868,6 +1946,8 @@ class DataBaseSqlite {
               "id_muelle": p.idMuelle,
               "barcode_muelle": p.barcodeMuelle,
               "is_validated": p.isValidated == true ? 1 : 0,
+              "secuencia_wms": p.secuenciaWms,
+              "placa_wms": p.placaWms,
             },
             conflictAlgorithm: ConflictAlgorithm.replace,
           );
@@ -1999,8 +2079,8 @@ class DataBaseSqlite {
       final db = await getDatabaseInstance();
       final List<Map<String, dynamic>> batchMaps = await db.query(
         'tblbatchs',
-        where: 'id = ?',
-        whereArgs: [batchId],
+        where: 'id = ? AND type = ?',
+        whereArgs: [batchId, type],
       );
       if (batchMaps.isEmpty) {
         return null; // No se encontró el batch
@@ -2078,8 +2158,12 @@ class DataBaseSqlite {
       whereArgs: [type],
     );
     await db.delete('tblbatch_products', where: 'type = ?', whereArgs: [type]);
-    await db.delete('tblbatch_pedidos_validate');
-    await db.delete('tblbatch_zonas_trabajo');
+    // Pedidos y zonas solo los usa Pick Cluster; borrarlos al refrescar
+    // otro tipo de picking dejaba los clusters sin pedidos ni zonas.
+    if (type == 'cluster') {
+      await db.delete('tblbatch_pedidos_validate');
+      await db.delete('tblbatch_zonas_trabajo');
+    }
     await deleBarcodes(type);
     await db.delete(SubmuellesTable.tableName);
     await deleOrigin(type);
@@ -2582,10 +2666,8 @@ class DataBaseSqlite {
         return await txn.update(
           'tblbatchs',
           {'product_separate_qty': newQty},
-          where: 'id = ?',
-          whereArgs: [
-            batchId,
-          ], // Aquí type no es estrictamente necesario si ID es único, pero no hace daño
+          where: 'id = ? AND type = ?',
+          whereArgs: [batchId, type],
         );
       }
       return null;

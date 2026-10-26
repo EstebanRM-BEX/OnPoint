@@ -42,11 +42,12 @@ class BatchPickingTable {
   static const String columnSecuenciaWms = 'secuencia_wms';
   static const String columnPlacaWms = 'placa_wms';
 
-  // Método para crear la tabla
-  static String createTable() {
+  // Método para crear la tabla. La PK es (id, type): el mismo batch de Odoo
+  // puede estar cacheado a la vez como 'batch' y como 'cluster'.
+  static String createTable({String name = tableName}) {
     return '''
-      CREATE TABLE $tableName (
-        $columnId INTEGER PRIMARY KEY,
+      CREATE TABLE $name (
+        $columnId INTEGER,
         $columnName VARCHAR(255),
         $columnType VARCHAR(255),
         $columnScheduledDate VARCHAR(255),
@@ -78,7 +79,8 @@ class BatchPickingTable {
         $columnZonaEntrega TEXT,
         $columnPendingPhase TEXT,
         $columnSecuenciaWms TEXT,
-        $columnPlacaWms TEXT
+        $columnPlacaWms TEXT,
+        PRIMARY KEY ($columnId, $columnType)
       )
     ''';
   }

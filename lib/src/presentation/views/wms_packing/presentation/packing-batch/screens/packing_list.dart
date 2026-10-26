@@ -14,6 +14,7 @@ import 'package:wms_app/src/presentation/providers/network/cubit/warning_widget_
 import 'package:wms_app/features/user/presentation/bloc/user_bloc.dart';
 import 'package:wms_app/src/presentation/views/wms_packing/models/packing_response_model.dart';
 import 'package:wms_app/src/presentation/views/wms_packing/presentation/packing-batch/bloc/wms_packing_bloc.dart';
+import 'package:wms_app/src/presentation/views/wms_packing/widgets/packing_origins_dialog.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/modules/Batchs/screens/widgets/others/dialog_loadingPorduct_widget.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/modules/Batchs/screens/widgets/others/progressIndicatos_widget.dart';
 import 'package:wms_app/shared/widgets/barcode_scanner_widget.dart';
@@ -259,16 +260,35 @@ class _PakingListScreenState extends State<PakingListScreen>
                                         width: size.width * 0.9,
                                         child: Column(
                                           children: [
-                                            Align(
-                                                alignment: Alignment.centerLeft,
-                                                child: Text(
-                                                  widget.batchModel?.name ?? '',
-                                                  style: TextStyle(
-                                                      fontSize: 16,
+                                            Row(
+                                              children: [
+                                                Expanded(
+                                                  child: Align(
+                                                      alignment: Alignment.centerLeft,
+                                                      child: Text(
+                                                        widget.batchModel?.name ?? '',
+                                                        style: TextStyle(
+                                                            fontSize: 16,
+                                                            color: primaryColorApp,
+                                                            fontWeight:
+                                                                FontWeight.bold),
+                                                      )),
+                                                ),
+                                                if ((widget.batchModel?.origin ?? []).isNotEmpty)
+                                                  GestureDetector(
+                                                    onTap: () => PackingOriginsDialog.show(
+                                                      context,
+                                                      batchName: widget.batchModel?.name ?? '',
+                                                      origins: widget.batchModel?.origin ?? [],
+                                                    ),
+                                                    child: Icon(
+                                                      Icons.local_shipping,
                                                       color: primaryColorApp,
-                                                      fontWeight:
-                                                          FontWeight.bold),
-                                                )),
+                                                      size: 20,
+                                                    ),
+                                                  ),
+                                              ],
+                                            ),
                                             WmsHeadersInline(
                                                   secuencia: context
                                                       .read<WmsPackingBloc>()

@@ -49,11 +49,12 @@ class BatchPickingRepository {
             BatchPickingTable.columnPlacaWms: batchItem.placaWms,
           };
 
-          // Elimina si existe (por ID), y luego inserta
+          // Elimina si existe (por ID y tipo), y luego inserta
           batch.delete(
             BatchPickingTable.tableName,
-            where: '${BatchPickingTable.columnId} = ?',
-            whereArgs: [batchItem.id],
+            where:
+                '${BatchPickingTable.columnId} = ? AND ${BatchPickingTable.columnType} = ?',
+            whereArgs: [batchItem.id, type],
           );
 
           batch.insert(
