@@ -32,7 +32,11 @@ class ListProductsPage extends StatelessWidget {
               getIt<CatalogSearchBloc>()
                 ..add(const CargarCatalogoProductosEvent()),
         ),
-        BlocProvider(create: (_) => getIt<InfoRapidaScanBloc>()),
+        // Usar BlocProvider.value para acceder al BlocProvider existente
+        // en el árbol, no crear uno nuevo (evita "Provider not found" error)
+        BlocProvider<InfoRapidaScanBloc>.value(
+          value: context.read<InfoRapidaScanBloc>(),
+        ),
       ],
       child: InfoRapidaConsultaListener(
         config: config,

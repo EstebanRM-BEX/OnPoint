@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:wms_app/core/bloc/safe_bloc_add_extension.dart';
 import 'package:wms_app/core/constants/colors.dart';
 import 'package:wms_app/features/info_rapida/domain/entities/config_info_rapida_usuario.dart';
 import 'package:wms_app/features/info_rapida/domain/entities/info_rapida.dart';
@@ -41,7 +42,10 @@ class ProductInfoPage extends StatelessWidget {
               getIt<ProductInfoBloc>()..add(ProductInfoInicializado(producto)),
         ),
         // Solo para refrescar el producto tras una transferencia.
-        BlocProvider(create: (_) => getIt<InfoRapidaScanBloc>()),
+        // Usar BlocProvider.value para acceder al existente, no crear uno nuevo
+        BlocProvider<InfoRapidaScanBloc>.value(
+          value: context.read<InfoRapidaScanBloc>(),
+        ),
       ],
       child: _ProductInfoView(producto: producto, config: config),
     );
