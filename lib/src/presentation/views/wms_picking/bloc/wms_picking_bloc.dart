@@ -77,7 +77,7 @@ class WMSPickingBloc extends Bloc<PickingEvent, PickingState> with SafeBlocMixin
       LoadDocOriginsEvent event, Emitter<PickingState> emit) async {
     try {
       final batchsFromDB = await _databas.docOriginRepository
-          .getAllOriginsByIdBatch(event.idBatch, 'picking');
+          .getAllOriginsByIdBatch(event.idBatch, 'batch');
 
       listOfOrigins.clear();
 
