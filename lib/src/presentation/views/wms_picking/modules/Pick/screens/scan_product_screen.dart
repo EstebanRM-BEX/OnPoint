@@ -344,11 +344,20 @@ class _ScanProductPickScreenState extends State<ScanProductPickScreen>
     final batchBloc = context.read<PickingPickBloc>();
     final currentProduct = batchBloc.currentProduct;
 
-    double cantidad = double.parse(
-      cantidadController.text.isEmpty
-          ? batchBloc.quantitySelected.toString()
-          : cantidadController.text,
-    );
+    final inputText = cantidadController.text.isEmpty
+        ? batchBloc.quantitySelected.toString()
+        : cantidadController.text;
+
+    final cantidad = double.tryParse(inputText);
+    if (cantidad == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Cantidad inválida. Ingrese un número válido.'),
+          duration: Duration(seconds: 3),
+        ),
+      );
+      return;
+    }
 
     if (cantidad == currentProduct.quantity) {
       batchBloc.add(
