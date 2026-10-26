@@ -9,39 +9,82 @@ class DocOriginRepository {
       List<Origin> listOfOrigins, String originType) async {
     final db = await DataBaseSqlite().getDatabaseInstance();
 
-    await db.transaction((txn) async {
-      final batch = txn.batch();
+    try {
+      await db.transaction((txn) async {
+        final batch = txn.batch();
 
-      for (var batchItem in listOfOrigins) {
-        if (batchItem.id != null && batchItem.name != null) {
-          final data = {
-            DocOriginTable.columnId: batchItem.id,
-            DocOriginTable.columnName: batchItem.name ?? '',
-            DocOriginTable.columnIdBatch: batchItem.idBatch,
-            DocOriginTable.columnOriginType: originType,
-            DocOriginTable.columnSecuenciaWms: batchItem.secuenciaWms,
-            DocOriginTable.columnPlacaWms: batchItem.placaWms,
-          };
+        for (var batchItem in listOfOrigins) {
+          if (batchItem.id != null && batchItem.name != null) {
+            final data = {
+              DocOriginTable.columnId: batchItem.id,
+              DocOriginTable.columnName: batchItem.name ?? '',
+              DocOriginTable.columnIdBatch: batchItem.idBatch,
+              DocOriginTable.columnOriginType: originType,
+              DocOriginTable.columnSecuenciaWms: batchItem.secuenciaWms,
+              DocOriginTable.columnPlacaWms: batchItem.placaWms,
+            };
 
-          // Elimina si existe (por ID), y luego inserta
-          batch.delete(
-            DocOriginTable.tableName,
-            where:
-                '${DocOriginTable.columnId} = ? AND ${DocOriginTable.columnIdBatch} = ?',
-            whereArgs: [batchItem.id, batchItem.idBatch],
-          );
+            // Elimina si existe (por ID), y luego inserta
+            batch.delete(
+              DocOriginTable.tableName,
+              where:
+                  '${DocOriginTable.columnId} = ? AND ${DocOriginTable.columnIdBatch} = ?',
+              whereArgs: [batchItem.id, batchItem.idBatch],
+            );
 
-          batch.insert(
-            DocOriginTable.tableName,
-            data,
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+            batch.insert(
+              DocOriginTable.tableName,
+              data,
+              conflictAlgorithm: ConflictAlgorithm.replace,
+            );
+          }
         }
-      }
 
-      // Ejecutar todas las operaciones en lote
-      await batch.commit(noResult: true);
-    });
+        // Ejecutar todas las operaciones en lote
+        await batch.commit(noResult: true);
+      });
+    } catch (e) {
+      // Si falla por columnas faltantes, reintentar sin los campos opcionales
+      if (e.toString().contains('no column named')) {
+        debugPrint("⚠️ Columnas faltantes en tbldoc_origin, reintentando sin campos opcionales");
+        await db.transaction((txn) async {
+          final batch = txn.batch();
+
+          for (var batchItem in listOfOrigins) {
+            if (batchItem.id != null && batchItem.name != null) {
+              final data = {
+                DocOriginTable.columnId: batchItem.id,
+                DocOriginTable.columnName: batchItem.name ?? '',
+                DocOriginTable.columnIdBatch: batchItem.idBatch,
+                DocOriginTable.columnOriginType: originType,
+                // Solo si son no-null, agregarlos
+                if (batchItem.secuenciaWms != null)
+                  DocOriginTable.columnSecuenciaWms: batchItem.secuenciaWms,
+                if (batchItem.placaWms != null)
+                  DocOriginTable.columnPlacaWms: batchItem.placaWms,
+              };
+
+              batch.delete(
+                DocOriginTable.tableName,
+                where:
+                    '${DocOriginTable.columnId} = ? AND ${DocOriginTable.columnIdBatch} = ?',
+                whereArgs: [batchItem.id, batchItem.idBatch],
+              );
+
+              batch.insert(
+                DocOriginTable.tableName,
+                data,
+                conflictAlgorithm: ConflictAlgorithm.replace,
+              );
+            }
+          }
+
+          await batch.commit(noResult: true);
+        });
+      } else {
+        rethrow;
+      }
+    }
   }
 
   Future<List<Origin>> getAllOriginsByIdBatch(
