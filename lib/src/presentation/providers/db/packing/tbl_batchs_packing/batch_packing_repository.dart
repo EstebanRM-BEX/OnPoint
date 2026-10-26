@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wms_app/src/presentation/providers/db/database.dart';
 import 'package:wms_app/src/presentation/providers/db/packing/tbl_batchs_packing/batch_table.dart';
+import 'package:wms_app/src/presentation/providers/db/others/tbl_doc_origin/doc_origin_table.dart';
 import 'package:wms_app/src/presentation/views/wms_packing/models/packing_response_model.dart';
 import 'package:sqflite/sqflite.dart';
 
@@ -57,6 +58,30 @@ class BatchPackingRepository {
             data,
             conflictAlgorithm: ConflictAlgorithm.replace,
           );
+
+          // Guardar origins con secuencia_wms y placa_wms
+          batch.delete(
+            DocOriginTable.tableName,
+            where: '${DocOriginTable.columnIdBatch} = ? AND ${DocOriginTable.columnOriginType} = ?',
+            whereArgs: [batchItem.id, 'packing'],
+          );
+
+          for (final origin in (batchItem.origin ?? [])) {
+            if (origin.id != null) {
+              batch.insert(
+                DocOriginTable.tableName,
+                {
+                  DocOriginTable.columnId: origin.id,
+                  DocOriginTable.columnName: origin.name,
+                  DocOriginTable.columnIdBatch: batchItem.id,
+                  DocOriginTable.columnOriginType: 'packing',
+                  DocOriginTable.columnSecuenciaWms: origin.secuenciaWms,
+                  DocOriginTable.columnPlacaWms: origin.placaWms,
+                },
+                conflictAlgorithm: ConflictAlgorithm.replace,
+              );
+            }
+          }
         }
 
         // Ejecutar todos los inserts/updates en lote
