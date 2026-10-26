@@ -63,28 +63,33 @@ class BatchPickingRepository {
             conflictAlgorithm: ConflictAlgorithm.replace,
           );
 
-          // Eliminar y reinsertar origins
-          batch.delete(
-            BatchOriginTable.tableName,
-            where: '${BatchOriginTable.columnBatchId} = ?',
-            whereArgs: [batchItem.id],
-          );
+          // Eliminar y reinsertar origins (tabla opcional para picking clusters)
+          try {
+            batch.delete(
+              BatchOriginTable.tableName,
+              where: '${BatchOriginTable.columnBatchId} = ?',
+              whereArgs: [batchItem.id],
+            );
 
-          // Insertar cada origin
-          for (final origin in (batchItem.origin ?? [])) {
-            if (origin.id != null) {
-              batch.insert(
-                BatchOriginTable.tableName,
-                {
-                  BatchOriginTable.columnBatchId: batchItem.id,
-                  BatchOriginTable.columnOriginId: origin.id,
-                  BatchOriginTable.columnOriginName: origin.name,
-                  BatchOriginTable.columnSecuenciaWms: origin.secuenciaWms,
-                  BatchOriginTable.columnPlacaWms: origin.placaWms,
-                },
-                conflictAlgorithm: ConflictAlgorithm.replace,
-              );
+            // Insertar cada origin
+            for (final origin in (batchItem.origin ?? [])) {
+              if (origin.id != null) {
+                batch.insert(
+                  BatchOriginTable.tableName,
+                  {
+                    BatchOriginTable.columnBatchId: batchItem.id,
+                    BatchOriginTable.columnOriginId: origin.id,
+                    BatchOriginTable.columnOriginName: origin.name,
+                    BatchOriginTable.columnSecuenciaWms: origin.secuenciaWms,
+                    BatchOriginTable.columnPlacaWms: origin.placaWms,
+                  },
+                  conflictAlgorithm: ConflictAlgorithm.replace,
+                );
+              }
             }
+          } catch (e) {
+            // Tabla tblbatch_origins puede no existir en picking clusters
+            debugPrint("⚠️ No se pudo guardar origins: $e");
           }
         }
       }
