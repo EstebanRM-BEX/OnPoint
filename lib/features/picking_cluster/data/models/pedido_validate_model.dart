@@ -9,6 +9,8 @@ class PedidoValidateModel {
   final int? idMuelle;
   final String? barcodeMuelle;
   final bool? isValidated;
+  final String? secuenciaWms;
+  final String? placaWms;
 
   PedidoValidateModel({
     this.batchId,
@@ -19,6 +21,8 @@ class PedidoValidateModel {
     this.idMuelle,
     this.barcodeMuelle,
     this.isValidated,
+    this.secuenciaWms,
+    this.placaWms,
   });
 
   factory PedidoValidateModel.fromJson(Map<String, dynamic> json) =>
@@ -33,6 +37,8 @@ class PedidoValidateModel {
         isValidated: json["is_validated"] is bool
             ? json["is_validated"]
             : (json["is_validated"] == 1 || json["is_validated"] == "true"),
+        secuenciaWms: json["secuencia_wms"]?.toString(),
+        placaWms: json["placa_wms"]?.toString(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -44,6 +50,8 @@ class PedidoValidateModel {
         "id_muelle": idMuelle,
         "barcode_muelle": barcodeMuelle,
         "is_validated": isValidated,
+        "secuencia_wms": secuenciaWms,
+        "placa_wms": placaWms,
       };
 
   PedidoValidate toEntity() => PedidoValidate(
@@ -55,6 +63,8 @@ class PedidoValidateModel {
         idMuelle: idMuelle,
         barcodeMuelle: barcodeMuelle,
         isValidated: isValidated,
+        secuenciaWms: secuenciaWms,
+        placaWms: placaWms,
       );
 
   factory PedidoValidateModel.fromEntity(PedidoValidate entity) =>
@@ -67,5 +77,7 @@ class PedidoValidateModel {
         idMuelle: entity.idMuelle,
         barcodeMuelle: entity.barcodeMuelle,
         isValidated: entity.isValidated,
+        secuenciaWms: entity.secuenciaWms,
+        placaWms: entity.placaWms,
       );
 }

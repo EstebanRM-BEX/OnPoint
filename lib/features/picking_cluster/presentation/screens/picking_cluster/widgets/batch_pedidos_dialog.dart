@@ -154,6 +154,20 @@ class _PedidoRow extends StatelessWidget {
                   text: pedido.barcodeMuelle ?? 'N/A',
                   monospace: true,
                 ),
+                if (pedido.secuenciaWms != null) ...[
+                  const SizedBox(height: 2),
+                  _InfoLine(
+                    icon: Icons.numbers,
+                    text: 'Seq: ${pedido.secuenciaWms}',
+                  ),
+                ],
+                if (pedido.placaWms != null) ...[
+                  const SizedBox(height: 2),
+                  _InfoLine(
+                    icon: Icons.local_shipping,
+                    text: 'Placa: ${pedido.placaWms}',
+                  ),
+                ],
               ],
             ),
           ),
