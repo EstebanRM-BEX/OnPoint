@@ -639,15 +639,38 @@ class _PickingPageState extends State<WMSPickingPage> {
                                                                       itemBuilder:
                                                                           (context,
                                                                               index) {
+                                                                        final origin = context.read<WMSPickingBloc>().listOfOrigins[index];
                                                                         return Card(
                                                                           color:
                                                                               white,
                                                                           elevation:
                                                                               2,
-                                                                          child:
-                                                                              ListTile(
-                                                                            title:
-                                                                                Text(context.read<WMSPickingBloc>().listOfOrigins[index].name ?? 'Sin nombre', style: const TextStyle(fontSize: 12, color: black)),
+                                                                          child: Padding(
+                                                                            padding: const EdgeInsets.all(12),
+                                                                            child: Column(
+                                                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                                                              mainAxisSize: MainAxisSize.min,
+                                                                              children: [
+                                                                                Text(
+                                                                                  'Pedido: ${origin.name ?? 'Sin nombre'}',
+                                                                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: black),
+                                                                                ),
+                                                                                const SizedBox(height: 6),
+                                                                                Row(
+                                                                                  children: [
+                                                                                    const Text('Secuencia: ', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                                                                    Text(origin.secuenciaWms ?? '-', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: black)),
+                                                                                  ],
+                                                                                ),
+                                                                                const SizedBox(height: 4),
+                                                                                Row(
+                                                                                  children: [
+                                                                                    const Text('Placa: ', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                                                                    Text(origin.placaWms ?? '-', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: black)),
+                                                                                  ],
+                                                                                ),
+                                                                              ],
+                                                                            ),
                                                                           ),
                                                                         );
                                                                       },
