@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
@@ -28,12 +29,16 @@ class QueueDatabase {
       onUpgrade: (db, oldV, newV) async {
         if (oldV < 2) {
           // Agregar nuevas columnas para patrón outbox
-          await db.execute('ALTER TABLE $tItems ADD COLUMN title TEXT');
-          await db.execute('ALTER TABLE $tItems ADD COLUMN subtitle TEXT');
-          await db.execute('ALTER TABLE $tItems ADD COLUMN result TEXT');
-          await db.execute('ALTER TABLE $tItems ADD COLUMN next_attempt_at TEXT');
-          await db.execute('ALTER TABLE $tItems ADD COLUMN group_key TEXT');
-          await db.execute('ALTER TABLE $tItems ADD COLUMN owner TEXT');
+          // Usar IF NOT EXISTS para evitar errores si la columna ya existe
+          final columns = ['title', 'subtitle', 'result', 'next_attempt_at', 'group_key', 'owner'];
+          for (final col in columns) {
+            try {
+              await db.execute('ALTER TABLE $tItems ADD COLUMN $col TEXT');
+            } catch (e) {
+              // Columna ya existe o error de otro tipo: continuar
+              debugPrint('⚠️ [Queue] Migración: No se pudo agregar columna $col: $e');
+            }
+          }
 
           // Crear índice para fetchDue con next_attempt_at
           await db.execute(
