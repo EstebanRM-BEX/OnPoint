@@ -377,7 +377,13 @@ class WMSPickingBloc extends Bloc<PickingEvent, PickingState> with SafeBlocMixin
     return batches.expand((batch) {
       final origins = batch.origin ?? [];
       return origins.where((p) => p.id != null && p.name != null).map((p) {
-        return Origin(id: p.id!, name: p.name!, idBatch: batch.id);
+        return Origin(
+          id: p.id!,
+          name: p.name!,
+          idBatch: batch.id,
+          secuenciaWms: p.secuenciaWms,
+          placaWms: p.placaWms,
+        );
       });
     });
   }
