@@ -329,6 +329,22 @@ class PickingPickBloc extends Bloc<PickingPickEvent, PickingPickState> with Safe
             int resultName = nameA.toLowerCase().compareTo(nameB.toLowerCase());
             return event.ascending ? resultName : -resultName;
 
+          case 'secuencia':
+            // Numérica cuando se puede; los picks sin secuencia van al final.
+            currentFilterKey =
+                event.ascending ? 'secuencia_asc' : 'secuencia_desc';
+            final sA = a.secuenciaWms?.trim() ?? '';
+            final sB = b.secuenciaWms?.trim() ?? '';
+            if (sA.isEmpty || sB.isEmpty) {
+              return sA.isEmpty ? (sB.isEmpty ? 0 : 1) : -1;
+            }
+            final nA = num.tryParse(sA);
+            final nB = num.tryParse(sB);
+            final resultSeq = (nA != null && nB != null)
+                ? nA.compareTo(nB)
+                : sA.compareTo(sB);
+            return event.ascending ? resultSeq : -resultSeq;
+
           default:
             return 0;
         }
@@ -808,11 +824,13 @@ class PickingPickBloc extends Bloc<PickingPickEvent, PickingPickState> with Safe
             final proveedor = batch.proveedor?.toLowerCase() ?? '';
             final backorder = batch.backorderName?.toLowerCase() ?? '';
             final zona = batch.zonaEntrega?.toLowerCase() ?? '';
+            final placa = batch.placaWms?.toLowerCase() ?? '';
             return name.contains(query) ||
                 origin.contains(query) ||
                 proveedor.contains(query) ||
                 backorder.contains(query) ||
-                zona.contains(query);
+                zona.contains(query) ||
+                placa.contains(query);
           }).toList();
 
           filtersHistoryPicks = historyPicks.where((batch) {

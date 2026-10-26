@@ -54,14 +54,28 @@ class PackingOriginsDialog extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Flexible(
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: origins.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (_, i) => _OriginCard(origin: origins[i]),
+                if (origins.isEmpty)
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Text(
+                        'No hay documentos de origen',
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey[600],
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  Flexible(
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: origins.length,
+                      separatorBuilder: (_, __) => const SizedBox(height: 8),
+                      itemBuilder: (_, i) => _OriginCard(origin: origins[i]),
+                    ),
                   ),
-                ),
                 const SizedBox(height: 16),
                 Align(
                   alignment: Alignment.centerRight,

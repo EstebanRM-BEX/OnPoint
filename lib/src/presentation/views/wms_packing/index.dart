@@ -487,23 +487,100 @@ class _WmsPackingScreenState extends State<WmsPackingScreen> {
                                                               .length,
                                                           itemBuilder:
                                                               (context, index) {
+                                                            final origin = context
+                                                                .read<
+                                                                    WmsPackingBloc>()
+                                                                .listOfOrigins[
+                                                                    index];
                                                             return Card(
                                                               color: white,
                                                               elevation: 2,
-                                                              child: ListTile(
-                                                                title: Text(
-                                                                    context
-                                                                            .read<
-                                                                                WmsPackingBloc>()
-                                                                            .listOfOrigins[
-                                                                                index]
-                                                                            .name ??
-                                                                        'Sin nombre',
-                                                                    style: const TextStyle(
-                                                                        fontSize:
-                                                                            12,
-                                                                        color:
-                                                                            black)),
+                                                              child: Padding(
+                                                                padding:
+                                                                    const EdgeInsets
+                                                                        .all(12),
+                                                                child: Column(
+                                                                  crossAxisAlignment:
+                                                                      CrossAxisAlignment
+                                                                          .start,
+                                                                  children: [
+                                                                    Text(
+                                                                      'Pedido: ${origin.name ?? 'Sin nombre'}',
+                                                                      style: const TextStyle(
+                                                                          fontSize:
+                                                                              13,
+                                                                          fontWeight:
+                                                                              FontWeight
+                                                                                  .bold,
+                                                                          color:
+                                                                              black),
+                                                                    ),
+                                                                    const SizedBox(
+                                                                        height:
+                                                                            8),
+                                                                    if (origin
+                                                                            .secuenciaWms !=
+                                                                        null) ...[
+                                                                      Row(
+                                                                        children: [
+                                                                          const Text(
+                                                                            'Secuencia: ',
+                                                                            style: TextStyle(
+                                                                                fontSize:
+                                                                                    12,
+                                                                                color:
+                                                                                    Colors.grey),
+                                                                          ),
+                                                                          Text(
+                                                                            origin
+                                                                                    .secuenciaWms ??
+                                                                                '-',
+                                                                            style: const TextStyle(
+                                                                                fontSize:
+                                                                                    12,
+                                                                                fontWeight:
+                                                                                    FontWeight
+                                                                                        .w600,
+                                                                                color:
+                                                                                    black),
+                                                                          ),
+                                                                        ],
+                                                                      ),
+                                                                      const SizedBox(
+                                                                          height:
+                                                                              4),
+                                                                    ],
+                                                                    if (origin
+                                                                            .placaWms !=
+                                                                        null) ...[
+                                                                      Row(
+                                                                        children: [
+                                                                          const Text(
+                                                                            'Placa: ',
+                                                                            style: TextStyle(
+                                                                                fontSize:
+                                                                                    12,
+                                                                                color:
+                                                                                    Colors.grey),
+                                                                          ),
+                                                                          Text(
+                                                                            origin
+                                                                                    .placaWms ??
+                                                                                '-',
+                                                                            style: const TextStyle(
+                                                                                fontSize:
+                                                                                    12,
+                                                                                fontWeight:
+                                                                                    FontWeight
+                                                                                        .w600,
+                                                                                color:
+                                                                                    black),
+                                                                          ),
+                                                                        ],
+                                                                      ),
+                                                                    ],
+                                                                  ],
+                                                                ),
                                                               ),
                                                             );
                                                           },

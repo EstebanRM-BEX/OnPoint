@@ -511,6 +511,22 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                   ),
                                                 );
                                                 break;
+                                              case 'secuencia_asc':
+                                                bloc.add(
+                                                  SortPickListEvent(
+                                                    'secuencia',
+                                                    true,
+                                                  ),
+                                                );
+                                                break;
+                                              case 'secuencia_desc':
+                                                bloc.add(
+                                                  SortPickListEvent(
+                                                    'secuencia',
+                                                    false,
+                                                  ),
+                                                );
+                                                break;
                                               case 'filter_propietario':
                                                 _showPropietarioFilter(
                                                   bloc.listOfPickFiltered
@@ -856,6 +872,81 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                 enabled: false,
                                                 height: 30,
                                                 child: Text(
+                                                  'SECUENCIA WMS',
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 12,
+                                                    color: Colors.grey,
+                                                  ),
+                                                ),
+                                              ),
+                                              PopupMenuItem<String>(
+                                                value: 'secuencia_asc',
+                                                height: 40,
+                                                child: Row(
+                                                  children: [
+                                                    Icon(
+                                                      Icons.format_list_numbered,
+                                                      size: 16,
+                                                      color: getIconColor(
+                                                        'secuencia_asc',
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                    Text(
+                                                      'Menor secuencia primero',
+                                                      style: getStyle(
+                                                        'secuencia_asc',
+                                                      ),
+                                                    ),
+                                                    if (currentKey ==
+                                                        'secuencia_asc') ...[
+                                                      const Spacer(),
+                                                      const Icon(
+                                                        Icons.check,
+                                                        size: 15,
+                                                        color: activeColor,
+                                                      ),
+                                                    ],
+                                                  ],
+                                                ),
+                                              ),
+                                              PopupMenuItem<String>(
+                                                value: 'secuencia_desc',
+                                                height: 40,
+                                                child: Row(
+                                                  children: [
+                                                    Icon(
+                                                      Icons.format_list_numbered_rtl,
+                                                      size: 16,
+                                                      color: getIconColor(
+                                                        'secuencia_desc',
+                                                      ),
+                                                    ),
+                                                    const SizedBox(width: 8),
+                                                    Text(
+                                                      'Mayor secuencia primero',
+                                                      style: getStyle(
+                                                        'secuencia_desc',
+                                                      ),
+                                                    ),
+                                                    if (currentKey ==
+                                                        'secuencia_desc') ...[
+                                                      const Spacer(),
+                                                      const Icon(
+                                                        Icons.check,
+                                                        size: 15,
+                                                        color: activeColor,
+                                                      ),
+                                                    ],
+                                                  ],
+                                                ),
+                                              ),
+                                              const PopupMenuDivider(),
+                                              const PopupMenuItem<String>(
+                                                enabled: false,
+                                                height: 30,
+                                                child: Text(
                                                   'PROPIETARIO',
                                                   style: TextStyle(
                                                     fontWeight: FontWeight.bold,
@@ -918,7 +1009,7 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                         DynamicSearchBar(
                           width: size.width * 0.8,
                           controller: bloc.searchPickController,
-                          hintText: "Buscar pick",
+                          hintText: "Buscar pick o placa",
                           // watchdog: reabre el teclado si el IME del PDA
                           // (Zebra/Urovo/Chainway) lo cierra solo.
                           persistentKeyboard: true,
