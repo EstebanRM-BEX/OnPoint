@@ -84,6 +84,9 @@ class PrintingBloc extends Bloc<PrintingEvent, PrintingState> with SafeBlocMixin
     emit(PrintingInProgress());
 
     final userId = await PrefUtils.getUserId();
+    // La compañía sale del login; sesiones previas a este cambio no la
+    // tienen guardada y usan la que manda la pantalla.
+    final companyId = await PrefUtils.getCompanyId() ?? event.companyId;
 
     final result = await printReport(PrintReportParams(
       printerId: selectedPrinter!.printerId,
@@ -91,7 +94,7 @@ class PrintingBloc extends Bloc<PrintingEvent, PrintingState> with SafeBlocMixin
       reportName: selectedReport!.reportName,
       model: selectedReport!.model,
       resIds: event.resIds,
-      companyId: event.companyId,
+      companyId: companyId,
       userId: userId,
       copies: event.copies,
     ));

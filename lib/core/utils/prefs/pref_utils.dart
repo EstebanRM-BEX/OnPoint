@@ -139,6 +139,17 @@ class PrefUtils {
     return preferences.getInt(PrefKeys.userId) ?? 0;
   }
 
+//compañía actual del usuario (user_companies.current_company del login)
+  static Future<void> setCompanyId(int id) async {
+    SharedPreferences preferences = await SharedPreferences.getInstance();
+    await preferences.setInt(PrefKeys.companyId, id);
+  }
+
+  static Future<int?> getCompanyId() async {
+    SharedPreferences preferences = await SharedPreferences.getInstance();
+    return preferences.getInt(PrefKeys.companyId);
+  }
+
 //*obtenemos los datos del usuario
   static Future<String> getUserName() async {
     SharedPreferences preferences = await SharedPreferences.getInstance();
@@ -163,6 +174,7 @@ class PrefUtils {
     await preferences.remove(PrefKeys.email);
     await preferences.remove(PrefKeys.pass);
     await preferences.remove(PrefKeys.userId);
+    await preferences.remove(PrefKeys.companyId);
     await preferences.remove(PrefKeys.rol);
     await preferences.remove(PrefKeys.isLoggedIn);
   }
@@ -176,6 +188,7 @@ class PrefUtils {
     await preferences.remove(PrefKeys.isLoggedIn);
     await preferences.remove(PrefKeys.urlWebsite);
     await preferences.remove(PrefKeys.userId);
+    await preferences.remove(PrefKeys.companyId);
     await preferences.remove(PrefKeys.user);
     await preferences.remove(PrefKeys.email);
     await preferences.remove(PrefKeys.pass);
@@ -290,6 +303,7 @@ class PrefUtils {
     await preferences.remove(PrefKeys.pass);
     await preferences.remove(PrefKeys.user);
     await preferences.remove(PrefKeys.userId);
+    await preferences.remove(PrefKeys.companyId);
     await preferences.remove(PrefKeys.email);
     await preferences.remove(PrefKeys.rol);
 

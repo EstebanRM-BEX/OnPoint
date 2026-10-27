@@ -33,6 +33,9 @@ class LoginLocalDataSourceImpl implements LoginLocalDataSource {
       await PrefUtils.setUserName(user.name);
       await PrefUtils.setUserEmail(user.username);
       await PrefUtils.setUserId(user.uid);
+      if (user.companyId != null) {
+        await PrefUtils.setCompanyId(user.companyId!);
+      }
       // Si packing se conservó al expirar la sesión de OTRO usuario/empresa,
       // se borra; si es el mismo, se mantiene (productos "Preparado").
       await PackingPreservation.reconcileOnLogin();
