@@ -1326,7 +1326,7 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                 ],
                                               ),
                                             ),
-                                            if( batch.placaWms !="")
+                                            if (batch.placaWms?.isNotEmpty ?? false)
                                             Align(
                                               alignment: Alignment.centerLeft,
                                               child: Row(
@@ -1349,7 +1349,7 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                 ],
                                               ),
                                             ),
-                                             if( batch.secuenciaWms !="")
+                                             if (batch.secuenciaWms?.isNotEmpty ?? false)
                                             Align(
                                               alignment: Alignment.centerLeft,
                                               child: Row(

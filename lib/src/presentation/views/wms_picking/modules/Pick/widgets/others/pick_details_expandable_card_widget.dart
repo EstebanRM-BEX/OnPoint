@@ -131,9 +131,9 @@ class _PickDetailsExpandableCardState extends State<PickDetailsExpandableCard> {
                 ),
                 if (_expanded) ...[
                   const SizedBox(height: 4),
-                  if (pick.secuenciaWms != "")
+                  if (pick.secuenciaWms?.isNotEmpty ?? false)
                     _label('Secuencia de cargue: ', pick.secuenciaWms!),
-                  if (pick.placaWms != "")
+                  if (pick.placaWms?.isNotEmpty ?? false)
                     _label('Placa vehiculo: ', pick.placaWms!),
                   _label('Operación: ', pick.pickingType ?? ''),
                   if (pick.observacion != null && pick.observacion!.isNotEmpty)
