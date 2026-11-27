@@ -180,8 +180,14 @@ El stack no tiene frames de la app. Hay solo 3 `AnimationController` propios (`s
 | 0 | Hecha | `1ebd1bcb` |
 | 1 | Hecha | `ced7020b`, `a8f89d20`, `d9193d8b`, `2904793d` (1.2 ya estaba en `8c7a68fa`) |
 | 2 | Hecha | `cde845ff` (F), `58bc2c8e` (G) |
-| 3 | Pendiente | — |
+| 3 | Hecha en la rama `chore/prevencion-crashes` (encima de `fix/crashes-1.7.10`, **fuera** de 1.7.11) | `06764e2c` (3.1), `7186be23` (3.2), `1dca45bc` (3.3), `3fd3db9b` (3.4) |
 
 **Diagnóstico real de la fase 2** (stacks en Crashlytics):
 - **F:** `Iterable.lastWhere ← NavigatorState._pushReplacementEntry`. En el sheet de bases de datos, un segundo deslizamiento mientras el sheet se cerraba hacía otro `pop()`, que sacaba la página de empresa y la dejaba sin ruta presente. Se protegió el sheet (`isCurrent`) y la página (flag + `isActive`). Hay un test de widget que reproduce el doble envío.
 - **G:** `AnimationController.reset ← Timer` de GetX `SnackbarController._removeEntry` (`Timer(200ms, _controller.reset)` después de un swipe). Tiene 12 eventos y 11 usuarios; la clave `screen` sale en todas las pantallas, con Info Rápida en el 50 %. Se agregó `isDismissible: false` a las 176 llamadas y el test `test/architecture/snackbar_no_deslizable_test.dart`.
+
+**Fase 3, detalle:**
+- 3.1: `SafeBlocMixin` en 18 blocs (expedition 4, picking_cluster 4, packing_pedido 3, recepcion_multiusuario 6 y `RecepcionBatchBloc`), más el test `test/architecture/blocs_con_safe_bloc_mixin_test.dart`.
+- 3.2: los errores de red que llegan a la zona global (`isNetworkError`) se registran como no fatales.
+- 3.3: 7 diálogos con el mismo patrón del crash de reclamar: expedition (asignar, validar, validar múltiple), recepción multiusuario (reclamar, liberar; feature gemela de transferencias), picking cluster (liberar zonas) y packing consolidado (desempacar después de un `await`). Los legacy de transferencias y wms_packing leen desde el context del propio diálogo con blocs globales: no tienen riesgo.
+- 3.4: tabla de reglas anti-crash en `lib/features/FEATURE_TEMPLATE.md`.
