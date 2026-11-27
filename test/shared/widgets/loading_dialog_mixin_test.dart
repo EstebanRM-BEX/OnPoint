@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:wms_app/shared/widgets/loading_dialog_mixin.dart';
+import 'package:wms_app/src/presentation/views/wms_picking/modules/Batchs/screens/widgets/others/dialog_loadingPorduct_widget.dart';
 
 class _Host extends StatefulWidget {
   const _Host({super.key});
@@ -46,14 +47,16 @@ void main() {
     final host = await pump(tester);
 
     host.showLoadingDialog('uno');
-    host.showLoadingDialog('dos'); // no apila otro
+    // No apila otro diálogo: actualiza el mensaje del que ya está abierto.
+    host.showLoadingDialog('dos');
     await tester.pump();
-    expect(find.text('uno'), findsOneWidget);
-    expect(find.text('dos'), findsNothing);
+    expect(find.byType(DialogLoading), findsOneWidget);
+    expect(find.text('dos'), findsOneWidget);
+    expect(find.text('uno'), findsNothing);
 
     host.hideLoadingDialog();
     await tester.pumpAndSettle();
-    expect(find.text('uno'), findsNothing);
+    expect(find.byType(DialogLoading), findsNothing);
     expect(find.text('host'), findsOneWidget); // la pantalla sigue
     expect(host.isLoadingDialogVisible, isFalse);
   });

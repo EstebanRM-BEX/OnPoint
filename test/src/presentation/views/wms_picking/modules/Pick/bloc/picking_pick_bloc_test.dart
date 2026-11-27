@@ -1,10 +1,30 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:wms_app/core/network/network_info.dart';
+import 'package:wms_app/injection_container.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/modules/Pick/bloc/picking_pick_bloc.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/modules/Pick/models/PickhWithProducts_model.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/models/picking_batch_model.dart';
 
+class _Red extends Mock implements NetworkInfo {}
+
 void main() {
   late PickingPickBloc bloc;
+
+  // El bloc lee getIt<NetworkInfo>() en el constructor (modo offline y
+  // reenvío automático de pendientes al recuperar conexión).
+  setUpAll(() {
+    final red = _Red();
+    when(() => red.onStatusChanged)
+        .thenAnswer((_) => const Stream<ConnectionStatus>.empty());
+    when(() => red.isConnected).thenAnswer((_) async => true);
+    if (getIt.isRegistered<NetworkInfo>()) getIt.unregister<NetworkInfo>();
+    getIt.registerSingleton<NetworkInfo>(red);
+  });
+
+  tearDownAll(() => getIt.unregister<NetworkInfo>());
+
+  tearDown(() => bloc.close());
 
   setUp(() {
     // Initializing the bloc. 

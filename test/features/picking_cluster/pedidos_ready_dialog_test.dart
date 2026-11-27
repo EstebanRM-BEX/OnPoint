@@ -277,8 +277,9 @@ void main() {
     expect(scanner.focusNode.hasFocus, isTrue);
   });
 
-  testWidgets(
-      'con un pedido desplegado el lector se apaga; al cerrarlo se prende',
+  // Desde 1a41ede2 el lector NO se apaga con una tarjeta desplegada: el foco
+  // se vigila globalmente y desplegar/cerrar solo lo devuelve al lector.
+  testWidgets('con un pedido desplegado el lector sigue activo y valida',
       (tester) async {
     await pumpDialog(tester);
     await tester.pump(const Duration(milliseconds: 200));
@@ -291,17 +292,16 @@ void main() {
 
     await tester.tap(find.text('7081576')); // desplegar
     await tester.pumpAndSettle();
-    expect(scannerFocused(), isFalse);
-
-    await scan(tester, 'AMUA001');
-    verifyNever(() => bloc.add(any()));
-    expect(scannerFocused(), isFalse,
-        reason: 'el foco vuelve a estacionarse fuera del lector');
+    expect(scannerFocused(), isTrue, reason: 'desplegada: lector activo');
 
     await tester.tap(find.text('7081576')); // cerrar
     await tester.pumpAndSettle();
-    expect(scannerFocused(), isTrue);
+    expect(scannerFocused(), isTrue, reason: 'cerrada: lector activo');
 
+    // Con la tarjeta desplegada, el escaneo valida. Va al final: tras validar
+    // queda un spinner animado y pumpAndSettle no terminaría.
+    await tester.tap(find.text('7081576'));
+    await tester.pumpAndSettle();
     await scan(tester, 'AMUA001');
     verify(() => bloc.add(any(that: isA<TapMarkPedidoEvent>()))).called(1);
   });

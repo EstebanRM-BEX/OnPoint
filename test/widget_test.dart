@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'package:wms_app/core/network/network_info.dart';
 import 'package:wms_app/core/services/interfaces/i_websocket_service.dart';
 import 'package:wms_app/features/auth/presentation/bloc/auth_bloc.dart';
@@ -83,7 +84,11 @@ void main() {
   });
 
   testWidgets('App starts with CheckAuthPage showing loading indicator',
-      (WidgetTester tester) async {
+      // AppInspectorController es un singleton de por vida de la app (nunca se
+      // hace dispose a propósito): no es una fuga.
+      experimentalLeakTesting: LeakTesting.settings.withIgnored(
+        notDisposed: {'AppInspectorController': null},
+      ), (WidgetTester tester) async {
     // Build our app and trigger a frame.
     await tester.pumpWidget(const MyApp());
 
