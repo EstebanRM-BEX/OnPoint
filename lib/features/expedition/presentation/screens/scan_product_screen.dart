@@ -106,6 +106,9 @@ class _ScanProductExpeditionScreenState
         ? '¿Está seguro de validar el paquete "${paquete.packageName ?? "sin nombre"}" con sus ${paquete.items.length} producto(s)?'
         : '¿Está seguro de validar el producto "${itemSuelto?.productName ?? "sin nombre"}" con cantidad ${itemSuelto?.quantity ?? 0} ${itemSuelto?.uom ?? ""}?';
 
+    // Bloc tomado antes del diálogo: al aceptar, este context puede estar
+    // desmontado (mismo crash que reclamar en transferencias, 1.7.9).
+    final scanBloc = context.read<ExpedicionScanBloc>();
     showDialog(
       context: context,
       builder: (dialogContext) => DialogValidarExpedicionWidget(
@@ -113,7 +116,7 @@ class _ScanProductExpeditionScreenState
         onCancel: () => Navigator.pop(dialogContext),
         onAccepted: () {
           Navigator.pop(dialogContext);
-          context.read<ExpedicionScanBloc>().add(
+          scanBloc.add(
                 ValidarExpedicionScanEvent(
                     paquete: paquete, itemSuelto: itemSuelto),
               );

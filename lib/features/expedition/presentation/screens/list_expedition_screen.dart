@@ -121,13 +121,16 @@ class _ListExpeditionScreenState extends State<ListExpeditionScreen>
       return;
     }
 
+    // Bloc tomado antes del diálogo: al aceptar, este context puede estar
+    // desmontado (mismo crash que reclamar en transferencias, 1.7.9).
+    final assignmentBloc = context.read<ExpedicionAssignmentBloc>();
     showDialog(
       context: context,
       builder: (dialogContext) => DialogAsignarExpedicionWidget(
         onCancel: () => Navigator.pop(dialogContext),
         onAccepted: () {
           Navigator.pop(dialogContext);
-          context.read<ExpedicionAssignmentBloc>().add(
+          assignmentBloc.add(
             AsignarResponsableEvent(expeditionId),
           );
         },

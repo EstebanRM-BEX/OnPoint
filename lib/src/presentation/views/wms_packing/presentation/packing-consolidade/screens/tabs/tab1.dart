@@ -786,6 +786,10 @@ class Tab1Screen extends StatelessWidget {
                                                                     return;
                                                                   }
 //todo
+                                                                  // Bloc tomado antes del diálogo: onConfirm hace un await y este
+                                                                  // context puede desmontarse en el medio.
+                                                                  final packingBloc =
+                                                                      context.read<PackingConsolidateBloc>();
                                                                   showPackingConsolidateDialog(
                                                                     context:
                                                                         context,
@@ -800,7 +804,7 @@ class Tab1Screen extends StatelessWidget {
                                                                         final idOperario =
                                                                             await PrefUtils.getUserId();
 
-                                                                        context.read<PackingConsolidateBloc>().add(UnPackingEvent(
+                                                                        packingBloc.add(UnPackingEvent(
                                                                             UnPackingRequest(
                                                                               idBatch: package.batchId ?? 0,
                                                                               idPaquete: package.id ?? 0,

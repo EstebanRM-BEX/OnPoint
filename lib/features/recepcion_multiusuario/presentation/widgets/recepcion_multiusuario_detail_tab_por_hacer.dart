@@ -119,6 +119,9 @@ class _RecepcionMultiusuarioDetailTabPorHacerState
     final productId = item.productId;
     if (sessionId == null || productId == null) return;
 
+    // Bloc tomado antes del diálogo: al aceptar, este context puede estar
+    // desmontado (mismo crash que reclamar en transferencias, 1.7.9).
+    final scanBloc = context.read<RecepcionMultiusuarioScanBloc>();
     showDialog(
       context: context,
       builder: (dialogContext) => DialogConfirmarTomarProductoWidget(
@@ -126,7 +129,7 @@ class _RecepcionMultiusuarioDetailTabPorHacerState
         onCancel: () => Navigator.pop(dialogContext),
         onAccepted: () {
           Navigator.pop(dialogContext);
-          context.read<RecepcionMultiusuarioScanBloc>().add(
+          scanBloc.add(
             ClaimProductEvent(sessionId: sessionId, productId: productId),
           );
         },

@@ -276,6 +276,9 @@ class _ExpedicionDetailTabPorHacerState
       ],
     ];
 
+    // Bloc tomado antes del diálogo: al aceptar, este context puede estar
+    // desmontado (mismo crash que reclamar en transferencias, 1.7.9).
+    final scanBloc = context.read<ExpedicionScanBloc>();
     showDialog(
       context: context,
       builder: (dialogContext) => DialogValidarExpedicionWidget(
@@ -284,7 +287,7 @@ class _ExpedicionDetailTabPorHacerState
         onCancel: () => Navigator.pop(dialogContext),
         onAccepted: () {
           Navigator.pop(dialogContext);
-          context.read<ExpedicionScanBloc>().add(
+          scanBloc.add(
                 ValidarMultipleExpedicionScanEvent(
                   expeditionId: expeditionId,
                   paquetes: paquetes,

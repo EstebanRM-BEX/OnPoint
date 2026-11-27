@@ -98,6 +98,9 @@ class _RecepcionMultiusuarioDetailTabMisAsignadosState
     final sessionId = widget.session.sessionId;
     if (claimId == null || sessionId == null) return;
 
+    // Bloc tomado antes del diálogo: al aceptar, este context puede estar
+    // desmontado (mismo crash que reclamar en transferencias, 1.7.9).
+    final myClaimsBloc = context.read<RecepcionMultiusuarioMyClaimsBloc>();
     showDialog(
       context: context,
       builder: (dialogContext) => DialogLiberarAsignacionWidget(
@@ -105,7 +108,7 @@ class _RecepcionMultiusuarioDetailTabMisAsignadosState
         onCancel: () => Navigator.pop(dialogContext),
         onAccepted: () {
           Navigator.pop(dialogContext);
-          context.read<RecepcionMultiusuarioMyClaimsBloc>().add(
+          myClaimsBloc.add(
             ReleaseClaimEvent(claimId: claimId, sessionId: sessionId),
           );
         },

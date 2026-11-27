@@ -235,13 +235,16 @@ class _DetailClusterScreenState extends State<DetailClusterScreen>
       return;
     }
 
+    // Bloc tomado antes del diálogo: al aceptar, este context puede estar
+    // desmontado (mismo crash que reclamar en transferencias, 1.7.9).
+    final detailBloc = context.read<DetailClusterBloc>();
     showDialog(
       context: context,
       builder: (ctx) => DialogLiberarZonasWidget(
         zonas: zonas,
         onAccepted: () {
           Navigator.pop(ctx);
-          context.read<DetailClusterBloc>().add(
+          detailBloc.add(
             ReleaseZonasEvent(
               batchId: batchId,
               zoneIds: zonas.map((z) => (z.zoneId ?? z.id)!).toList(),
