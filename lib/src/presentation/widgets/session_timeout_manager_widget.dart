@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'package:wms_app/src/presentation/views/wms_picking/modules/Batchs/screens/widgets/others/dialog_loadingPorduct_widget.dart';
 import 'package:wms_app/core/routes/empty_stack_guard.dart';
+import 'package:wms_app/core/utils/diagnostics/session_telemetry.dart';
 import 'package:wms_app/core/utils/prefs/pref_utils.dart';
 import 'package:wms_app/core/services/interfaces/i_websocket_service.dart';
 import 'package:wms_app/injection_container.dart';
@@ -138,6 +139,10 @@ class _SessionTimeoutManagerState extends State<SessionTimeoutManager>
 
       if (difference >= widget.duration) {
         // --- CASO: EXPIRADO EN SEGUNDO PLANO ---
+        SessionTelemetry.sessionTimeoutLogout(
+          enSegundoPlano: true,
+          inactividad: difference,
+        );
         await _performLogoutAndExit("Cerrando aplicación por seguridad...");
       } else {
         // --- CASO: NO EXPIRÓ ---
@@ -168,6 +173,10 @@ class _SessionTimeoutManagerState extends State<SessionTimeoutManager>
       if (!await PrefUtils.getIsLoggedIn()) return;
 
       // --- CASO: EXPIRADO EN PANTALLA ---
+      SessionTelemetry.sessionTimeoutLogout(
+        enSegundoPlano: false,
+        inactividad: widget.duration,
+      );
       await _performLogoutAndExit("Cerrando aplicación por inactividad...");
     });
   }

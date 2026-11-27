@@ -93,6 +93,12 @@ class UserRemoteDataSourceImpl implements UserRemoteDataSource {
       isLoadinDialog: false,
     );
 
+    // Sin red / timeout: ApiRequestService devuelve un 404/408 sintético.
+    // No es el servidor rechazando la sesión → el repositorio cae a caché.
+    if (ApiRequestService.isClientNetworkError(response)) {
+      throw const NetworkException('Sin conexión con el servidor');
+    }
+
     if (response.statusCode < 400) {
       final Map<String, dynamic> jsonResponse = jsonDecode(response.body);
       final config = UserConfigurationModel.fromJson(jsonResponse);

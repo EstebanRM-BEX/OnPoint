@@ -6,6 +6,7 @@ import 'package:wms_app/features/login/domain/usecases/save_user_session.dart';
 import 'package:wms_app/injection_container.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import '../../../../core/error/failures.dart';
 import '../../../../core/usecases/usecase.dart';
 import '../../domain/entities/device_info.dart';
 import '../../domain/entities/user_configuration.dart';
@@ -202,13 +203,20 @@ class UserBloc extends Bloc<UserEvent, UserState> with SafeBlocMixin<UserEvent, 
     }
 
     final configResult = await getUserConfiguration(NoParams());
+    var configFallaPorRed = false;
     configResult.fold(
-      (failure) => errorMessage = failure.message,
+      (failure) {
+        errorMessage = failure.message;
+        // NetworkFailure: la petición no llegó. CacheFailure: offline y sin
+        // config guardada. En ambos casos la sesión no fue rechazada.
+        configFallaPorRed =
+            failure is NetworkFailure || failure is CacheFailure;
+      },
       (data) => config = data,
     );
 
     if (errorMessage != null) {
-      emit(UserError(errorMessage!));
+      emit(UserError(errorMessage!, isTransient: configFallaPorRed));
       return;
     }
 

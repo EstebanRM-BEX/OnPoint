@@ -54,10 +54,15 @@ class UserLoaded extends UserState {
 class UserError extends UserState {
   final String message;
 
-  const UserError(this.message);
+  /// true cuando el fallo fue de red (sin conexión, timeout, sin caché por
+  /// estar offline): el servidor nunca rechazó la sesión, así que el arranque
+  /// no debe mandar al operario a 'enterprice'.
+  final bool isTransient;
+
+  const UserError(this.message, {this.isTransient = false});
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, isTransient];
 }
 
 class DeviceRegistrationSuccess extends UserState {}

@@ -35,6 +35,12 @@ class UserRepositoryImpl implements UserRepository {
         final remoteConfig = await remoteDataSource.getUserConfiguration();
         await localDataSource.cacheUserConfiguration(remoteConfig);
         return Right(remoteConfig);
+      } on NetworkException catch (e) {
+        // La petición no llegó al servidor (red caída aunque _isConnected dio
+        // positivo, timeout): la sesión sigue siendo válida → config guardada.
+        final localConfig = await localDataSource.getCachedUserConfiguration();
+        if (localConfig != null) return Right(localConfig);
+        return Left(NetworkFailure(e.message));
       } on ServerException catch (e) {
         return Left(ServerFailure(e.message));
       } catch (e) {

@@ -122,6 +122,24 @@ class ApiRequestService {
     );
   }
 
+  /// true si [response] es una respuesta sintética de [buildClientErrorResponse]
+  /// (sin red, timeout), no una que haya devuelto el servidor.
+  ///
+  /// Hace falta porque el fallo de red sale con statusCode 404/408: sin esto,
+  /// un 404 por falta de red se confundía con el 404 real de Odoo multi-base
+  /// (cookie inválida) y el arranque mandaba al operario a 'enterprice'.
+  static bool isClientNetworkError(http.Response response) {
+    try {
+      final body = jsonDecode(response.body);
+      return body is Map &&
+          body['error'] is Map &&
+          body['error']['data'] is Map &&
+          body['error']['data']['name'] == 'client_network_error';
+    } catch (_) {
+      return false;
+    }
+  }
+
   void _showNetworkError() {
     // Un fallo real de red es la señal más barata: reverifica ya, sin esperar
     // al backoff.
