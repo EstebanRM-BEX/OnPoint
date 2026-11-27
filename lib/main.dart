@@ -57,6 +57,7 @@ import 'package:wms_app/features/websocket/presentation/bloc/websocket_bloc.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wms_app/core/utils/diagnostics/bloc_registry.dart';
+import 'package:wms_app/core/utils/diagnostics/build_info.dart';
 import 'package:wms_app/features/app_inspector/presentation/widgets/app_inspector_overlay.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
@@ -102,6 +103,11 @@ void main() {
 
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
+      );
+
+      // Commit exacto del APK: varias compilaciones pueden compartir versión.
+      unawaited(
+        FirebaseCrashlytics.instance.setCustomKey('git_sha', BuildInfo.gitSha),
       );
 
       // Configuración de errores de Flutter hacia Crashlytics
