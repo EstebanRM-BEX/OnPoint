@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 
 /// Errores de Flutter conocidos que no rompen la app y no deben contarse como
@@ -18,3 +21,18 @@ bool isBenignDatePickerTapError(FlutterErrorDetails details) {
   final stack = details.stack?.toString() ?? '';
   return stack.contains('_CupertinoPickerState._handleChildTap');
 }
+
+/// Error de red que llegó sin capturar a la zona global: conexión caída,
+/// timeout, TLS cortado o respuesta HTTP malformada.
+///
+/// En una PDA con Wi-Fi intermitente pasan todo el tiempo y la app sigue viva
+/// (la zona los atrapa). Registrarlos como fatales inflaba "usuarios sin
+/// bloqueos" y escondía los cierres reales (ej. SocketException del probe de
+/// alcance en 1.7.10). Se siguen registrando, como no fatales, para no perder
+/// el rastro de un `await` sin `try`.
+bool isNetworkError(Object error) =>
+    error is SocketException ||
+    error is TimeoutException ||
+    error is HandshakeException ||
+    error is HttpException ||
+    error is TlsException;

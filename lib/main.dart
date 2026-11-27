@@ -187,8 +187,13 @@ void main() {
       getIt<ExpeditionSyncCoordinator>().requestSync();
     },
     (error, stack) {
-      // Zona de captura de errores globales
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+      // Zona de captura de errores globales. Los de red no cierran la app:
+      // se registran como no fatales (ver isNetworkError).
+      FirebaseCrashlytics.instance.recordError(
+        error,
+        stack,
+        fatal: !isNetworkError(error),
+      );
     },
   );
 }
