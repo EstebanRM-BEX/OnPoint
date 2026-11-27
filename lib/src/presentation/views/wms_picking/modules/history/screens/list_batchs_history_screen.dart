@@ -75,6 +75,12 @@ class HistoryListScreen extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     return BlocBuilder<WMSPickingBloc, PickingState>(
       builder: (context, state) {
+        // Copia por build: el botón atrás vacía filtersHistoryBatchs sin
+        // rebuild y, durante la animación de salida, el ListView seguía
+        // pidiendo items con el itemCount viejo → RangeError (1.7.7).
+        final batches = List.of(
+          context.read<WMSPickingBloc>().filtersHistoryBatchs,
+        );
         return Scaffold(
           backgroundColor: primaryColorApp,
           body: SafeArea(
@@ -225,22 +231,14 @@ class HistoryListScreen extends StatelessWidget {
 
                   Expanded(
                     child: Container(
-                      child: context
-                              .read<WMSPickingBloc>()
-                              .filtersHistoryBatchs
-                              .isNotEmpty
+                      child: batches.isNotEmpty
                           ? ListView.builder(
                               padding: EdgeInsets.only(
                                   top: 10, bottom: size.height * 0.15),
                               physics: const AlwaysScrollableScrollPhysics(),
-                              itemCount: context
-                                  .read<WMSPickingBloc>()
-                                  .filtersHistoryBatchs
-                                  .length,
+                              itemCount: batches.length,
                               itemBuilder: (context, index) {
-                                final batch = context
-                                    .read<WMSPickingBloc>()
-                                    .filtersHistoryBatchs[index];
+                                final batch = batches[index];
                                 //convertimos la fecha
 
                                 return Padding(
