@@ -21,12 +21,14 @@ import 'package:wms_app/src/presentation/views/recepcion/models/recepcion_respon
 import 'package:wms_app/src/presentation/views/recepcion/models/repcion_requets_model.dart';
 import 'package:wms_app/src/presentation/views/recepcion/models/response_lotes_product_model.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/models/picking_batch_model.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'recepcion_batch_event.dart';
 part 'recepcion_batch_state.dart';
 
 class RecepcionBatchBloc
-    extends Bloc<RecepcionBatchEvent, RecepcionBatchState> {
+    extends Bloc<RecepcionBatchEvent, RecepcionBatchState>
+    with SafeBlocMixin<RecepcionBatchEvent, RecepcionBatchState> {
   //*base de datos
   DataBaseSqlite db = DataBaseSqlite();
   //*configuracion del usuario //permisos

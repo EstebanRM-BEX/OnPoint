@@ -3,12 +3,14 @@ import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:wms_app/features/picking_cluster/domain/usecases/release_batch_zonas_use_case.dart';
 import 'package:wms_app/features/picking_cluster/domain/usecases/view_product_image_usecase.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'detail_cluster_event.dart';
 part 'detail_cluster_state.dart';
 
 class DetailClusterBloc
-    extends Bloc<DetailClusterEvent, DetailClusterState> {
+    extends Bloc<DetailClusterEvent, DetailClusterState>
+    with SafeBlocMixin<DetailClusterEvent, DetailClusterState> {
   final ViewProductImageUseCase viewProductImageUseCase;
   final ReleaseBatchZonasUseCase releaseBatchZonasUseCase;
 

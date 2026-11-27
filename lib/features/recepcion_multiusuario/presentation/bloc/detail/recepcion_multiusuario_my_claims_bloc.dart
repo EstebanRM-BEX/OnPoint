@@ -5,6 +5,7 @@ import 'package:wms_app/core/error/failures.dart';
 import 'package:wms_app/features/recepcion_multiusuario/domain/entities/recepcion_claim.dart';
 import 'package:wms_app/features/recepcion_multiusuario/domain/usecases/fetch_my_claims_usecase.dart';
 import 'package:wms_app/features/recepcion_multiusuario/domain/usecases/release_claim_usecase.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'recepcion_multiusuario_my_claims_event.dart';
 part 'recepcion_multiusuario_my_claims_state.dart';
@@ -20,7 +21,8 @@ class RecepcionMultiusuarioMyClaimsBloc
         Bloc<
           RecepcionMultiusuarioMyClaimsEvent,
           RecepcionMultiusuarioMyClaimsState
-        > {
+        >
+    with SafeBlocMixin<RecepcionMultiusuarioMyClaimsEvent, RecepcionMultiusuarioMyClaimsState> {
   final FetchMyClaimsUseCase fetchMyClaimsUseCase;
   final ReleaseClaimUseCase releaseClaimUseCase;
 

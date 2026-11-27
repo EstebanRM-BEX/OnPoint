@@ -30,13 +30,15 @@ import '../../../domain/usecases/get_product_batch_use_case.dart';
 import '../../../domain/usecases/send_product_odoo_use_case.dart';
 import '../../../domain/usecases/get_pending_send_products_use_case.dart';
 import 'package:wms_app/core/network/network_info.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'cluster_picking_event.dart';
 part 'cluster_picking_state.dart';
 
 @injectable
 class ClusterPickingBloc
-    extends Bloc<ClusterPickingEvent, ClusterPickingState> {
+    extends Bloc<ClusterPickingEvent, ClusterPickingState>
+    with SafeBlocMixin<ClusterPickingEvent, ClusterPickingState> {
   final GetPickingClusterData getPickingClusterData;
   final GetLocalPickingClusterData getLocalPickingClusterData;
   final GetLocalBatchProductsData getLocalBatchProductsData;

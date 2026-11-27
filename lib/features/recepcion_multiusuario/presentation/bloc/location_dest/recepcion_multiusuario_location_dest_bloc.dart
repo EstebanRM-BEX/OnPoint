@@ -7,6 +7,7 @@ import 'package:wms_app/src/presentation/models/response_ubicaciones_model.dart'
 import 'package:wms_app/src/presentation/providers/db/database.dart';
 import 'package:wms_app/src/presentation/providers/db/others/tbl_ubicaciones/paginador_ubicaciones.dart';
 import 'package:wms_app/src/presentation/providers/db/others/tbl_ubicaciones/ubicaciones_repository.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'recepcion_multiusuario_location_dest_event.dart';
 part 'recepcion_multiusuario_location_dest_state.dart';
@@ -22,7 +23,8 @@ class RecepcionMultiusuarioLocationDestBloc
         Bloc<
           RecepcionMultiusuarioLocationDestEvent,
           RecepcionMultiusuarioLocationDestState
-        > {
+        >
+    with SafeBlocMixin<RecepcionMultiusuarioLocationDestEvent, RecepcionMultiusuarioLocationDestState> {
   /// Repositorio de ubicaciones (los tests lo reemplazan).
   @visibleForTesting
   UbicacionesRepository Function() repositorio = () =>

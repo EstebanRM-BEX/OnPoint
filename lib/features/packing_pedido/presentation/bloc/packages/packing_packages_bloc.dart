@@ -13,6 +13,7 @@ import 'package:wms_app/features/packing_pedido/domain/usecases/editar_peso_paqu
 import 'package:wms_app/features/packing_pedido/domain/usecases/eliminar_paquete_usecase.dart';
 import 'package:wms_app/features/packing_pedido/domain/usecases/get_ubicaciones_muelle_usecase.dart';
 import 'package:wms_app/features/packing_pedido/presentation/bloc/common/packing_operacion.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'packing_packages_event.dart';
 part 'packing_packages_state.dart';
@@ -23,7 +24,8 @@ part 'packing_packages_state.dart';
 /// sube y la página recarga el detalle.
 @injectable
 class PackingPackagesBloc
-    extends Bloc<PackingPackagesEvent, PackingPackagesState> {
+    extends Bloc<PackingPackagesEvent, PackingPackagesState>
+    with SafeBlocMixin<PackingPackagesEvent, PackingPackagesState> {
   final DesempacarProductoUseCase desempacar;
   final EliminarPaqueteUseCase eliminarPaquete;
   final GetUbicacionesMuelleUseCase getUbicaciones;

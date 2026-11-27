@@ -5,6 +5,7 @@ import 'package:wms_app/core/error/failures.dart';
 import 'package:wms_app/features/recepcion_multiusuario/domain/entities/lote_producto.dart';
 import 'package:wms_app/features/recepcion_multiusuario/domain/usecases/create_lote_usecase.dart';
 import 'package:wms_app/features/recepcion_multiusuario/domain/usecases/fetch_lotes_producto_usecase.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'recepcion_multiusuario_lote_event.dart';
 part 'recepcion_multiusuario_lote_state.dart';
@@ -16,7 +17,8 @@ part 'recepcion_multiusuario_lote_state.dart';
 @injectable
 class RecepcionMultiusuarioLoteBloc
     extends
-        Bloc<RecepcionMultiusuarioLoteEvent, RecepcionMultiusuarioLoteState> {
+        Bloc<RecepcionMultiusuarioLoteEvent, RecepcionMultiusuarioLoteState>
+    with SafeBlocMixin<RecepcionMultiusuarioLoteEvent, RecepcionMultiusuarioLoteState> {
   final FetchLotesProductoUseCase fetchLotesProductoUseCase;
   final CreateLoteUseCase createLoteUseCase;
 

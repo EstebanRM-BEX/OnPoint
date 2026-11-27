@@ -13,6 +13,7 @@ import 'package:wms_app/features/packing_pedido/domain/usecases/get_config_packi
 import 'package:wms_app/features/packing_pedido/domain/usecases/get_pedido_pack_detalle_usecase.dart';
 import 'package:wms_app/features/packing_pedido/domain/usecases/refrescar_detalle_pack_usecase.dart';
 import 'package:wms_app/features/packing_pedido/presentation/bloc/common/packing_operacion.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'packing_pedido_detail_event.dart';
 part 'packing_pedido_detail_state.dart';
@@ -23,7 +24,8 @@ part 'packing_pedido_detail_state.dart';
 /// manda [DetallePackRecargado] acá.
 @injectable
 class PackingPedidoDetailBloc
-    extends Bloc<PackingPedidoDetailEvent, PackingPedidoDetailState> {
+    extends Bloc<PackingPedidoDetailEvent, PackingPedidoDetailState>
+    with SafeBlocMixin<PackingPedidoDetailEvent, PackingPedidoDetailState> {
   final GetPedidoPackDetalleUseCase getDetalle;
   final RefrescarDetallePackUseCase refrescarDetalle;
   final CrearPaqueteUseCase crearPaquete;

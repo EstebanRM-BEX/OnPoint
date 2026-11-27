@@ -8,6 +8,7 @@ import 'package:wms_app/features/packing_pedido/domain/rules/packing_rules.dart'
 import 'package:wms_app/features/packing_pedido/domain/failures/packing_failures.dart';
 import 'package:wms_app/features/packing_pedido/domain/usecases/validar_pedido_pack_usecase.dart';
 import 'package:wms_app/features/packing_pedido/presentation/bloc/common/packing_operacion.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'packing_confirm_event.dart';
 part 'packing_confirm_state.dart';
@@ -16,7 +17,8 @@ part 'packing_confirm_state.dart';
 /// vencidos, queda esperando que el operario acepte y se reintenta.
 @injectable
 class PackingConfirmBloc
-    extends Bloc<PackingConfirmEvent, PackingConfirmState> {
+    extends Bloc<PackingConfirmEvent, PackingConfirmState>
+    with SafeBlocMixin<PackingConfirmEvent, PackingConfirmState> {
   final ValidarPedidoPackUseCase validarPedido;
 
   PackingConfirmBloc(this.validarPedido) : super(const PackingConfirmState()) {

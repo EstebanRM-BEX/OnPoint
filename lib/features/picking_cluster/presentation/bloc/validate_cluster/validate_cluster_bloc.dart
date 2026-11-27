@@ -13,12 +13,14 @@ import 'package:wms_app/features/picking_cluster/domain/usecases/set_cluster_bat
 import 'package:wms_app/features/picking_cluster/domain/usecases/set_cluster_batch_product_field_use_case.dart';
 import 'package:wms_app/features/picking_cluster/domain/usecases/validate_pedido_usecase.dart';
 import 'package:wms_app/features/picking_cluster/presentation/bloc/cluster_picking/cluster_picking_bloc.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'validate_cluster_event.dart';
 part 'validate_cluster_state.dart';
 
 class ValidateClusterBloc
-    extends Bloc<ValidateClusterEvent, ValidateClusterState> {
+    extends Bloc<ValidateClusterEvent, ValidateClusterState>
+    with SafeBlocMixin<ValidateClusterEvent, ValidateClusterState> {
   final ClusterPickingBloc clusterPickingBloc;
   final ValidatePedidoUseCase validatePedidoUseCase;
   final SetClusterBatchPedidoFieldUseCase setClusterBatchPedidoFieldUseCase;

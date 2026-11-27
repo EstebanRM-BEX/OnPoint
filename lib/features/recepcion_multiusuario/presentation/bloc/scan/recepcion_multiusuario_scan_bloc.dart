@@ -4,6 +4,7 @@ import 'package:injectable/injectable.dart';
 import 'package:wms_app/core/error/failures.dart';
 import 'package:wms_app/features/recepcion_multiusuario/domain/entities/recepcion_claim.dart';
 import 'package:wms_app/features/recepcion_multiusuario/domain/usecases/claim_recepcion_product_usecase.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'recepcion_multiusuario_scan_event.dart';
 part 'recepcion_multiusuario_scan_state.dart';
@@ -15,7 +16,8 @@ part 'recepcion_multiusuario_scan_state.dart';
 @injectable
 class RecepcionMultiusuarioScanBloc
     extends
-        Bloc<RecepcionMultiusuarioScanEvent, RecepcionMultiusuarioScanState> {
+        Bloc<RecepcionMultiusuarioScanEvent, RecepcionMultiusuarioScanState>
+    with SafeBlocMixin<RecepcionMultiusuarioScanEvent, RecepcionMultiusuarioScanState> {
   final ClaimRecepcionProductUseCase claimRecepcionProductUseCase;
 
   RecepcionMultiusuarioScanBloc({required this.claimRecepcionProductUseCase})

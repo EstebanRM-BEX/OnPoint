@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:wms_app/features/expedition/domain/entities/expedicion_detail.dart';
 import 'package:wms_app/features/expedition/domain/usecases/get_expedicion_detail_usecase.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'expedicion_detail_event.dart';
 part 'expedicion_detail_state.dart';
@@ -11,7 +12,8 @@ part 'expedicion_detail_state.dart';
 /// expedición: pedido + paquetes + items sueltos ya sincronizados en SQLite.
 @injectable
 class ExpedicionDetailBloc
-    extends Bloc<ExpedicionDetailEvent, ExpedicionDetailState> {
+    extends Bloc<ExpedicionDetailEvent, ExpedicionDetailState>
+    with SafeBlocMixin<ExpedicionDetailEvent, ExpedicionDetailState> {
   final GetExpedicionDetailUseCase getExpedicionDetailUseCase;
 
   ExpedicionDetailBloc({required this.getExpedicionDetailUseCase})

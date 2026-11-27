@@ -5,6 +5,7 @@ import 'package:wms_app/core/error/failures.dart';
 import 'package:wms_app/features/recepcion_multiusuario/domain/entities/recepcion_pool_item.dart';
 import 'package:wms_app/features/recepcion_multiusuario/domain/usecases/fetch_recepcion_pool_usecase.dart';
 import 'package:wms_app/features/recepcion_multiusuario/domain/usecases/get_recepcion_pool_from_db_usecase.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'recepcion_multiusuario_pool_event.dart';
 part 'recepcion_multiusuario_pool_state.dart';
@@ -26,7 +27,8 @@ part 'recepcion_multiusuario_pool_state.dart';
 @injectable
 class RecepcionMultiusuarioPoolBloc
     extends
-        Bloc<RecepcionMultiusuarioPoolEvent, RecepcionMultiusuarioPoolState> {
+        Bloc<RecepcionMultiusuarioPoolEvent, RecepcionMultiusuarioPoolState>
+    with SafeBlocMixin<RecepcionMultiusuarioPoolEvent, RecepcionMultiusuarioPoolState> {
   final FetchRecepcionPoolUseCase fetchRecepcionPoolUseCase;
   final GetRecepcionPoolFromDbUseCase getRecepcionPoolFromDbUseCase;
 

@@ -9,12 +9,14 @@ import 'package:wms_app/features/picking_cluster/domain/usecases/get_picking_clu
 import 'package:wms_app/features/picking_cluster/domain/usecases/get_local_picking_cluster_data.dart';
 import 'package:wms_app/features/picking_cluster/domain/usecases/start_time_pick_use_case.dart';
 import 'package:wms_app/features/picking_cluster/presentation/bloc/cluster_picking/cluster_picking_bloc.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'picking_cluster_list_event.dart';
 part 'picking_cluster_list_state.dart';
 
 class PickingClusterListBloc
-    extends Bloc<PickingClusterListEvent, PickingClusterListState> {
+    extends Bloc<PickingClusterListEvent, PickingClusterListState>
+    with SafeBlocMixin<PickingClusterListEvent, PickingClusterListState> {
   final GetPickingClusterData getPickingClusterData;
   final GetLocalPickingClusterData getLocalPickingClusterData;
   final StartTimePickUseCase startTimePickUseCase;

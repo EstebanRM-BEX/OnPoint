@@ -6,6 +6,7 @@ import 'package:wms_app/core/usecases/usecase.dart';
 import 'package:wms_app/features/recepcion_multiusuario/domain/entities/recepcion_session.dart';
 import 'package:wms_app/features/recepcion_multiusuario/domain/usecases/fetch_recepcion_sessions_usecase.dart';
 import 'package:wms_app/features/recepcion_multiusuario/domain/usecases/get_recepcion_sessions_from_db_usecase.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'recepcion_multiusuario_list_event.dart';
 part 'recepcion_multiusuario_list_state.dart';
@@ -17,7 +18,8 @@ part 'recepcion_multiusuario_list_state.dart';
 @injectable
 class RecepcionMultiusuarioListBloc
     extends
-        Bloc<RecepcionMultiusuarioListEvent, RecepcionMultiusuarioListState> {
+        Bloc<RecepcionMultiusuarioListEvent, RecepcionMultiusuarioListState>
+    with SafeBlocMixin<RecepcionMultiusuarioListEvent, RecepcionMultiusuarioListState> {
   final FetchRecepcionSessionsUseCase fetchRecepcionSessionsUseCase;
   final GetRecepcionSessionsFromDbUseCase getRecepcionSessionsFromDbUseCase;
 

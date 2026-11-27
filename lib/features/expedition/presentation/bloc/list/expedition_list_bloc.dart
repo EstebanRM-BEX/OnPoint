@@ -6,6 +6,7 @@ import 'package:wms_app/core/usecases/usecase.dart';
 import 'package:wms_app/features/expedition/domain/entities/expedicion_pedido.dart';
 import 'package:wms_app/features/expedition/domain/usecases/fetch_expediciones_usecase.dart';
 import 'package:wms_app/features/expedition/domain/usecases/get_expediciones_from_db_usecase.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'expedition_list_event.dart';
 part 'expedition_list_state.dart';
@@ -16,7 +17,8 @@ part 'expedition_list_state.dart';
 /// esa parte del módulo.
 @injectable
 class ExpedicionListBloc
-    extends Bloc<ExpedicionListEvent, ExpedicionListState> {
+    extends Bloc<ExpedicionListEvent, ExpedicionListState>
+    with SafeBlocMixin<ExpedicionListEvent, ExpedicionListState> {
   final FetchExpedicionesUseCase fetchExpedicionesUseCase;
   final GetExpedicionesFromDbUseCase getExpedicionesFromDbUseCase;
 

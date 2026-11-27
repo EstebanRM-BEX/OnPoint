@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:wms_app/features/expedition/domain/usecases/confirmar_pedido_usecase.dart';
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 
 part 'expedicion_confirm_event.dart';
 part 'expedicion_confirm_state.dart';
@@ -11,7 +12,8 @@ part 'expedicion_confirm_state.dart';
 /// cuando hay que forzar productos vencidos.
 @injectable
 class ExpedicionConfirmBloc
-    extends Bloc<ExpedicionConfirmEvent, ExpedicionConfirmState> {
+    extends Bloc<ExpedicionConfirmEvent, ExpedicionConfirmState>
+    with SafeBlocMixin<ExpedicionConfirmEvent, ExpedicionConfirmState> {
   final ConfirmarPedidoUseCase confirmarPedidoUseCase;
 
   ExpedicionConfirmBloc({required this.confirmarPedidoUseCase})
