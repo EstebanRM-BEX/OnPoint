@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:wms_app/core/utils/prefs/pref_utils.dart';
 
@@ -55,18 +56,24 @@ class HttpReachabilityProbe implements ReachabilityProbe {
     return serverUrl.isEmpty ? ProbeResult.ok : ProbeResult.serverUnreachable;
   }
 
-  Future<bool> _reach(String url, {required bool head}) async {
-    try {
-      final uri = Uri.parse(url);
-      final request = await (head ? _client.headUrl(uri) : _client.getUrl(uri))
-          .timeout(_timeout);
-      request.followRedirects = false;
-      final response = await request.close().timeout(_timeout);
-      await response.drain<void>();
-      return true;
-    } on Object {
-      return false;
-    }
+  Future<bool> _reach(String url, {required bool head}) {
+    return guardedProbe(() async {
+      HttpClientRequest? request;
+      try {
+        final uri = Uri.parse(url);
+        // Sin Future.timeout acá: el connectionTimeout del cliente ya corta la
+        // conexión, y competir con él dejaba al HttpClient lanzando el
+        // SocketException desde su propio timer, fuera de este await.
+        request = await (head ? _client.headUrl(uri) : _client.getUrl(uri));
+        request.followRedirects = false;
+        final response = await request.close().timeout(_timeout);
+        await response.drain<void>().timeout(_timeout);
+        return true;
+      } on Object {
+        request?.abort();
+        return false;
+      }
+    }, hardTimeout: _timeout * 3);
   }
 
   Future<bool> _anySuccess(Iterable<Future<bool>> futures) {
@@ -74,11 +81,51 @@ class HttpReachabilityProbe implements ReachabilityProbe {
     var pending = futures.length;
     if (pending == 0) return Future.value(false);
     for (final f in futures) {
-      f.then((ok) {
-        if (ok && !completer.isCompleted) completer.complete(true);
-        if (--pending == 0 && !completer.isCompleted) completer.complete(false);
-      });
+      f.then(
+        (ok) {
+          if (ok && !completer.isCompleted) completer.complete(true);
+          if (--pending == 0 && !completer.isCompleted) {
+            completer.complete(false);
+          }
+        },
+        onError: (Object _) {
+          if (--pending == 0 && !completer.isCompleted) {
+            completer.complete(false);
+          }
+        },
+      );
     }
     return completer.future;
   }
+}
+
+/// Corre una sonda de red en una zona propia y devuelve `false` si falla.
+///
+/// `HttpClient` lanza algunos errores (p. ej. `SocketException: HTTP connection
+/// timed out` del `connectionTimeout`) desde sus timers internos, sin ningún
+/// future que los escuche. En la zona raíz eso llegaba a `runZonedGuarded` de
+/// `main.dart` y se registraba como **falla fatal** en Crashlytics aunque la
+/// app siguiera viva. Los timers capturan la zona donde se crean, así que esos
+/// errores quedan atrapados acá.
+///
+/// [hardTimeout] es la red final por si el cliente nunca responde.
+@visibleForTesting
+Future<bool> guardedProbe(
+  Future<bool> Function() body, {
+  required Duration hardTimeout,
+}) {
+  final completer = Completer<bool>();
+  void finish(bool ok) {
+    if (!completer.isCompleted) completer.complete(ok);
+  }
+
+  final guard = Timer(hardTimeout, () => finish(false));
+  runZonedGuarded(
+    () => body().then(finish, onError: (Object _) => finish(false)),
+    (error, stack) {
+      debugPrint('🔌 [Reachability] error tardío del HttpClient: $error');
+      finish(false);
+    },
+  );
+  return completer.future.whenComplete(guard.cancel);
 }
