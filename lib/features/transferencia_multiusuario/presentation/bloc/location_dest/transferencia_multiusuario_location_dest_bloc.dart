@@ -1,3 +1,4 @@
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
@@ -21,6 +22,11 @@ part 'transferencia_multiusuario_location_dest_state.dart';
 class TransferenciaMultiusuarioLocationDestBloc
     extends
         Bloc<
+          TransferenciaMultiusuarioLocationDestEvent,
+          TransferenciaMultiusuarioLocationDestState
+        >
+    with
+        SafeBlocMixin<
           TransferenciaMultiusuarioLocationDestEvent,
           TransferenciaMultiusuarioLocationDestState
         > {

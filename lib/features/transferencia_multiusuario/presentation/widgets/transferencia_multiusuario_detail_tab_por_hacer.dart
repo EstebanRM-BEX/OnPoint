@@ -101,6 +101,10 @@ class _TransferenciaMultiusuarioDetailTabPorHacerState
 
     if (sessionId == null || productId == null) return;
 
+    // El bloc se toma ANTES del diálogo: al aceptar, la lista del pool pudo
+    // reconstruirse (refresh por WebSocket) y este context ya estar
+    // desmontado → "Provider not found" (Crashlytics, 1.7.9).
+    final scanBloc = context.read<TransferenciaMultiusuarioScanBloc>();
     showDialog(
       context: context,
       builder: (dialogContext) => DialogConfirmarTomarProductoWidget(
@@ -108,7 +112,7 @@ class _TransferenciaMultiusuarioDetailTabPorHacerState
         onCancel: () => Navigator.pop(dialogContext),
         onAccepted: () {
           Navigator.pop(dialogContext);
-          context.read<TransferenciaMultiusuarioScanBloc>().add(
+          scanBloc.add(
             ClaimProductEvent(sessionId: sessionId, productId: productId),
           );
         },

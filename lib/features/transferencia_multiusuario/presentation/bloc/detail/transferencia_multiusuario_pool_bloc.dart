@@ -1,3 +1,4 @@
+import 'package:wms_app/core/bloc/safe_bloc_mixin.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
@@ -26,6 +27,11 @@ part 'transferencia_multiusuario_pool_state.dart';
 class TransferenciaMultiusuarioPoolBloc
     extends
         Bloc<
+          TransferenciaMultiusuarioPoolEvent,
+          TransferenciaMultiusuarioPoolState
+        >
+    with
+        SafeBlocMixin<
           TransferenciaMultiusuarioPoolEvent,
           TransferenciaMultiusuarioPoolState
         > {

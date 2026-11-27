@@ -104,6 +104,8 @@ class _TransferenciaMultiusuarioDetailTabMisAsignadosState
     final sessionId = widget.session.sessionId;
     if (claimId == null || sessionId == null) return;
 
+    // Igual que reclamar en "Por hacer": tomar el bloc antes del diálogo.
+    final myClaimsBloc = context.read<TransferenciaMultiusuarioMyClaimsBloc>();
     showDialog(
       context: context,
       builder: (dialogContext) => DialogLiberarAsignacionWidget(
@@ -111,7 +113,7 @@ class _TransferenciaMultiusuarioDetailTabMisAsignadosState
         onCancel: () => Navigator.pop(dialogContext),
         onAccepted: () {
           Navigator.pop(dialogContext);
-          context.read<TransferenciaMultiusuarioMyClaimsBloc>().add(
+          myClaimsBloc.add(
             ReleaseClaimEvent(claimId: claimId, sessionId: sessionId),
           );
         },
