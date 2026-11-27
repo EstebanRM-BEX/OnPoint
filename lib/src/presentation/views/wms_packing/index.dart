@@ -179,6 +179,7 @@ class _WmsPackingScreenState extends State<WmsPackingScreen> {
           icon: Icon(Icons.error, color: Colors.amber),
           showProgressIndicator: true,
           duration: Duration(seconds: 5),
+          isDismissible: false,
         );
       }
     }, builder: (context, state) {

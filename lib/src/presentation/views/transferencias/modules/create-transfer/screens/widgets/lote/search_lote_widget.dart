@@ -645,6 +645,7 @@ class _NewLoteScreenState extends State<SearchLoteCreateTransferScreen>
                                   Icons.check,
                                   color: Colors.green,
                                 ),
+                                isDismissible: false,
                               );
                             }
 

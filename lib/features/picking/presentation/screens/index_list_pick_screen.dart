@@ -225,6 +225,7 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.error, color: Colors.red),
+              isDismissible: false,
             );
           }
 

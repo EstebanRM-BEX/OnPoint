@@ -258,6 +258,7 @@ class _SearchProductScreenState extends State<SearchProductConteoScreen> {
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: const Icon(Icons.check, color: Colors.green),
+            isDismissible: false,
           );
         },
         style: ElevatedButton.styleFrom(

@@ -323,6 +323,7 @@ class _DevolucionesScreenState extends State<DevolucionesScreen>
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: const Icon(Icons.error, color: Colors.red),
+            isDismissible: false,
           );
         } else if (state is GetProductSuccess) {
           final bloc = context.read<DevolucionesBloc>();
@@ -1708,6 +1709,7 @@ class _DevolucionesScreenState extends State<DevolucionesScreen>
                     backgroundColor: white,
                     colorText: primaryColorApp,
                     icon: const Icon(Icons.error, color: Colors.red),
+                    isDismissible: false,
                   );
                   return;
                 }
@@ -1718,6 +1720,7 @@ class _DevolucionesScreenState extends State<DevolucionesScreen>
                     backgroundColor: white,
                     colorText: primaryColorApp,
                     icon: const Icon(Icons.error, color: Colors.red),
+                    isDismissible: false,
                   );
                   return;
                 }
@@ -1728,6 +1731,7 @@ class _DevolucionesScreenState extends State<DevolucionesScreen>
                     backgroundColor: white,
                     colorText: primaryColorApp,
                     icon: const Icon(Icons.error, color: Colors.red),
+                    isDismissible: false,
                   );
                   return;
                 }
@@ -1740,6 +1744,7 @@ class _DevolucionesScreenState extends State<DevolucionesScreen>
                     backgroundColor: white,
                     colorText: primaryColorApp,
                     icon: const Icon(Icons.error, color: Colors.red),
+                    isDismissible: false,
                   );
                   return;
                 }

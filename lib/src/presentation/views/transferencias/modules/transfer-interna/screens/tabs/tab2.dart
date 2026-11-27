@@ -225,6 +225,7 @@ class _Tab2ScreenTransState extends State<Tab2ScreenTrans>
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.error, color: Colors.green),
+              isDismissible: false,
             );
           }
 

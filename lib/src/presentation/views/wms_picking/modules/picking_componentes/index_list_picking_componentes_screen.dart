@@ -98,6 +98,7 @@ class IndexListPickComponentsScreen extends StatelessWidget {
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.error, color: Colors.red),
+              isDismissible: false,
             );
           }
 
@@ -110,6 +111,7 @@ class IndexListPickComponentsScreen extends StatelessWidget {
               icon: Icon(Icons.error, color: Colors.amber),
               showProgressIndicator: true,
               duration: Duration(seconds: 5),
+              isDismissible: false,
             );
           }
 

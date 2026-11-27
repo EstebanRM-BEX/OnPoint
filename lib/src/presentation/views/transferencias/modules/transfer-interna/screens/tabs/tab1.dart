@@ -41,6 +41,7 @@ class _Tab1ScreenTransState extends State<Tab1ScreenTrans>
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.error, color: Colors.green),
+              isDismissible: false,
             );
           }
 
@@ -52,6 +53,7 @@ class _Tab1ScreenTransState extends State<Tab1ScreenTrans>
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.error, color: Colors.green),
+              isDismissible: false,
             );
           }
 
@@ -136,6 +138,7 @@ class _Tab1ScreenTransState extends State<Tab1ScreenTrans>
                 backgroundColor: white,
                 colorText: primaryColorApp,
                 icon: Icon(Icons.error, color: Colors.green),
+                isDismissible: false,
               );
             } else {
               Get.snackbar(
@@ -144,6 +147,7 @@ class _Tab1ScreenTransState extends State<Tab1ScreenTrans>
                 backgroundColor: white,
                 colorText: primaryColorApp,
                 icon: Icon(Icons.error, color: Colors.green),
+                isDismissible: false,
               );
             }
 
@@ -179,6 +183,7 @@ class _Tab1ScreenTransState extends State<Tab1ScreenTrans>
                 backgroundColor: white,
                 colorText: primaryColorApp,
                 icon: Icon(Icons.error, color: Colors.green),
+                isDismissible: false,
               );
             } else {
               Get.snackbar(
@@ -187,6 +192,7 @@ class _Tab1ScreenTransState extends State<Tab1ScreenTrans>
                 backgroundColor: white,
                 colorText: primaryColorApp,
                 icon: Icon(Icons.error, color: Colors.green),
+                isDismissible: false,
               );
             }
 

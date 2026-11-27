@@ -285,6 +285,7 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
               icon: Icon(Icons.error, color: Colors.amber),
               showProgressIndicator: true,
               duration: Duration(seconds: 5),
+              isDismissible: false,
             );
           }
 
@@ -298,6 +299,7 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
               colorText: primaryColorApp,
               duration: const Duration(seconds: 4),
               icon: const Icon(Icons.cloud_off, color: Colors.orange),
+              isDismissible: false,
             );
           }
 
@@ -309,6 +311,7 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: const Icon(Icons.cloud_done, color: Colors.green),
+              isDismissible: false,
             );
           }
 

@@ -634,6 +634,7 @@ class _NewLoteScreenState extends State<NewLoteRecepBatchScreen>
                             backgroundColor: white,
                             colorText: primaryColorApp,
                             icon: Icon(Icons.check, color: Colors.green),
+                            isDismissible: false,
                           );
                         },
                         style: ElevatedButton.styleFrom(
@@ -708,6 +709,7 @@ class _NewLoteScreenState extends State<NewLoteRecepBatchScreen>
                                     colorText: primaryColorApp,
                                     icon:
                                         Icon(Icons.error, color: Colors.amber),
+                                        isDismissible: false,
                                   );
                                   return;
                                 }
@@ -721,6 +723,7 @@ class _NewLoteScreenState extends State<NewLoteRecepBatchScreen>
                                     colorText: primaryColorApp,
                                     icon:
                                         Icon(Icons.error, color: Colors.amber),
+                                        isDismissible: false,
                                   );
                                   return;
                                 }
@@ -738,6 +741,7 @@ class _NewLoteScreenState extends State<NewLoteRecepBatchScreen>
                                       colorText: primaryColorApp,
                                       icon: Icon(Icons.error,
                                           color: Colors.amber),
+                                          isDismissible: false,
                                     );
                                     return;
                                   }

@@ -103,6 +103,7 @@ class _ListOrdenesCompraScreenState extends State<ListOrdenesCompraScreen> {
             icon: Icon(Icons.error, color: Colors.amber),
             showProgressIndicator: true,
             duration: Duration(seconds: 5),
+            isDismissible: false,
           );
         } else if (state is DeviceNotAuthorized) {
           Navigator.pop(context);
@@ -118,6 +119,7 @@ class _ListOrdenesCompraScreenState extends State<ListOrdenesCompraScreen> {
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: Icon(Icons.error, color: Colors.red),
+            isDismissible: false,
           );
         } else if (state is AssignUserToOrderSuccess) {
           Get.snackbar(
@@ -126,6 +128,7 @@ class _ListOrdenesCompraScreenState extends State<ListOrdenesCompraScreen> {
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: Icon(Icons.error, color: Colors.green),
+            isDismissible: false,
           );
           context.read<RecepcionBloc>().add(
               GetPorductsToEntrada(state.ordenCompra.id ?? 0, 'reception'));
@@ -148,6 +151,7 @@ class _ListOrdenesCompraScreenState extends State<ListOrdenesCompraScreen> {
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.error, color: Colors.amber),
+              isDismissible: false,
             );
           }
           Navigator.pop(context);

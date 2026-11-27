@@ -485,13 +485,13 @@ class _ScanProductPickScreenState extends State<ScanProductPickScreen>
                                     backgroundColor: white,
                                     colorText: primaryColorApp,
                                     icon:
-                                        Icon(Icons.error, color: Colors.green));
+                                        Icon(Icons.error, color: Colors.green), isDismissible: false);
                               } else {
                                 Get.snackbar("360 Software Informa", state.msg,
                                     backgroundColor: white,
                                     colorText: primaryColorApp,
                                     icon:
-                                        Icon(Icons.error, color: Colors.green));
+                                        Icon(Icons.error, color: Colors.green), isDismissible: false);
                               }
 
                               hideLoadingDialog();
@@ -578,13 +578,13 @@ class _ScanProductPickScreenState extends State<ScanProductPickScreen>
                                     backgroundColor: white,
                                     colorText: primaryColorApp,
                                     icon:
-                                        Icon(Icons.error, color: Colors.green));
+                                        Icon(Icons.error, color: Colors.green), isDismissible: false);
                               } else {
                                 Get.snackbar("360 Software Informa", state.msg,
                                     backgroundColor: white,
                                     colorText: primaryColorApp,
                                     icon:
-                                        Icon(Icons.error, color: Colors.green));
+                                        Icon(Icons.error, color: Colors.green), isDismissible: false);
                               }
 
                               hideLoadingDialog();
@@ -718,7 +718,7 @@ class _ScanProductPickScreenState extends State<ScanProductPickScreen>
                                   colorText: primaryColorApp,
                                   duration: const Duration(seconds: 3),
                                   icon: Icon(Icons.check_circle,
-                                      color: Colors.green));
+                                      color: Colors.green), isDismissible: false);
                             }
 
                             if (state is SubMuelleEditFail) {

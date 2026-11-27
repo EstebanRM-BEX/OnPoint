@@ -192,6 +192,7 @@ class _PickingPageState extends State<WMSPickingPage> {
               icon: Icon(Icons.error, color: Colors.amber),
               showProgressIndicator: true,
               duration: Duration(seconds: 5),
+              isDismissible: false,
             );
           }
 
@@ -204,6 +205,7 @@ class _PickingPageState extends State<WMSPickingPage> {
               colorText: primaryColorApp,
               icon: Icon(Icons.wifi_off, color: Colors.orange),
               duration: const Duration(seconds: 4),
+              isDismissible: false,
             );
           }
         },
@@ -223,6 +225,7 @@ class _PickingPageState extends State<WMSPickingPage> {
                 colorText: primaryColorApp,
                 icon: Icon(Icons.wifi_off, color: Colors.amber),
                 duration: const Duration(seconds: 4),
+                isDismissible: false,
               );
             }
             if (state is SyncPendingProductsSuccess) {
@@ -240,6 +243,7 @@ class _PickingPageState extends State<WMSPickingPage> {
                       : Colors.amber,
                 ),
                 duration: const Duration(seconds: 4),
+                isDismissible: false,
               );
             }
           },

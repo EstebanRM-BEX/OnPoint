@@ -1215,6 +1215,7 @@ class _ScanProductOrderScreenState extends State<ScanProductRceptionBatchScreen>
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: Icon(Icons.error, color: Colors.amber),
+          isDismissible: false,
         );
         return;
       }
@@ -1232,6 +1233,7 @@ class _ScanProductOrderScreenState extends State<ScanProductRceptionBatchScreen>
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: Icon(Icons.error, color: Colors.amber),
+          isDismissible: false,
         );
         return;
       }
@@ -1262,6 +1264,7 @@ class _ScanProductOrderScreenState extends State<ScanProductRceptionBatchScreen>
         duration: const Duration(milliseconds: 1000),
         icon: Icon(Icons.error, color: Colors.amber),
         snackPosition: SnackPosition.TOP,
+        isDismissible: false,
       );
 
       return;
@@ -1280,6 +1283,7 @@ class _ScanProductOrderScreenState extends State<ScanProductRceptionBatchScreen>
         duration: const Duration(milliseconds: 1000),
         icon: Icon(Icons.error, color: Colors.amber),
         snackPosition: SnackPosition.TOP,
+        isDismissible: false,
       );
       return;
     }
@@ -1341,6 +1345,7 @@ class _ScanProductOrderScreenState extends State<ScanProductRceptionBatchScreen>
             colorText: primaryColorApp,
             icon: Icon(Icons.error, color: Colors.amber),
             snackPosition: SnackPosition.TOP,
+            isDismissible: false,
           );
           batchBloc.add(LoadConfigurationsUserReception());
           return;
@@ -1363,6 +1368,7 @@ class _ScanProductOrderScreenState extends State<ScanProductRceptionBatchScreen>
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: Icon(Icons.error, color: Colors.red),
+            isDismissible: false,
           );
         }
       }
@@ -1386,6 +1392,7 @@ class _ScanProductOrderScreenState extends State<ScanProductRceptionBatchScreen>
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: Icon(Icons.error, color: Colors.amber),
+          isDismissible: false,
         );
         return;
       }
@@ -1414,6 +1421,7 @@ class _ScanProductOrderScreenState extends State<ScanProductRceptionBatchScreen>
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: Icon(Icons.error, color: Colors.amber),
+          isDismissible: false,
         );
         return;
       }

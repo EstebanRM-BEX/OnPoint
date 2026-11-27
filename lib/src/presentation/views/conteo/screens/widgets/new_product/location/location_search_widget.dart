@@ -134,6 +134,7 @@ class _SearchLocationScreenState extends State<SearchLocationConteoScreen> {
             colorText: Colors.red[800],
             icon: const Icon(Icons.error_outline, color: Colors.red),
             duration: const Duration(seconds: 3),
+            isDismissible: false,
           );
         }
       },

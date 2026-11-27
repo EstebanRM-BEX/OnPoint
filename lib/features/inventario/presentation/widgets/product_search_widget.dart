@@ -247,6 +247,7 @@ class _SearchProductScreenState extends State<SearchProductScreen> {
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: const Icon(Icons.check, color: Colors.green),
+            isDismissible: false,
           );
         },
         style: ElevatedButton.styleFrom(

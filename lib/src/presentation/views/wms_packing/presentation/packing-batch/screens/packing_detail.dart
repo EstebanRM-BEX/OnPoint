@@ -68,6 +68,7 @@ class _PackingDetailScreenState extends State<PackingDetailScreen>
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: Icon(Icons.error, color: Colors.green),
+            isDismissible: false,
           );
         }
       },

@@ -281,6 +281,7 @@ class _ScanProductTrasnferScreenState extends State<ScanProductTrasnferScreen>
           icon: const Icon(Icons.scale_outlined, color: Colors.orange),
           snackPosition: SnackPosition.TOP,
           duration: const Duration(seconds: 2),
+          isDismissible: false,
         );
         return;
       }
@@ -322,6 +323,7 @@ class _ScanProductTrasnferScreenState extends State<ScanProductTrasnferScreen>
           duration: const Duration(milliseconds: 2000),
           icon: Icon(Icons.warning_amber_rounded, color: Colors.amber),
           snackPosition: SnackPosition.TOP,
+          isDismissible: false,
         );
         return;
       }
@@ -352,6 +354,7 @@ class _ScanProductTrasnferScreenState extends State<ScanProductTrasnferScreen>
         duration: const Duration(milliseconds: 1000),
         icon: Icon(Icons.error, color: Colors.amber),
         snackPosition: SnackPosition.TOP,
+        isDismissible: false,
       );
 
       return;
@@ -370,6 +373,7 @@ class _ScanProductTrasnferScreenState extends State<ScanProductTrasnferScreen>
         duration: const Duration(milliseconds: 1000),
         icon: Icon(Icons.error, color: Colors.amber),
         snackPosition: SnackPosition.TOP,
+        isDismissible: false,
       );
       return;
     }
@@ -515,6 +519,7 @@ class _ScanProductTrasnferScreenState extends State<ScanProductTrasnferScreen>
           duration: const Duration(milliseconds: 2000),
           icon: Icon(Icons.warning_amber_rounded, color: Colors.amber),
           snackPosition: SnackPosition.TOP,
+          isDismissible: false,
         );
         return;
       }

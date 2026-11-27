@@ -344,6 +344,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen>
           duration: const Duration(milliseconds: 2000),
           icon: const Icon(Icons.warning_amber, color: Colors.amber),
           snackPosition: SnackPosition.TOP,
+          isDismissible: false,
         );
         Future.microtask(() => focusNode3.requestFocus());
         return;
@@ -427,6 +428,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen>
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: Icon(Icons.error, color: Colors.red),
+            isDismissible: false,
           );
         }
 
@@ -437,6 +439,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen>
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: Icon(Icons.error, color: Colors.red),
+            isDismissible: false,
           );
         }
 
@@ -472,6 +475,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen>
             duration: const Duration(milliseconds: 1000),
             icon: Icon(Icons.check_circle, color: Colors.green),
             snackPosition: SnackPosition.TOP,
+            isDismissible: false,
           );
         } else {
           //*estado cuando la ubicacion de origen es cambiada, pasamos a ubicacion de destino
@@ -863,6 +867,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen>
                             duration: const Duration(milliseconds: 2000),
                             icon: const Icon(Icons.warning_amber, color: Colors.amber),
                             snackPosition: SnackPosition.TOP,
+                            isDismissible: false,
                           );
                           return;
                         }
@@ -908,6 +913,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen>
           duration: const Duration(milliseconds: 2000),
           icon: const Icon(Icons.warning_amber, color: Colors.amber),
           snackPosition: SnackPosition.TOP,
+          isDismissible: false,
         );
         return;
       }
@@ -941,6 +947,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen>
         duration: const Duration(milliseconds: 1000),
         icon: Icon(Icons.error, color: Colors.amber),
         snackPosition: SnackPosition.TOP,
+        isDismissible: false,
       );
 
       return;
@@ -959,6 +966,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen>
         duration: const Duration(milliseconds: 1000),
         icon: Icon(Icons.error, color: Colors.amber),
         snackPosition: SnackPosition.TOP,
+        isDismissible: false,
       );
       return;
     }
@@ -974,6 +982,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen>
         duration: const Duration(milliseconds: 1000),
         icon: Icon(Icons.error, color: Colors.amber),
         snackPosition: SnackPosition.TOP,
+        isDismissible: false,
       );
       return;
     }
@@ -988,6 +997,7 @@ class _CreateTransferScreenState extends State<CreateTransferScreen>
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: Icon(Icons.error, color: Colors.amber),
+          isDismissible: false,
         );
         return;
       } else {

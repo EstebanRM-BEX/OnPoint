@@ -78,12 +78,12 @@ class _DetailPickDoneScreenState extends State<DetailPickDoneScreen>
                 Get.snackbar("360 Software Informa", state.msg,
                     backgroundColor: white,
                     colorText: primaryColorApp,
-                    icon: Icon(Icons.error, color: Colors.green));
+                    icon: Icon(Icons.error, color: Colors.green), isDismissible: false);
               } else {
                 Get.snackbar("360 Software Informa", state.msg,
                     backgroundColor: white,
                     colorText: primaryColorApp,
-                    icon: Icon(Icons.error, color: Colors.green));
+                    icon: Icon(Icons.error, color: Colors.green), isDismissible: false);
               }
             }
 

@@ -157,6 +157,7 @@ class _PackingPedidoListViewState extends State<_PackingPedidoListView> {
             colorText: primaryColorApp,
             icon: const Icon(Icons.error, color: Colors.amber),
             duration: const Duration(seconds: 5),
+            isDismissible: false,
           );
         }
         if (op.accion == 'abrir' && state.pedidoAbierto != null) {

@@ -220,7 +220,7 @@ class _DialogAdvetenciaCantidadScreenState
                       'Seleccione una novedad, para continuar',
                       backgroundColor: white,
                       colorText: primaryColorApp,
-                      icon: Icon(Icons.error, color: Colors.amber));
+                      icon: Icon(Icons.error, color: Colors.amber), isDismissible: false);
                 }
               },
               style: ElevatedButton.styleFrom(

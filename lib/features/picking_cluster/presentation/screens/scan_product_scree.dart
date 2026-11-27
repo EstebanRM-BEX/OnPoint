@@ -527,6 +527,7 @@ class _ScanProductClusterState extends State<ScanProductCluster>
         backgroundColor: white,
         colorText: primaryColorApp,
         icon: const Icon(Icons.warning, color: Colors.orange),
+        isDismissible: false,
       );
     }
 
@@ -671,6 +672,7 @@ class _ScanProductClusterState extends State<ScanProductCluster>
       duration: const Duration(milliseconds: 1000),
       icon: const Icon(Icons.error, color: Colors.amber),
       snackPosition: SnackPosition.TOP,
+      isDismissible: false,
     );
   }
 
@@ -718,6 +720,7 @@ class _ScanProductClusterState extends State<ScanProductCluster>
                     colorText: primaryColorApp,
                     icon: Icon(Icons.wifi_off, color: Colors.orange[800]),
                     duration: const Duration(seconds: 3),
+                    isDismissible: false,
                   );
                 }
 
@@ -736,6 +739,7 @@ class _ScanProductClusterState extends State<ScanProductCluster>
                           : Colors.amber,
                     ),
                     duration: const Duration(seconds: 4),
+                    isDismissible: false,
                   );
                 }
 
@@ -760,6 +764,7 @@ class _ScanProductClusterState extends State<ScanProductCluster>
                     icon: const Icon(Icons.error, color: Colors.red),
                     showProgressIndicator: true,
                     duration: const Duration(seconds: 5),
+                    isDismissible: false,
                   );
                   goToScreen(context, 'picking-cluster');
                 }
@@ -797,6 +802,7 @@ class _ScanProductClusterState extends State<ScanProductCluster>
                     icon: const Icon(Icons.error, color: Colors.red),
                     showProgressIndicator: true,
                     duration: const Duration(seconds: 2),
+                    isDismissible: false,
                   );
                 }
 

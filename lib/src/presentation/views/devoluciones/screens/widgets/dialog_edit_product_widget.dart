@@ -55,6 +55,7 @@ class _DialogEditProductState extends State<DialogEditProduct> {
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: const Icon(Icons.warning, color: Colors.orange),
+          isDismissible: false,
         );
         return false;
       }
@@ -298,6 +299,7 @@ class _DialogEditProductState extends State<DialogEditProduct> {
                                       colorText: primaryColorApp,
                                       icon: const Icon(Icons.error,
                                           color: Colors.red),
+                                          isDismissible: false,
                                     );
                                     return;
                                   }
@@ -312,6 +314,7 @@ class _DialogEditProductState extends State<DialogEditProduct> {
                                         colorText: primaryColorApp,
                                         icon: const Icon(Icons.error,
                                             color: Colors.red),
+                                            isDismissible: false,
                                       );
                                       return;
                                     } else {
@@ -358,6 +361,7 @@ class _DialogEditProductState extends State<DialogEditProduct> {
                                     colorText: primaryColorApp,
                                     icon: const Icon(Icons.error,
                                         color: Colors.red),
+                                        isDismissible: false,
                                   );
                                   return;
                                 }
@@ -372,6 +376,7 @@ class _DialogEditProductState extends State<DialogEditProduct> {
                                       colorText: primaryColorApp,
                                       icon: const Icon(Icons.error,
                                           color: Colors.red),
+                                          isDismissible: false,
                                     );
                                     return;
                                   } else {
@@ -514,6 +519,7 @@ class _DialogEditProductState extends State<DialogEditProduct> {
                             colorText: primaryColorApp,
                             icon:
                                 const Icon(Icons.error, color: Colors.red),
+                                isDismissible: false,
                           );
                           return;
                         }
@@ -527,6 +533,7 @@ class _DialogEditProductState extends State<DialogEditProduct> {
                               backgroundColor: white,
                               colorText: primaryColorApp,
                               icon: const Icon(Icons.error, color: Colors.red),
+                              isDismissible: false,
                             );
                             return;
                           } else {
@@ -570,6 +577,7 @@ class _DialogEditProductState extends State<DialogEditProduct> {
                               backgroundColor: white,
                               colorText: primaryColorApp,
                               icon: const Icon(Icons.error, color: Colors.red),
+                              isDismissible: false,
                             );
                             return;
                           } else {

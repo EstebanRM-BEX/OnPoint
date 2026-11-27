@@ -80,6 +80,7 @@ class _NewLoteScreenState extends State<NewLoteScreenDevolucion> {
                                 backgroundColor: white,
                                 colorText: primaryColorApp,
                                 icon: Icon(Icons.check, color: Colors.green),
+                                isDismissible: false,
                               );
                               Navigator.pop(context);
                             }
@@ -677,6 +678,7 @@ class _NewLoteScreenState extends State<NewLoteScreenDevolucion> {
                               backgroundColor: white,
                               colorText: primaryColorApp,
                               icon: Icon(Icons.check, color: Colors.green),
+                              isDismissible: false,
                             );
                           },
                           style: ElevatedButton.styleFrom(
@@ -784,6 +786,7 @@ class _NewLoteScreenState extends State<NewLoteScreenDevolucion> {
                                       colorText: primaryColorApp,
                                       icon: Icon(Icons.error,
                                           color: Colors.amber),
+                                          isDismissible: false,
                                     );
                                     return;
                                   }
@@ -815,6 +818,7 @@ class _NewLoteScreenState extends State<NewLoteScreenDevolucion> {
                                         colorText: primaryColorApp,
                                         icon: Icon(Icons.error,
                                             color: Colors.amber),
+                                            isDismissible: false,
                                       );
                                       return;
                                     }
@@ -839,6 +843,7 @@ class _NewLoteScreenState extends State<NewLoteScreenDevolucion> {
                                         colorText: primaryColorApp,
                                         icon: Icon(Icons.error,
                                             color: Colors.amber),
+                                            isDismissible: false,
                                       );
                                       return;
                                     }

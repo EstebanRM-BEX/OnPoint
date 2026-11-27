@@ -35,6 +35,7 @@ class ListRecepctionBatchScreen extends StatelessWidget {
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.error, color: Colors.red),
+              isDismissible: false,
             );
           } else if (state is NeedUpdateVersionState) {
             Get.snackbar(
@@ -45,6 +46,7 @@ class ListRecepctionBatchScreen extends StatelessWidget {
               icon: Icon(Icons.error, color: Colors.amber),
               showProgressIndicator: true,
               duration: Duration(seconds: 5),
+              isDismissible: false,
             );
           } else if (state is AssignUserToOrderSuccess) {
             Get.snackbar(
@@ -53,6 +55,7 @@ class ListRecepctionBatchScreen extends StatelessWidget {
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.error, color: Colors.green),
+              isDismissible: false,
             );
             context.read<RecepcionBatchBloc>().add(
               GetPorductsToEntradaBatch(state.ordenCompra.id ?? 0),

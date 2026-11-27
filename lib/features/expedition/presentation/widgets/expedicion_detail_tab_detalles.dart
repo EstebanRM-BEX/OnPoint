@@ -211,6 +211,7 @@ class _ExpedicionDetailTabDetallesState
             backgroundColor: white,
             colorText: primaryColorApp,
             snackPosition: SnackPosition.TOP,
+            isDismissible: false,
           );
         }
         if (state is ExpedicionConfirmError) {
@@ -233,6 +234,7 @@ class _ExpedicionDetailTabDetallesState
               backgroundColor: white,
               colorText: red,
               snackPosition: SnackPosition.TOP,
+              isDismissible: false,
             );
           }
         }

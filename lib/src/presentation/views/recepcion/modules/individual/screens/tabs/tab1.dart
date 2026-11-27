@@ -228,6 +228,7 @@ class _Tab1ScreenRecepState extends State<Tab1ScreenRecep>
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.error, color: Colors.green),
+              isDismissible: false,
             );
             hideLoadingDialog();
 
@@ -254,6 +255,7 @@ class _Tab1ScreenRecepState extends State<Tab1ScreenRecep>
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.error, color: Colors.green),
+              isDismissible: false,
             );
             hideLoadingDialog();
 

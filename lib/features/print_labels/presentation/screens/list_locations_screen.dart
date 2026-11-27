@@ -87,6 +87,7 @@ class _PrintLabelsLocationsScreenState
             colorText: primaryColorApp,
             icon: const Icon(Icons.check_circle, color: Colors.green),
             duration: const Duration(seconds: 2),
+            isDismissible: false,
           );
         } else if (state is ScanLocationNotFound) {
           Get.snackbar(
@@ -96,6 +97,7 @@ class _PrintLabelsLocationsScreenState
             colorText: primaryColorApp,
             icon: const Icon(Icons.error, color: Colors.red),
             duration: const Duration(seconds: 2),
+            isDismissible: false,
           );
         }
       },
@@ -287,6 +289,7 @@ class _PrintLabelsLocationsScreenState
                                   'No se encontraron ubicaciones',
                                   backgroundColor: white,
                                   colorText: primaryColorApp,
+                                  isDismissible: false,
                                 );
                               } else {
                                 ModalPrintersList.show(context,
@@ -419,6 +422,7 @@ class _RangeSearchSection extends StatelessWidget {
                   backgroundColor: white,
                   colorText: primaryColorApp,
                   icon: const Icon(Icons.error, color: Colors.red),
+                  isDismissible: false,
                 );
                 return;
               }

@@ -429,7 +429,7 @@ class _BatchDetailScreenState extends State<BatchScreen>
                                 colorText: primaryColorApp,
                                 duration: const Duration(seconds: 3),
                                 icon: Icon(Icons.check_circle,
-                                    color: Colors.green));
+                                    color: Colors.green), isDismissible: false);
                           }
 
                           if (state is SubMuelleEditFail) {
@@ -978,6 +978,7 @@ class _BatchDetailScreenState extends State<BatchScreen>
       duration: const Duration(milliseconds: 1000),
       icon: const Icon(Icons.error, color: Colors.amber),
       snackPosition: SnackPosition.TOP,
+      isDismissible: false,
     );
   }
 

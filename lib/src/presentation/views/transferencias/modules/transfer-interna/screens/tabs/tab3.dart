@@ -56,7 +56,7 @@ class _Tab3ScreenTransState extends State<Tab3ScreenTrans>
                 "360 Software Informa", "Producto eliminado correctamente",
                 backgroundColor: white,
                 colorText: primaryColorApp,
-                icon: Icon(Icons.error, color: Colors.green));
+                icon: Icon(Icons.error, color: Colors.green), isDismissible: false);
           }
         },
         builder: (context, state) {

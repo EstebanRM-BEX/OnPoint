@@ -79,6 +79,7 @@ class _BatchDetailScreenState extends State<BatchDetailScreen>
             duration: const Duration(milliseconds: 1000),
             icon: Icon(Icons.error, color: Colors.green),
             snackPosition: SnackPosition.TOP,
+            isDismissible: false,
           );
         }
 
@@ -108,6 +109,7 @@ class _BatchDetailScreenState extends State<BatchDetailScreen>
             duration: const Duration(milliseconds: 1000),
             icon: Icon(Icons.error, color: Colors.green),
             snackPosition: SnackPosition.TOP,
+            isDismissible: false,
           );
         }
 

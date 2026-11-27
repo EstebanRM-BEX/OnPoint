@@ -24,6 +24,7 @@ class DialogInventario extends StatelessWidget {
         backgroundColor: white,
         colorText: primaryColorApp,
         icon: const Icon(Icons.error, color: Colors.red),
+        isDismissible: false,
       );
       return;
     }

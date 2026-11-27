@@ -843,6 +843,7 @@ class ApiRequestService {
         duration: const Duration(seconds: 5),
         leftBarIndicatorColor: yellow,
         icon: Icon(Icons.error, color: primaryColorApp),
+        isDismissible: false,
       );
       return null;
     }
@@ -873,6 +874,7 @@ class ApiRequestService {
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: const Icon(Icons.lock_outline, color: Colors.red),
+            isDismissible: false,
           );
           return null;
         }
@@ -887,6 +889,7 @@ class ApiRequestService {
           colorText: primaryColorApp,
           duration: const Duration(seconds: 5),
           icon: Icon(Icons.error_outline, color: primaryColorApp),
+          isDismissible: false,
         );
         return null;
       }
@@ -900,6 +903,7 @@ class ApiRequestService {
         colorText: primaryColorApp,
         duration: const Duration(seconds: 5),
         icon: Icon(Icons.error_outline, color: primaryColorApp),
+        isDismissible: false,
       );
       return null;
     } catch (e) {
@@ -911,6 +915,7 @@ class ApiRequestService {
         backgroundColor: white,
         colorText: primaryColorApp,
         icon: Icon(Icons.error, color: primaryColorApp),
+        isDismissible: false,
       );
       return null;
     }

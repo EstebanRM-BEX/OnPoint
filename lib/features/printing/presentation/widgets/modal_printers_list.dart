@@ -117,6 +117,7 @@ class _ModalPrintersListState extends State<ModalPrintersList> {
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: const Icon(Icons.error, color: Colors.green),
+            isDismissible: false,
           );
         } else if (state is PrintError) {
           Get.snackbar(
@@ -125,6 +126,7 @@ class _ModalPrintersListState extends State<ModalPrintersList> {
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: const Icon(Icons.error, color: Colors.red),
+            isDismissible: false,
           );
         }
       },
@@ -442,6 +444,7 @@ class _ReportTile extends StatelessWidget {
         backgroundColor: white,
         colorText: primaryColorApp,
         icon: const Icon(Icons.error, color: Colors.red),
+        isDismissible: false,
       );
       return;
     }

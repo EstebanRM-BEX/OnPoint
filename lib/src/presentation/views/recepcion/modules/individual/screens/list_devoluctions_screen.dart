@@ -42,6 +42,7 @@ class _ListDevolutionsScreenState extends State<ListDevolutionsScreen> {
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: Icon(Icons.error, color: Colors.red),
+            isDismissible: false,
           );
         } else if (state is NeedUpdateVersionState) {
           Get.snackbar(
@@ -52,6 +53,7 @@ class _ListDevolutionsScreenState extends State<ListDevolutionsScreen> {
             icon: Icon(Icons.error, color: Colors.amber),
             showProgressIndicator: true,
             duration: Duration(seconds: 5),
+            isDismissible: false,
           );
         } else if (state is AssignUserToOrderSuccess) {
           Get.snackbar(
@@ -60,6 +62,7 @@ class _ListDevolutionsScreenState extends State<ListDevolutionsScreen> {
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: Icon(Icons.error, color: Colors.green),
+            isDismissible: false,
           );
           context.read<RecepcionBloc>().add(
             GetPorductsToEntrada(state.ordenCompra.id ?? 0, 'dev'),
@@ -90,6 +93,7 @@ class _ListDevolutionsScreenState extends State<ListDevolutionsScreen> {
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.error, color: Colors.amber),
+              isDismissible: false,
             );
           }
           Navigator.pop(context);

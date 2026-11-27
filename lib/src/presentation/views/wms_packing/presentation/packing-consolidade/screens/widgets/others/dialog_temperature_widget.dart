@@ -47,7 +47,7 @@ class _DialogCapturaTemperaturaState extends State<DialogCapturaTemperatura> {
           Get.snackbar("360 Software Informa", state.error,
               backgroundColor: white,
               colorText: primaryColorApp,
-              icon: Icon(Icons.error, color: Colors.red));
+              icon: Icon(Icons.error, color: Colors.red), isDismissible: false);
         }
       },
       builder: (context, state) {

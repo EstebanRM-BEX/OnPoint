@@ -321,6 +321,7 @@ class _InventarioScreenState extends State<InventarioScreen>
         duration: const Duration(milliseconds: 1000),
         icon: Icon(Icons.error, color: Colors.amber),
         snackPosition: SnackPosition.TOP,
+        isDismissible: false,
       );
 
       return;
@@ -336,6 +337,7 @@ class _InventarioScreenState extends State<InventarioScreen>
         duration: const Duration(milliseconds: 1000),
         icon: Icon(Icons.error, color: Colors.amber),
         snackPosition: SnackPosition.TOP,
+        isDismissible: false,
       );
       return;
     }
@@ -347,6 +349,7 @@ class _InventarioScreenState extends State<InventarioScreen>
         backgroundColor: white,
         colorText: primaryColorApp,
         icon: Icon(Icons.error, color: Colors.amber),
+        isDismissible: false,
       );
       return;
     }
@@ -359,6 +362,7 @@ class _InventarioScreenState extends State<InventarioScreen>
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: Icon(Icons.error, color: Colors.amber),
+          isDismissible: false,
         );
         return;
       } else {
@@ -477,6 +481,7 @@ class _InventarioScreenState extends State<InventarioScreen>
             colorText: primaryColorApp,
             icon: Icon(Icons.check_circle, color: Colors.green),
             duration: const Duration(seconds: 2),
+            isDismissible: false,
           );
         }
 

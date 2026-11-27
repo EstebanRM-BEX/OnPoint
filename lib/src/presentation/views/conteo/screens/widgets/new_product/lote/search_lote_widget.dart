@@ -756,6 +756,7 @@ class _NewLoteScreenState extends State<SearchLoteConteoScreen>
                                 backgroundColor: white,
                                 colorText: primaryColorApp,
                                 icon: Icon(Icons.check, color: Colors.green),
+                                isDismissible: false,
                               );
                             }
 
@@ -934,6 +935,7 @@ class _NewLoteScreenState extends State<SearchLoteConteoScreen>
                                       colorText: primaryColorApp,
                                       icon: Icon(Icons.error,
                                           color: Colors.amber),
+                                          isDismissible: false,
                                     );
                                     return;
                                   }
@@ -966,6 +968,7 @@ class _NewLoteScreenState extends State<SearchLoteConteoScreen>
                                       colorText: primaryColorApp,
                                       icon: Icon(Icons.error,
                                           color: Colors.amber),
+                                          isDismissible: false,
                                     );
                                     return;
                                   }
@@ -991,6 +994,7 @@ class _NewLoteScreenState extends State<SearchLoteConteoScreen>
                                         colorText: primaryColorApp,
                                         icon: Icon(Icons.error,
                                             color: Colors.amber),
+                                            isDismissible: false,
                                       );
                                       return;
                                     }

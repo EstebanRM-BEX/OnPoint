@@ -50,6 +50,7 @@ class InfoRapidaSnackbar {
       icon: icon,
       showProgressIndicator: progress,
       duration: duration ?? const Duration(seconds: 3),
+      isDismissible: false,
     );
   }
 }

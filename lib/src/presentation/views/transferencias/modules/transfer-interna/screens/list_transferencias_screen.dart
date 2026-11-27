@@ -147,6 +147,7 @@ class _ListTransferenciasScreenState extends State<ListTransferenciasScreen>
               icon: Icon(Icons.error, color: Colors.amber),
               showProgressIndicator: true,
               duration: Duration(seconds: 5),
+              isDismissible: false,
             );
           } else if (state is TransferenciaLoading) {
             context.read<TransferenciaBloc>().add(LoadLocations());
@@ -174,6 +175,7 @@ class _ListTransferenciasScreenState extends State<ListTransferenciasScreen>
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.error, color: Colors.red),
+              isDismissible: false,
             );
           } else if (state is AssignUserToTransferSuccess) {
             Get.snackbar(
@@ -182,6 +184,7 @@ class _ListTransferenciasScreenState extends State<ListTransferenciasScreen>
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.error, color: Colors.green),
+              isDismissible: false,
             );
             // obtenemos los productos de esa entrada
             context.read<TransferenciaBloc>().add(

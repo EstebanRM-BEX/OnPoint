@@ -506,6 +506,7 @@ class _NewProductConteoScreenState extends State<NewProductConteoScreen>
                                 backgroundColor: white,
                                 colorText: primaryColorApp,
                                 icon: Icon(Icons.error, color: Colors.red),
+                                isDismissible: false,
                               );
                             }
 
@@ -517,6 +518,7 @@ class _NewProductConteoScreenState extends State<NewProductConteoScreen>
                                 backgroundColor: white,
                                 colorText: primaryColorApp,
                                 icon: Icon(Icons.error, color: Colors.red),
+                                isDismissible: false,
                               );
                             }
 
@@ -949,6 +951,7 @@ class _NewProductConteoScreenState extends State<NewProductConteoScreen>
         duration: const Duration(milliseconds: 1000),
         icon: Icon(Icons.error, color: Colors.amber),
         snackPosition: SnackPosition.TOP,
+        isDismissible: false,
       );
 
       return;
@@ -967,6 +970,7 @@ class _NewProductConteoScreenState extends State<NewProductConteoScreen>
         duration: const Duration(milliseconds: 1000),
         icon: Icon(Icons.error, color: Colors.amber),
         snackPosition: SnackPosition.TOP,
+        isDismissible: false,
       );
       return;
     }
@@ -981,6 +985,7 @@ class _NewProductConteoScreenState extends State<NewProductConteoScreen>
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: Icon(Icons.error, color: Colors.amber),
+          isDismissible: false,
         );
         return;
       } else {

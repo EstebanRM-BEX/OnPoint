@@ -85,6 +85,7 @@ class _UserPageState extends State<UserPage> {
                     backgroundColor: white,
                     colorText: primaryColorApp,
                     icon: const Icon(Icons.check_circle, color: Colors.green),
+                    isDismissible: false,
                   );
                 }
                 if (state is PackagingTypeLoadFailure) {
@@ -95,6 +96,7 @@ class _UserPageState extends State<UserPage> {
                     backgroundColor: white,
                     colorText: primaryColorApp,
                     icon: const Icon(Icons.error, color: Colors.red),
+                    isDismissible: false,
                   );
                 }
               },
@@ -113,6 +115,7 @@ class _UserPageState extends State<UserPage> {
                   colorText: primaryColorApp,
                   icon: const Icon(Icons.cloud_off, color: Colors.orange),
                   duration: const Duration(seconds: 3),
+                  isDismissible: false,
                 );
               }
               if (state is DownloadUserDataLoading) {
@@ -129,6 +132,7 @@ class _UserPageState extends State<UserPage> {
                   backgroundColor: white,
                   colorText: primaryColorApp,
                   icon: const Icon(Icons.check_circle, color: Colors.green),
+                  isDismissible: false,
                 );
               }
               if (state is DownloadUserDataError) {
@@ -139,6 +143,7 @@ class _UserPageState extends State<UserPage> {
                   backgroundColor: white,
                   colorText: primaryColorApp,
                   icon: const Icon(Icons.error, color: Colors.red),
+                  isDismissible: false,
                 );
               }
               if (state is DeviceRegistrationSuccess) {
@@ -250,6 +255,7 @@ class _UserPageState extends State<UserPage> {
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: const Icon(Icons.check_circle, color: Colors.green),
+          isDismissible: false,
         );
       case ProductosSyncSessionExpired():
         SessionExpiredHelper.showDialog();
@@ -260,6 +266,7 @@ class _UserPageState extends State<UserPage> {
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: const Icon(Icons.error, color: Colors.red),
+          isDismissible: false,
         );
       case ProductosSyncAlreadyRunning():
         break;
@@ -294,6 +301,7 @@ class _UserPageState extends State<UserPage> {
       icon: error == null
           ? const Icon(Icons.check_circle, color: Colors.green)
           : const Icon(Icons.error, color: Colors.red),
+          isDismissible: false,
     );
   }
 

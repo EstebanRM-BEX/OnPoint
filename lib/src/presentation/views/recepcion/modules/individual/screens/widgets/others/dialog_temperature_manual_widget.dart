@@ -42,7 +42,7 @@ class _DialogCapturaTemperaturaState extends State<DialogTemperaturaManual> {
           Get.snackbar("360 Software Informa", state.error,
               backgroundColor: white,
               colorText: primaryColorApp,
-              icon: Icon(Icons.error, color: Colors.red));
+              icon: Icon(Icons.error, color: Colors.red), isDismissible: false);
         }
       },
       child: BackdropFilter(
@@ -118,6 +118,7 @@ class _DialogCapturaTemperaturaState extends State<DialogTemperaturaManual> {
                 backgroundColor: white,
                 colorText: primaryColorApp,
                 icon: const Icon(Icons.error, color: Colors.red),
+                isDismissible: false,
               );
               return;
             }
@@ -131,6 +132,7 @@ class _DialogCapturaTemperaturaState extends State<DialogTemperaturaManual> {
                 backgroundColor: white,
                 colorText: primaryColorApp,
                 icon: const Icon(Icons.warning, color: Colors.orange),
+                isDismissible: false,
               );
               return;
             }

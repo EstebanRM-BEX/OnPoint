@@ -126,6 +126,7 @@ class _ListTransferenciasScreenState extends State<ListEntradaProductsScreen>
               icon: Icon(Icons.error, color: Colors.amber),
               showProgressIndicator: true,
               duration: Duration(seconds: 5),
+              isDismissible: false,
             );
           } else if (state is EntregaError) {
             // hide* solo cierra el loading que abrió esta pantalla: al llegar
@@ -150,6 +151,7 @@ class _ListTransferenciasScreenState extends State<ListEntradaProductsScreen>
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.error, color: Colors.red),
+              isDismissible: false,
             );
           } else if (state is AssignUserToTransferSuccess) {
             Get.snackbar(
@@ -158,6 +160,7 @@ class _ListTransferenciasScreenState extends State<ListEntradaProductsScreen>
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.error, color: Colors.green),
+              isDismissible: false,
             );
             // obtenemos los productos de esa entrada
             context

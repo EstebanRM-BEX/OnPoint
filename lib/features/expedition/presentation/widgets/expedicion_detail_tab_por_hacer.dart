@@ -404,6 +404,7 @@ class _ExpedicionDetailTabPorHacerState
                 backgroundColor: white,
                 colorText: red,
                 snackPosition: SnackPosition.TOP,
+                isDismissible: false,
               );
             }
             if (state is ExpedicionScanValidatingMultiple) {
@@ -427,6 +428,7 @@ class _ExpedicionDetailTabPorHacerState
                 backgroundColor: white,
                 colorText: primaryColorApp,
                 snackPosition: SnackPosition.TOP,
+                isDismissible: false,
               );
             }
             if (state is ExpedicionScanErrorMultiple) {
@@ -439,6 +441,7 @@ class _ExpedicionDetailTabPorHacerState
                 backgroundColor: white,
                 colorText: red,
                 snackPosition: SnackPosition.TOP,
+                isDismissible: false,
               );
             }
           },

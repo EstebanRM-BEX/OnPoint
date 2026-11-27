@@ -108,6 +108,7 @@ class _PickingCompoBatchScreenState extends State<PickingCompoBatchScreen> {
                 icon: Icon(Icons.error, color: Colors.amber),
                 showProgressIndicator: true,
                 duration: Duration(seconds: 5),
+                isDismissible: false,
               );
             }
           },
@@ -127,6 +128,7 @@ class _PickingCompoBatchScreenState extends State<PickingCompoBatchScreen> {
                   colorText: primaryColorApp,
                   icon: Icon(Icons.wifi_off, color: Colors.amber),
                   duration: const Duration(seconds: 4),
+                  isDismissible: false,
                 );
               }
               if (state is SyncPendingProductsSuccess) {
@@ -144,6 +146,7 @@ class _PickingCompoBatchScreenState extends State<PickingCompoBatchScreen> {
                         : Colors.amber,
                   ),
                   duration: const Duration(seconds: 4),
+                  isDismissible: false,
                 );
               }
             },

@@ -43,6 +43,7 @@ class DetailCreateTransferScreen extends StatelessWidget {
             backgroundColor: Colors.white,
             colorText: primaryColorApp,
             icon: Icon(Icons.check, color: Colors.green),
+            isDismissible: false,
           );
         } else if (state is ProductRemoveFromTransferErrorState) {
           //ocultar loading
@@ -740,6 +741,7 @@ Visibility(
                               backgroundColor: Colors.white,
                               colorText: primaryColorApp,
                               icon: Icon(Icons.warning, color: Colors.orange),
+                              isDismissible: false,
                             );
                             return;
                           }
@@ -759,6 +761,7 @@ Visibility(
                               backgroundColor: Colors.white,
                               colorText: primaryColorApp,
                               icon: Icon(Icons.warning, color: Colors.orange),
+                              isDismissible: false,
                             );
                             return;
                           }

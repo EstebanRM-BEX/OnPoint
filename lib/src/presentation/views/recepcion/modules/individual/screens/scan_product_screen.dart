@@ -312,6 +312,7 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
           icon: const Icon(Icons.scale_outlined, color: Colors.orange),
           snackPosition: SnackPosition.TOP,
           duration: const Duration(seconds: 2),
+          isDismissible: false,
         );
         return;
       }
@@ -474,6 +475,7 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
                               backgroundColor: white,
                               colorText: primaryColorApp,
                               icon: Icon(Icons.error, color: Colors.red),
+                              isDismissible: false,
                             );
                           }
 
@@ -1461,6 +1463,7 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
           icon: const Icon(Icons.scale_outlined, color: Colors.orange),
           snackPosition: SnackPosition.TOP,
           duration: const Duration(seconds: 2),
+          isDismissible: false,
         );
         return;
       }
@@ -1476,6 +1479,7 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: Icon(Icons.error, color: Colors.amber),
+          isDismissible: false,
         );
         return;
       }
@@ -1496,6 +1500,7 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: Icon(Icons.error, color: Colors.amber),
+          isDismissible: false,
         );
         return;
       }
@@ -1530,6 +1535,7 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
         duration: const Duration(milliseconds: 1000),
         icon: Icon(Icons.error, color: Colors.amber),
         snackPosition: SnackPosition.TOP,
+        isDismissible: false,
       );
 
       return;
@@ -1548,6 +1554,7 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
         duration: const Duration(milliseconds: 1000),
         icon: Icon(Icons.error, color: Colors.amber),
         snackPosition: SnackPosition.TOP,
+        isDismissible: false,
       );
       return;
     }
@@ -1615,6 +1622,7 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
             colorText: primaryColorApp,
             icon: Icon(Icons.error, color: Colors.amber),
             snackPosition: SnackPosition.TOP,
+            isDismissible: false,
           );
           batchBloc.add(LoadConfigurationsUserOrder());
           return;
@@ -1640,6 +1648,7 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: Icon(Icons.error, color: Colors.red),
+            isDismissible: false,
           );
         }
       }
@@ -1657,6 +1666,7 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: Icon(Icons.error, color: Colors.amber),
+          isDismissible: false,
         );
         return;
       }
@@ -1688,6 +1698,7 @@ class _ScanProductOrderScreenState extends State<ScanProductOrderScreen>
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: Icon(Icons.error, color: Colors.amber),
+          isDismissible: false,
         );
         return;
       }

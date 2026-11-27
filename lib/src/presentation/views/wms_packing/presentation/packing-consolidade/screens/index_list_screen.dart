@@ -304,6 +304,7 @@ class _ListPackingConsolidadeScreenState
             icon: Icon(Icons.error, color: Colors.amber),
             showProgressIndicator: true,
             duration: Duration(seconds: 5),
+            isDismissible: false,
           );
         }
 
@@ -318,6 +319,7 @@ class _ListPackingConsolidadeScreenState
             backgroundColor: white,
             colorText: primaryColorApp,
             icon: Icon(Icons.error, color: Colors.red),
+            isDismissible: false,
           );
         }
 

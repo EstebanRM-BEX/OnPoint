@@ -97,6 +97,7 @@ class _ExpedicionDetailTabListoState extends State<ExpedicionDetailTabListo> {
             backgroundColor: white,
             colorText: red,
             snackPosition: SnackPosition.TOP,
+            isDismissible: false,
           );
         }
       },

@@ -178,6 +178,7 @@ class _ScanProductExpeditionScreenState
             backgroundColor: white,
             colorText: red,
             snackPosition: SnackPosition.TOP,
+            isDismissible: false,
           );
         }
       },

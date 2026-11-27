@@ -43,6 +43,7 @@ class PickingPickRepository {
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.check, color: Colors.red),
+              isDismissible: false,
             );
           } else if (jsonResponse['result']['code'] == 200) {
             if (jsonResponse['result'].containsKey('result')) {
@@ -136,6 +137,7 @@ class PickingPickRepository {
         backgroundColor: white,
         colorText: primaryColorApp,
         icon: Icon(Icons.check, color: Colors.red),
+        isDismissible: false,
       );
 
       debugPrint('Error resPicks: $e, $s');
@@ -179,6 +181,7 @@ class PickingPickRepository {
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.check, color: Colors.red),
+              isDismissible: false,
             );
           } else if (jsonResponse['result']['code'] == 200) {
             if (jsonResponse['result'].containsKey('result')) {
@@ -246,6 +249,7 @@ class PickingPickRepository {
         backgroundColor: white,
         colorText: primaryColorApp,
         icon: Icon(Icons.check, color: Colors.red),
+        isDismissible: false,
       );
 
       debugPrint('Error resPicksDone: $e, $s');
@@ -285,6 +289,7 @@ class PickingPickRepository {
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.check, color: Colors.red),
+              isDismissible: false,
             );
           } else if (jsonResponse['result']['code'] == 200) {
             if (jsonResponse['result'].containsKey('result')) {
@@ -352,6 +357,7 @@ class PickingPickRepository {
         backgroundColor: white,
         colorText: primaryColorApp,
         icon: Icon(Icons.check, color: Colors.red),
+        isDismissible: false,
       );
 
       debugPrint('Error resPicksDone: $e, $s');
@@ -483,6 +489,7 @@ class PickingPickRepository {
         backgroundColor: white,
         colorText: primaryColorApp,
         icon: Icon(Icons.check, color: Colors.red),
+        isDismissible: false,
       );
 
       debugPrint('Error resPicks: $e, $s');
@@ -527,6 +534,7 @@ class PickingPickRepository {
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: Icon(Icons.check, color: Colors.red),
+              isDismissible: false,
             );
           } else if (jsonResponse['result']['code'] == 200) {
             if (jsonResponse['result'].containsKey('result')) {
@@ -600,6 +608,7 @@ class PickingPickRepository {
         backgroundColor: white,
         colorText: primaryColorApp,
         icon: Icon(Icons.check, color: Colors.red),
+        isDismissible: false,
       );
 
       debugPrint('Error getPickId: $e, $s');

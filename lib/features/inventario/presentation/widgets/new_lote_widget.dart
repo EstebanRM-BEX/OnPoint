@@ -262,6 +262,7 @@ class _NewLoteScreenState extends State<NewLoteInventarioScreen>
                             backgroundColor: white,
                             colorText: primaryColorApp,
                             icon: const Icon(Icons.check, color: Colors.green),
+                            isDismissible: false,
                           );
                         },
                         style: ElevatedButton.styleFrom(
@@ -716,6 +717,7 @@ class _NewLoteScreenState extends State<NewLoteInventarioScreen>
         backgroundColor: white,
         colorText: primaryColorApp,
         icon: const Icon(Icons.error, color: Colors.amber),
+        isDismissible: false,
       );
       return;
     }
@@ -729,6 +731,7 @@ class _NewLoteScreenState extends State<NewLoteInventarioScreen>
         backgroundColor: white,
         colorText: primaryColorApp,
         icon: const Icon(Icons.error, color: Colors.amber),
+        isDismissible: false,
       );
       return;
     }
@@ -742,6 +745,7 @@ class _NewLoteScreenState extends State<NewLoteInventarioScreen>
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: const Icon(Icons.error, color: Colors.amber),
+          isDismissible: false,
         );
         return;
       }
@@ -753,6 +757,7 @@ class _NewLoteScreenState extends State<NewLoteInventarioScreen>
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: const Icon(Icons.error, color: Colors.amber),
+          isDismissible: false,
         );
         return;
       }

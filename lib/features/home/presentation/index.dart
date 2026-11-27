@@ -266,6 +266,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
               backgroundColor: white,
               colorText: primaryColorApp,
               icon: const Icon(Icons.error, color: Colors.red),
+              isDismissible: false,
             );
           }
           if (state is AppVersionUpdateState) {

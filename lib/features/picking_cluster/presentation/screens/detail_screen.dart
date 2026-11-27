@@ -74,6 +74,7 @@ class _DetailClusterScreenState extends State<DetailClusterScreen>
                 colorText: primaryColorApp,
                 icon: const Icon(Icons.check, color: Colors.green),
                 duration: const Duration(seconds: 3),
+                isDismissible: false,
               );
             }
           },
@@ -93,6 +94,7 @@ class _DetailClusterScreenState extends State<DetailClusterScreen>
                 icon: const Icon(Icons.check, color: Colors.green),
                 showProgressIndicator: true,
                 duration: const Duration(seconds: 2),
+                isDismissible: false,
               );
             } else if (state is SendProductEditOdooStateError) {
               hideLoadingDialog();
@@ -114,6 +116,7 @@ class _DetailClusterScreenState extends State<DetailClusterScreen>
                       : Colors.amber,
                 ),
                 duration: const Duration(seconds: 4),
+                isDismissible: false,
               );
             }
           },

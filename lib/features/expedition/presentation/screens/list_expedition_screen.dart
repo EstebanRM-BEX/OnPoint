@@ -168,6 +168,7 @@ class _ListExpeditionScreenState extends State<ListExpeditionScreen>
                 backgroundColor: white,
                 colorText: red,
                 snackPosition: SnackPosition.TOP,
+                isDismissible: false,
               );
             }
           },
@@ -245,6 +246,7 @@ class _ListExpeditionScreenState extends State<ListExpeditionScreen>
                         backgroundColor: white,
                         colorText: primaryColorApp,
                         snackPosition: SnackPosition.TOP,
+                        isDismissible: false,
                       );
                     }
                     if (state is ExpedicionListError) {

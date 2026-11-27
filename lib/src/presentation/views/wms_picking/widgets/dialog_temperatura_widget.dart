@@ -104,7 +104,7 @@ class _DialogTemperatureState extends State<DialogTemperature>
                           duration: const Duration(seconds: 2),
                           backgroundColor: Colors.white,
                           colorText: primaryColorApp,
-                          icon: Icon(Icons.error, color: Colors.red));
+                          icon: Icon(Icons.error, color: Colors.red), isDismissible: false);
                       return;
                     }
 

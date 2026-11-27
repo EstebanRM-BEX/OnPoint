@@ -920,6 +920,7 @@ class _ScanProductConteoScreenState extends State<ScanProductConteoScreen>
         duration: const Duration(milliseconds: 1000),
         icon: Icon(Icons.error, color: Colors.amber),
         snackPosition: SnackPosition.TOP,
+        isDismissible: false,
       );
 
       return;
@@ -938,6 +939,7 @@ class _ScanProductConteoScreenState extends State<ScanProductConteoScreen>
         duration: const Duration(milliseconds: 1000),
         icon: Icon(Icons.error, color: Colors.amber),
         snackPosition: SnackPosition.TOP,
+        isDismissible: false,
       );
       return;
     }
@@ -953,6 +955,7 @@ class _ScanProductConteoScreenState extends State<ScanProductConteoScreen>
           backgroundColor: white,
           colorText: primaryColorApp,
           icon: Icon(Icons.error, color: Colors.amber),
+          isDismissible: false,
         );
         return;
       } else {

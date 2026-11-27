@@ -262,6 +262,7 @@ class _PickingClusterScreenState extends State<PickingClusterScreen> {
                   icon: const Icon(Icons.error, color: Colors.red),
                   showProgressIndicator: true,
                   duration: const Duration(seconds: 5),
+                  isDismissible: false,
                 );
               }
 
@@ -296,6 +297,7 @@ class _PickingClusterScreenState extends State<PickingClusterScreen> {
                   colorText: primaryColorApp,
                   icon: const Icon(Icons.error, color: Colors.red),
                   duration: const Duration(seconds: 4),
+                  isDismissible: false,
                 );
               }
             },
@@ -346,6 +348,7 @@ class _PickingClusterScreenState extends State<PickingClusterScreen> {
                   icon: const Icon(Icons.error, color: Colors.red),
                   showProgressIndicator: true,
                   duration: const Duration(seconds: 5),
+                  isDismissible: false,
                 );
               }
             },

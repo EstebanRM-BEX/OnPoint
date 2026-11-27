@@ -89,6 +89,7 @@ class _DialogConfirmatedPackingState extends State<DialogConfirmatedPacking>
       backgroundColor: white,
       colorText: primaryColorApp,
       icon: const Icon(Icons.error, color: Colors.amber),
+      isDismissible: false,
     );
   }
 

@@ -511,6 +511,7 @@ class _ScanProductPickScreenState extends State<ScanProductPickScreen>
                                       Icons.error,
                                       color: Colors.green,
                                     ),
+                                    isDismissible: false,
                                   );
                                 } else {
                                   Get.snackbar(
@@ -522,6 +523,7 @@ class _ScanProductPickScreenState extends State<ScanProductPickScreen>
                                       Icons.error,
                                       color: Colors.green,
                                     ),
+                                    isDismissible: false,
                                   );
                                 }
 
@@ -620,6 +622,7 @@ class _ScanProductPickScreenState extends State<ScanProductPickScreen>
                                       Icons.error,
                                       color: Colors.green,
                                     ),
+                                    isDismissible: false,
                                   );
                                 } else {
                                   Get.snackbar(
@@ -631,6 +634,7 @@ class _ScanProductPickScreenState extends State<ScanProductPickScreen>
                                       Icons.error,
                                       color: Colors.green,
                                     ),
+                                    isDismissible: false,
                                   );
                                 }
 
@@ -676,6 +680,7 @@ class _ScanProductPickScreenState extends State<ScanProductPickScreen>
                                   duration: const Duration(seconds: 4),
                                   icon: const Icon(Icons.cloud_off,
                                       color: Colors.orange),
+                                      isDismissible: false,
                                 );
                               }
 
@@ -688,6 +693,7 @@ class _ScanProductPickScreenState extends State<ScanProductPickScreen>
                                   colorText: primaryColorApp,
                                   icon: const Icon(Icons.cloud_done,
                                       color: Colors.green),
+                                      isDismissible: false,
                                 );
                               }
 
@@ -818,6 +824,7 @@ class _ScanProductPickScreenState extends State<ScanProductPickScreen>
                                     Icons.check_circle,
                                     color: Colors.green,
                                   ),
+                                  isDismissible: false,
                                 );
                               }
 
