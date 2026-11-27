@@ -170,3 +170,18 @@ El stack no tiene frames de la app. Hay solo 3 `AnimationController` propios (`s
 3. **Fase 3** en el siguiente ciclo.
 
 **Cierre:** 7 días con 1.7.11 por encima del 80 % de los usuarios activos sin eventos nuevos de A, C, D, E y F. Recién ahí se cierran los issues en Crashlytics (si reaparecen, se reabren solos como regresión).
+
+---
+
+## Estado (2026-11-27)
+
+| Fase | Estado | Commits |
+|---|---|---|
+| 0 | Hecha | `1ebd1bcb` |
+| 1 | Hecha | `ced7020b`, `a8f89d20`, `d9193d8b`, `2904793d` (1.2 ya estaba en `8c7a68fa`) |
+| 2 | Hecha | `cde845ff` (F), `58bc2c8e` (G) |
+| 3 | Pendiente | — |
+
+**Diagnóstico real de la fase 2** (stacks en Crashlytics):
+- **F:** `Iterable.lastWhere ← NavigatorState._pushReplacementEntry`. En el sheet de bases de datos, un segundo deslizamiento mientras el sheet se cerraba hacía otro `pop()`, que sacaba la página de empresa y la dejaba sin ruta presente. Se protegió el sheet (`isCurrent`) y la página (flag + `isActive`). Hay un test de widget que reproduce el doble envío.
+- **G:** `AnimationController.reset ← Timer` de GetX `SnackbarController._removeEntry` (`Timer(200ms, _controller.reset)` después de un swipe). Tiene 12 eventos y 11 usuarios; la clave `screen` sale en todas las pantallas, con Info Rápida en el 50 %. Se agregó `isDismissible: false` a las 176 llamadas y el test `test/architecture/snackbar_no_deslizable_test.dart`.
