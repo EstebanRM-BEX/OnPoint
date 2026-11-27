@@ -6,9 +6,15 @@ import 'package:wms_app/main.dart'; // Acceso al navigatorKey global
 ///
 /// Usa el `navigatorKey` global (igual que HttpResponseHandler), por lo que
 /// puede llamarse desde cualquier parte sin necesidad de un BuildContext.
+///
+/// Si ya hay un diálogo abierto con el MISMO mensaje no abre otro: varias
+/// operaciones que fallan por la misma causa en ráfaga (p. ej. todas las
+/// consultas a una base local que no abre) apilaban N diálogos idénticos y el
+/// operario tenía que cerrarlos uno a uno con la flecha de atrás.
 Future<void> showScrollableErrorDialog(String errorMessage) async {
   final context = navigatorKey.currentContext;
   if (context == null) return;
+  if (!_mensajesAbiertos.add(errorMessage)) return;
 
   return showDialog<void>(
     context: context,
@@ -57,5 +63,8 @@ Future<void> showScrollableErrorDialog(String errorMessage) async {
         ),
       ],
     ),
-  );
+  ).whenComplete(() => _mensajesAbiertos.remove(errorMessage));
 }
+
+/// Mensajes con un diálogo de error abierto ahora mismo.
+final Set<String> _mensajesAbiertos = {};
