@@ -194,10 +194,12 @@ class ProductRepositoryImpl implements ProductRepository {
 - Inyectar use cases (no repositorios)
 - Agregar anotación `@injectable`
 - Manejar `Either` con `fold`
+- Usar `SafeBlocMixin` (lo exige `test/architecture/blocs_con_safe_bloc_mixin_test.dart`)
 
 ```dart
 @injectable
-class ProductBloc extends Bloc<ProductEvent, ProductState> {
+class ProductBloc extends Bloc<ProductEvent, ProductState>
+    with SafeBlocMixin<ProductEvent, ProductState> {
   final GetProducts getProducts;
 
   ProductBloc({required this.getProducts}) : super(ProductInitial()) {
@@ -293,6 +295,22 @@ BlocBuilder<ProductBloc, ProductState>(
 - [ ] Estados manejan todos los escenarios
 - [ ] Ejecutado build_runner exitosamente
 - [ ] BLoC se obtiene con `getIt<BlocName>()`
+- [ ] BLoC usa `SafeBlocMixin`
+
+## 🛡️ Reglas anti-crash (Crashlytics 1.7.x)
+
+Cada regla salió de un crash real en producción (`docs/plan_fix_crashes_1.7.10.md`).
+
+| Regla | Por qué |
+|---|---|
+| Todo bloc usa `with SafeBlocMixin<E, S>` | `add()` después de `close()` lanza una excepción fatal. Lo exige un test de arquitectura |
+| En diálogos de confirmación, tomar el bloc **antes** de `showDialog`: `final bloc = context.read<X>();` y usar `bloc.add(...)` en `onAccepted` | El `context` de la pantalla puede estar desmontado al aceptar ("Provider not found") |
+| No usar `context` después de un `await` sin revisar `if (!context.mounted) return;` | Mismo motivo |
+| En `onPressed`, no usar `!` sobre estado mutable: copiarlo a una variable local y revisar null (`final idx = _selectedIndex; if (idx == null) return;`) | El estado puede cambiar entre el build y el toque |
+| `ListView.builder` toma la lista **una vez por build** (`final items = List.of(...)`) y usa esa copia en `itemCount` e `itemBuilder` | Si la lista cambia sin rebuild aparece un `RangeError` |
+| Todo `Get.snackbar(...)` lleva `isDismissible: false` | Bug de GetX al deslizar: `AnimationController.stop` sobre un controller liberado. Lo exige un test de arquitectura |
+| Navegar desde un `BlocListener` una sola vez: flag + `ModalRoute.of(context)?.isActive` | Si la ruta ya salió, `pushReplacementNamed` lanza "No element" |
+| Un `HttpClient` propio no compite con `Future.timeout` contra su `connectionTimeout`; las sondas corren en zona protegida (`guardedProbe`) | El `SocketException` tardío llega a la zona global como falla fatal |
 
 ---
 
