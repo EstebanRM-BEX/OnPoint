@@ -342,13 +342,17 @@ class _TransferenciaMultiusuarioNewLoteScreenState
                     ),
                     child: ElevatedButton(
                       onPressed: () {
+                        // Mismo caso que ubicación destino: la selección se
+                        // puede limpiar entre el build y el toque.
+                        final idx = _selectedIndex;
+                        if (idx == null) return;
                         final state = context
                             .read<TransferenciaMultiusuarioLoteBloc>()
                             .state;
                         if (state is! TransferenciaLotesLoaded) return;
                         final lotes = _filteredLotes(state.lotes);
-                        if (_selectedIndex! >= lotes.length) return;
-                        _returnToScan(lote: lotes[_selectedIndex!]);
+                        if (idx >= lotes.length) return;
+                        _returnToScan(lote: lotes[idx]);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryColorApp,

@@ -367,6 +367,11 @@ class _TransferenciaMultiusuarioLocationDestScreenState
                     ),
                     child: ElevatedButton(
                       onPressed: () {
+                        // Se lee al tocar, no al construir: una página nueva
+                        // de resultados pudo limpiar la selección antes del
+                        // rebuild (crash `_selectedIndex!` en 1.7.7–1.7.9).
+                        final idx = _selectedIndex;
+                        if (idx == null) return;
                         final state = context
                             .read<TransferenciaMultiusuarioLocationDestBloc>()
                             .state;
@@ -374,10 +379,8 @@ class _TransferenciaMultiusuarioLocationDestScreenState
                             is! TransferenciaMultiusuarioLocationDestLoaded) {
                           return;
                         }
-                        if (_selectedIndex! >= state.ubicaciones.length) return;
-                        _returnToScan(
-                          ubicacion: state.ubicaciones[_selectedIndex!],
-                        );
+                        if (idx >= state.ubicaciones.length) return;
+                        _returnToScan(ubicacion: state.ubicaciones[idx]);
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: primaryColorApp,
