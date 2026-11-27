@@ -29,6 +29,7 @@ class _EnterprisePageState extends State<EnterprisePage>
   final TextEditingController _urlController = TextEditingController();
   final FocusNode _urlFocusNode = FocusNode();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  bool _navegandoAAuth = false;
 
   // Watchdog de teclado: en PDAs con escáner activo (Zebra/Urovo/Chainway)
   // el IME del sistema puede ocultar el teclado suave por sí solo mientras
@@ -103,7 +104,13 @@ class _EnterprisePageState extends State<EnterprisePage>
             );
             break;
           case EnterpriseStatus.databaseSelected:
-            getIt<IStorageService>().nameDatabase = state.selectedDatabase!;
+            final database = state.selectedDatabase;
+            // Navegar una sola vez y solo si esta página sigue en el stack:
+            // si ya salió, pushReplacement no encuentra ruta que reemplazar.
+            if (_navegandoAAuth || database == null) break;
+            if (!(ModalRoute.of(context)?.isActive ?? false)) break;
+            _navegandoAAuth = true;
+            getIt<IStorageService>().nameDatabase = database;
             Navigator.pushReplacementNamed(context, 'auth');
             break;
           case EnterpriseStatus.initial:

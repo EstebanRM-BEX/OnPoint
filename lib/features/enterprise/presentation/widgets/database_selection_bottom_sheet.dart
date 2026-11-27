@@ -36,6 +36,13 @@ class DatabaseSelectionBottomSheet extends StatelessWidget {
               padding: const EdgeInsets.symmetric(vertical: 6.0),
               child: SlideAction(
                 onSubmit: () {
+                  // Un segundo deslizamiento (otra base o la misma) mientras
+                  // el sheet ya se cierra hacía un pop() de más que sacaba la
+                  // página de empresa → pushReplacementNamed sin ruta presente
+                  // ("Bad state: No element", Crashlytics 1.7.1–1.7.10).
+                  if (!(ModalRoute.of(context)?.isCurrent ?? false)) {
+                    return null;
+                  }
                   context.read<EnterpriseBloc>().add(
                         SelectDatabaseEvent(database: db, url: url),
                       );
