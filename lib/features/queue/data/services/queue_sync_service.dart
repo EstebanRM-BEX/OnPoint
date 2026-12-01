@@ -36,11 +36,10 @@ class QueueSyncService {
     purgeDoneAfter = _defaultPurgeDoneAfter;
   }
 
-  StreamSubscription<List<QueueItemEntity>>? _subscription;
   AppLifecycleListener? _lifecycle;
   Timer? _timer;
 
-  bool get isRunning => _subscription != null;
+  bool get isRunning => _timer != null;
 
   void registerHandler(String operation, QueueHandler handler) {
     _handlers[operation] = handler;
@@ -52,8 +51,9 @@ class QueueSyncService {
     await _repository.recoverInterruptedItems();
     await _repository.purgeOldDoneItems(purgeDoneAfter);
 
-    _subscription = _repository.watchAll().listen((_) {});
-
+    // Sin suscripción permanente a watchAll(): consulta SQLite cada 500 ms
+    // mientras alguien escuche, también en segundo plano. Solo la debe usar
+    // una pantalla abierta.
     _timer = Timer.periodic(retryInterval, (_) => _releaseQueue());
 
     if (observeLifecycle) {
@@ -64,8 +64,6 @@ class QueueSyncService {
   }
 
   Future<void> stop() async {
-    await _subscription?.cancel();
-    _subscription = null;
     _timer?.cancel();
     _timer = null;
     _lifecycle?.dispose();
