@@ -28,6 +28,25 @@ class WebSocketService implements IWebSocketService {
   // --- VARIABLES DE RECONEXIÓN ---
   int _reconnectAttempts = 0;
   Timer? _reconnectTimer;
+  StreamSubscription<dynamic>? _channelSubscription;
+
+  // --- SEGUNDO PLANO ---
+  /// Margen antes de cerrar la conexión: la cámara o un diálogo del sistema
+  /// también pausan la app y no vale la pena reconectar por eso.
+  @visibleForTesting
+  Duration backgroundGrace = const Duration(seconds: 30);
+  AppLifecycleListener? _lifecycle;
+  Timer? _backgroundTimer;
+  bool _suspended = false;
+
+  /// Última notificación recibida: al reconectar se piden las posteriores,
+  /// para recuperar lo que llegó con la conexión cerrada (mientras el
+  /// servidor las conserve).
+  int _lastNotificationId = 0;
+
+  /// Las actualizaciones se aplican de a una y en orden: al recuperar varias
+  /// del mismo producto, en paralelo una vieja podía ganarle a una nueva.
+  Future<void> _pendingUpdates = Future.value();
 
   // Stream para exponer los mensajes a la UI
   final StreamController<dynamic> _messageController =
@@ -47,12 +66,18 @@ class WebSocketService implements IWebSocketService {
   /// Inicia la conexión al WebSocket
   @override
   Future<void> connect() async {
+    _lifecycle ??= AppLifecycleListener(
+      onPause: _onAppPaused,
+      onResume: _onAppResumed,
+    );
+
     // 1. Validaciones previas
     final bool isLoggedIn = await PrefUtils.getIsLoggedIn();
     if (!isLoggedIn) return;
 
-    // Si ya estamos conectados (o conectando), no hacemos nada
-    if (_isConnected || _isConnecting) return;
+    // En segundo plano no se conecta; si ya estamos conectados (o
+    // conectando), no hacemos nada
+    if (_suspended || _isConnected || _isConnecting) return;
 
     _manuallyDisconnected = false;
     _isConnecting = true;
@@ -107,21 +132,22 @@ class WebSocketService implements IWebSocketService {
       };
 
       // 5. Conectar usando IOWebSocketChannel
-      _channel = IOWebSocketChannel.connect(
+      final channel = IOWebSocketChannel.connect(
         Uri.parse(socketUrl),
         headers: headers,
         pingInterval:
             const Duration(seconds: 10), // Ping para mantener viva la conexión
       );
+      _channel = channel;
 
       // connect() no espera el handshake: si el servidor lo rechaza (ej. 400),
       // el error queda sin capturar y llega a Crashlytics como fatal. Se espera
       // aquí para que caiga en el catch y siga el backoff normal.
-      await _channel!.ready;
+      await channel.ready;
 
-      // Se desconectó manualmente mientras se esperaba el handshake.
-      if (_manuallyDisconnected) {
-        _channel?.sink.close();
+      // Se desconectó, o la app pasó a segundo plano, durante el handshake.
+      if (_manuallyDisconnected || _suspended) {
+        channel.sink.close();
         _channel = null;
         return;
       }
@@ -132,7 +158,7 @@ class WebSocketService implements IWebSocketService {
       _reconnectTimer?.cancel();
 
       // 6. Escuchar eventos
-      _channel!.stream.listen(
+      _channelSubscription = channel.stream.listen(
         (data) {
           _handleMessage(data);
         },
@@ -183,7 +209,7 @@ class WebSocketService implements IWebSocketService {
       "event_name": "subscribe",
       "data": {
         "channels": ["pda_product_catalog"],
-        "last": 0
+        "last": _lastNotificationId
       }
     };
 
@@ -210,6 +236,8 @@ class WebSocketService implements IWebSocketService {
         // Mensajes de notificación del servidor (ej. actualizaciones de producto)
         for (final item in decoded) {
           if (item is! Map<String, dynamic>) continue;
+          final id = item['id'];
+          if (id is int && id > _lastNotificationId) _lastNotificationId = id;
           final msg = item['message'];
           if (msg is! Map<String, dynamic>) continue;
           if (msg['type'] != 'notification') continue;
@@ -218,7 +246,7 @@ class WebSocketService implements IWebSocketService {
           if (payload['action'] == 'update') {
             final wsData = payload['data'];
             if (wsData is Map<String, dynamic>) {
-              _handleProductUpdate(wsData);
+              _enqueueProductUpdate(wsData);
             }
           }
         }
@@ -236,9 +264,22 @@ class WebSocketService implements IWebSocketService {
       _statusController.add(WebSocketConnectionStatus.error);
     }
 
-    if (!_messageController.isClosed) {
-      _messageController.add(data);
-    }
+    // Se avisa después de escribir en SQLite: quien escucha recarga de ahí.
+    _pendingUpdates = _pendingUpdates.then((_) {
+      if (!_messageController.isClosed) _messageController.add(data);
+    });
+  }
+
+  void _enqueueProductUpdate(Map<String, dynamic> wsData) {
+    _pendingUpdates = _pendingUpdates.then((_) async {
+      // La sesión se cerró con actualizaciones en cola: la BD ya no es suya.
+      if (_manuallyDisconnected) return;
+      try {
+        await _handleProductUpdate(wsData);
+      } catch (e, s) {
+        debugPrint('❌ WebSocket: error aplicando producto: $e\n$s');
+      }
+    });
   }
 
   /// Compara el producto recibido por WS con SQLite y actualiza los campos que cambiaron
@@ -403,7 +444,7 @@ class WebSocketService implements IWebSocketService {
 
   /// Programa una reconexión con backoff exponencial (1s, 2s, 4s … hasta 30s)
   void _scheduleReconnect() {
-    if (_manuallyDisconnected) return;
+    if (_manuallyDisconnected || _suspended) return;
     _reconnectTimer?.cancel();
     final delay = Duration(seconds: min(30, pow(2, _reconnectAttempts).toInt()));
     _reconnectAttempts++;
@@ -421,16 +462,47 @@ class WebSocketService implements IWebSocketService {
     _isSubscribed = false;
   }
 
+  /// Cierra el canal actual sin que su `onDone` dispare una reconexión.
+  void _closeChannel() {
+    _channelSubscription?.cancel();
+    _channelSubscription = null;
+    _channel?.sink.close();
+    _channel = null;
+    _resetConnectionState();
+  }
+
+  void _onAppPaused() {
+    _backgroundTimer?.cancel();
+    _backgroundTimer = Timer(backgroundGrace, _suspend);
+  }
+
+  void _onAppResumed() {
+    _backgroundTimer?.cancel();
+    if (!_suspended) return;
+    _suspended = false;
+    _reconnectAttempts = 0;
+    if (!_manuallyDisconnected) unawaited(connect());
+  }
+
+  /// En segundo plano la conexión (ping, reconexiones y escrituras en la BD)
+  /// gasta CPU y Android termina cerrando la app por eso.
+  void _suspend() {
+    _suspended = true;
+    _reconnectTimer?.cancel();
+    // Un handshake en curso lo resuelve connect() cuando termine.
+    if (_isConnecting || _manuallyDisconnected) return;
+    _closeChannel();
+    _statusController.add(WebSocketConnectionStatus.disconnected);
+  }
+
   /// Cierra la conexión manualmente (no programa reconexión)
   @override
   void disconnect() {
     _manuallyDisconnected = true;
     _reconnectTimer?.cancel();
-    if (_channel != null) {
-      _channel!.sink.close();
-      _channel = null;
-    }
-    _resetConnectionState();
+    // Otra sesión puede ser de otro servidor: sus ids no sirven.
+    _lastNotificationId = 0;
+    _closeChannel();
     _statusController.add(WebSocketConnectionStatus.disconnected);
     debugPrint("🔌 WebSocket: Desconectado manualmente.");
   }
@@ -438,6 +510,9 @@ class WebSocketService implements IWebSocketService {
   /// Limpieza total al destruir el servicio
   @override
   void dispose() {
+    _backgroundTimer?.cancel();
+    _lifecycle?.dispose();
+    _lifecycle = null;
     disconnect();
     _messageController.close();
     _statusController.close();
