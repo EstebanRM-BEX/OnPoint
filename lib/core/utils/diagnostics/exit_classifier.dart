@@ -51,11 +51,14 @@ class SalidaAndroid {
   final int? pss;
 
   /// Limpieza normal del sistema, no un cierre anómalo. `OTHER` + "empty
-  /// for too long": Android liberó un proceso en caché que llevaba mucho
-  /// tiempo en segundo plano.
+  /// for too long" (el proceso llevaba mucho tiempo en caché) o "too many
+  /// empty" (había demasiados procesos en caché): Android liberó la app
+  /// estando en segundo plano.
   bool get esBenigna =>
       motivosBenignos.contains(reason) ||
-      (reason == 'OTHER' && description.contains('empty for'));
+      (reason == 'OTHER' && _descripcionesDeCache.any(description.contains));
+
+  static const _descripcionesDeCache = ['empty for', 'too many empty'];
 
   List<String> get informacion => [
     'reason: $reason',

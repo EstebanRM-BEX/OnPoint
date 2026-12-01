@@ -115,6 +115,10 @@ void main() {
         salida('OTHER', description: 'empty for too long').esBenigna,
         isTrue,
       );
+      expect(
+        salida('OTHER', description: 'too many empty').esBenigna,
+        isTrue,
+      );
       expect(salida('OTHER', description: 'otro').esBenigna, isFalse);
       expect(salida('LOW_MEMORY').esBenigna, isFalse);
     });
