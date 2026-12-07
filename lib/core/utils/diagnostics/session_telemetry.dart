@@ -41,6 +41,18 @@ class SessionTelemetry {
     } catch (_) {}
   }
 
+  /// Expiración normal al arrancar (≥12 h sin actividad, p. ej. al abrir la
+  /// PDA al día siguiente). No es un fallo: solo breadcrumb, para que aparezca
+  /// en "Registros" si después hay un crash, sin abrir un issue propio.
+  static void sessionExpiredOnStart() {
+    debugPrint('🚪 Sesión expirada al arrancar (≥12 h sin actividad)');
+    if (kDebugMode) return;
+    try {
+      FirebaseCrashlytics.instance
+          .log('Sesión expirada al arrancar (≥12 h sin actividad)');
+    } catch (_) {}
+  }
+
   static void sessionTimeoutLogout({
     required bool enSegundoPlano,
     required Duration inactividad,

@@ -106,7 +106,9 @@ class _CheckAuthPageState extends State<CheckAuthPage> {
             Navigator.pushNamedAndRemoveUntil(
                 context, 'enterprice', (_) => false);
           } else if (state is AuthExpired) {
-            _irAEnterprise('AuthExpired', null);
+            // Expiración legítima de 12 h: no es una salida forzada.
+            SessionTelemetry.sessionExpiredOnStart();
+            _irAEnterprise('AuthExpired', null, reportar: false);
           } else if (state is AuthError) {
             _irAEnterprise('AuthError', null);
           }
