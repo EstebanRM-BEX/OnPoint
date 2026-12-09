@@ -38,5 +38,13 @@ Future<File?> comprimirImagen(File file, {int maxSizeInMB = 5}) async {
   debugPrint(
       "Tamaño comprimido: ${compressedFile.lengthSync() / (1024 * 1024)} MB");
 
+  // El original de la cámara ya no se necesita: se borra para no dejar fotos
+  // de más en el almacenamiento de la app.
+  if (file.path != targetPath) {
+    try {
+      await file.delete();
+    } catch (_) {}
+  }
+
   return compressedFile;
 }

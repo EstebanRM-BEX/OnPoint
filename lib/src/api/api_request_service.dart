@@ -339,6 +339,7 @@ class ApiRequestService {
 
       closeLoading?.call();
       debugPrint('✅ MULTIPART $endpoint → ${response.statusCode}');
+      await _borrarImagenSiConfirmada(imageFile, response);
       return response;
     } on TimeoutException catch (e) {
       debugPrint('🔴 [postMultipart] Timeout: $e');
@@ -441,6 +442,7 @@ class ApiRequestService {
 
       closeLoading?.call();
       debugPrint('✅ MULTIPART DYNAMIC $endpoint → ${response.statusCode}');
+      await _borrarImagenSiConfirmada(imageFile, response);
       return response;
     } on TimeoutException catch (e) {
       debugPrint('🔴 [postMultipartDynamic] Timeout: $e');
@@ -453,6 +455,31 @@ class ApiRequestService {
       closeLoading?.call();
       debugPrint('🔴 [postMultipartDynamic] Error: $e\n$s');
       return buildClientErrorResponse(500, 'Error en la solicitud: $e');
+    }
+  }
+
+  /// Borra la foto temporal una vez el servidor confirmó la recepción: HTTP 2xx
+  /// y, si el cuerpo es JSON, sin `error` ni `code` distinto de 200. Si falló,
+  /// el archivo se conserva para poder reintentar.
+  Future<void> _borrarImagenSiConfirmada(
+    File imageFile,
+    http.Response response,
+  ) async {
+    try {
+      if (response.statusCode < 200 || response.statusCode >= 300) return;
+      try {
+        final body = jsonDecode(response.body);
+        if (body is Map) {
+          if (body.containsKey('error')) return;
+          final code = body['code'];
+          if (code is num && code != 200) return;
+        }
+      } catch (_) {
+        // Cuerpo no JSON: basta el 2xx.
+      }
+      if (await imageFile.exists()) await imageFile.delete();
+    } catch (e) {
+      debugPrint('⚠️ No se pudo borrar la imagen temporal: $e');
     }
   }
 

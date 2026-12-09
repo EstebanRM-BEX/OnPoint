@@ -61,10 +61,14 @@ android {
 
     buildTypes {
         release {
-            // Usa la keystore de release si existe key.properties;
-            // si no, cae a debug para no romper builds locales.
-            signingConfig = keystorePropertiesFile.exists() ? signingConfigs.release : signingConfigs.debug
+            // Release SIEMPRE con la keystore de producción (ver verificación
+            // al final de este archivo): nunca se firma con la clave debug.
+            signingConfig = signingConfigs.release
             debuggable false
+            // R8: reduce y ofusca el código Java/Kotlin (reglas en proguard-rules.pro).
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
@@ -85,4 +89,16 @@ dependencies {
     implementation 'androidx.camera:camera-camera2:1.4.2'
     implementation 'androidx.camera:camera-lifecycle:1.4.2'
     implementation 'com.google.mlkit:barcode-scanning:17.3.0'
+}
+
+// Falla el build si se intenta generar un release sin key.properties, en vez
+// de firmar en silencio con la clave debug.
+gradle.taskGraph.whenReady { graph ->
+    def releaseTask = graph.allTasks.any {
+        it.project == project && it.name ==~ /(assemble|bundle|package)Release.*/
+    }
+    if (releaseTask && !keystorePropertiesFile.exists()) {
+        throw new GradleException(
+            "Falta android/key.properties: no se puede generar un build release firmado con la clave debug.")
+    }
 }

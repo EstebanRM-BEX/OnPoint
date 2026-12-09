@@ -41,9 +41,6 @@ class RouteInfo {
   final DateTime openedAt;
 }
 
-/// Nombre de la ruta del propio inspector: se excluye de los conteos.
-const kAppInspectorRouteName = 'app_inspector';
-
 /// Lleva el stack de rutas del Navigator raíz para detectar pantallas o
 /// diálogos que se acumulan. Se registra en `navigatorObservers`.
 class RouteStackTracker extends NavigatorObserver {
@@ -53,9 +50,9 @@ class RouteStackTracker extends NavigatorObserver {
   final List<Route<dynamic>> _routes = [];
   final Map<Route<dynamic>, DateTime> _openedAt = {};
 
-  bool _tracked(Route<dynamic> r) => r.settings.name != kAppInspectorRouteName;
+  bool _tracked(Route<dynamic> r) => true;
 
-  /// Stack actual (base → cima) sin el diálogo del inspector.
+  /// Stack actual (base → cima).
   List<RouteInfo> get routes => [
     for (final r in _routes)
       if (_tracked(r))

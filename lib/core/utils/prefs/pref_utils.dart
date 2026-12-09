@@ -34,14 +34,24 @@ class PrefUtils {
 
 //guardamos la cookie de la ultima petición
   static Future<void> setCookie(String cookie) async {
+    await SecureStorage.setCookie(cookie);
+    // Limpia el valor legado en texto plano si existía.
     SharedPreferences preferences = await SharedPreferences.getInstance();
-    await preferences.setString(PrefKeys.cookie, cookie);
+    await preferences.remove(PrefKeys.cookie);
   }
 
 //obtenemos la cookie de la ultima petición
   static Future<String> getCookie() async {
+    final secure = await SecureStorage.getCookie();
+    if (secure.isNotEmpty) return secure;
+    // Migración: cookie legada en SharedPreferences → SecureStorage.
     SharedPreferences preferences = await SharedPreferences.getInstance();
-    return preferences.getString(PrefKeys.cookie) ?? "";
+    final legacy = preferences.getString(PrefKeys.cookie) ?? "";
+    if (legacy.isNotEmpty) {
+      await SecureStorage.setCookie(legacy);
+      await preferences.remove(PrefKeys.cookie);
+    }
+    return legacy;
   }
 
   // Guardar la hora actual como última actividad
@@ -169,6 +179,7 @@ class PrefUtils {
   //METODO PARA ELIMINAR LOS DATOS DEL USUARIO
   static Future<void> clearUserData() async {
     await SecureStorage.deleteUserPass();
+    await SecureStorage.deleteCookie();
     SharedPreferences preferences = await SharedPreferences.getInstance();
     await preferences.remove(PrefKeys.user);
     await preferences.remove(PrefKeys.email);
@@ -182,6 +193,7 @@ class PrefUtils {
   //metodo apra borrar los prefs pero no los de la pda
   static Future<void> clearPrefs() async {
     await SecureStorage.deleteUserPass();
+    await SecureStorage.deleteCookie();
     SharedPreferences preferences = await SharedPreferences.getInstance();
     await preferences.remove(PrefKeys.enterprise);
     await preferences.remove(PrefKeys.cookie);
@@ -278,18 +290,9 @@ class PrefUtils {
     return prefs.getBool(PrefKeys.networkOverlayVisible) ?? false;
   }
 
-  static Future<void> setAppInspectorVisible(bool visible) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(PrefKeys.appInspectorVisible, visible);
-  }
-
-  static Future<bool> getAppInspectorVisible() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(PrefKeys.appInspectorVisible) ?? false;
-  }
-
   static Future<void> clearSession() async {
     await SecureStorage.deleteUserPass();
+    await SecureStorage.deleteCookie();
     SharedPreferences preferences = await SharedPreferences.getInstance();
 
     // 1. Borramos la hora de actividad (CRÍTICO para que no haga loop infinito de logout)

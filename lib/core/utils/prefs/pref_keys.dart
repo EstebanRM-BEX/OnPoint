@@ -16,7 +16,6 @@ class PrefKeys {
   static const String fabricantePDA = "fabricantePDA";
   static const String cookie = "cookie";
   static const String networkOverlayVisible = "networkOverlayVisible";
-  static const String appInspectorVisible = "appInspectorVisible";
 
   // Configuración del home por dispositivo: no se borran al cerrar sesión.
   static const String homeModulesOrder = "homeModulesOrder";

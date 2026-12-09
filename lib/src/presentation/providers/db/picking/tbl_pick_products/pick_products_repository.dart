@@ -306,7 +306,8 @@ class PickProductsRepository {
       int batchId, int productId, int moveId, String date) async {
     final db = await DataBaseSqlite().getDatabaseInstance();
     final resUpdate = await db.rawUpdate(
-        "UPDATE $_table SET time_separate_start = '$date' WHERE batch_id = $batchId AND id_product = $productId AND id_move = $moveId");
+        "UPDATE $_table SET time_separate_start = ? WHERE batch_id = ? AND id_product = ? AND id_move = ?",
+        [date, batchId, productId, moveId]);
     debugPrint("tiemppo de inicio :$date  --> $resUpdate");
     return resUpdate;
   }
@@ -315,7 +316,8 @@ class PickProductsRepository {
       int batchId, int productId, int moveId, double time) async {
     final db = await DataBaseSqlite().getDatabaseInstance();
     final resUpdate = await db.rawUpdate(
-        "UPDATE $_table SET time_separate = $time WHERE batch_id = $batchId AND id_product = $productId AND id_move = $moveId");
+        "UPDATE $_table SET time_separate = ? WHERE batch_id = ? AND id_product = ? AND id_move = ?",
+        [time, batchId, productId, moveId]);
     debugPrint("totalStopwatchProduct: $resUpdate");
     return resUpdate;
   }
@@ -324,7 +326,8 @@ class PickProductsRepository {
       int batchId, String date, int productId, int moveId) async {
     final db = await DataBaseSqlite().getDatabaseInstance();
     final resUpdate = await db.rawUpdate(
-        "UPDATE $_table SET time_separate_end = '$date' WHERE batch_id = $batchId AND id_product = $productId AND id_move = $moveId");
+        "UPDATE $_table SET time_separate_end = ? WHERE batch_id = ? AND id_product = ? AND id_move = ?",
+        [date, batchId, productId, moveId]);
     debugPrint("endStopwatchProduct: $resUpdate");
     return resUpdate;
   }
@@ -334,8 +337,8 @@ class PickProductsRepository {
     try {
       final db = await DataBaseSqlite().getDatabaseInstance();
       final res = await db.rawQuery('''
-      SELECT $field FROM  $_table  WHERE batch_id = $batchId AND  id_product = $productId AND id_move = $moveId LIMIT 1
-    ''');
+      SELECT $field FROM  $_table  WHERE batch_id = ? AND  id_product = ? AND id_move = ? LIMIT 1
+    ''', [batchId, productId, moveId]);
       if (res.isNotEmpty) {
         String responsefield = res[0][field].toString();
         return responsefield;

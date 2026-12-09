@@ -23,6 +23,11 @@ class EnterpriseRepositoryImpl implements EnterpriseRepository {
 
   @override
   Future<Either<Failure, EnterpriseInfo>> searchEnterprise(String url) async {
+    if (!url.trim().toLowerCase().startsWith('https://')) {
+      return const Left(
+        ServerFailure('La dirección del servidor debe usar https://'),
+      );
+    }
     if (!await networkInfo.isConnected) {
       return const Left(NetworkFailure('Sin conexión a internet'));
     }

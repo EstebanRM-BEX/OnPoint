@@ -57,7 +57,6 @@ import 'package:wms_app/features/websocket/presentation/bloc/websocket_bloc.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wms_app/core/utils/diagnostics/bloc_registry.dart';
-import 'package:wms_app/features/app_inspector/presentation/widgets/app_inspector_overlay.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
 import 'package:wms_app/presentation/global/blocs/network/connection_status_cubit.dart';
@@ -75,6 +74,8 @@ import 'package:wms_app/core/utils/diagnostics/route_stack_tracker.dart';
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final ApiRequestService apiRequestService = ApiRequestService();
 
+/// Solo para desarrollo (servidores de prueba con certificado autofirmado).
+/// En release NO se instala: se valida la cadena TLS normalmente.
 class MyHttpOverrides extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) {
@@ -85,7 +86,7 @@ class MyHttpOverrides extends HttpOverrides {
 }
 
 void main() {
-  HttpOverrides.global = MyHttpOverrides();
+  if (kDebugMode) HttpOverrides.global = MyHttpOverrides();
   runZonedGuarded<Future<void>>(
     () async {
       WidgetsFlutterBinding.ensureInitialized();
@@ -303,11 +304,8 @@ class MyApp extends StatelessWidget {
             onSessionExpired: logOut,
             // Chat global desactivado en desarrollo. Para reactivarlo, envolver
             // de nuevo el navigator con GlobalChatOverlay.
-            child: AppInspectorOverlay(
-              navigatorKey: navigatorKey,
-              child: NetworkQualityOverlay(
-                child: navigator ?? const SizedBox.shrink(),
-              ),
+            child: NetworkQualityOverlay(
+              child: navigator ?? const SizedBox.shrink(),
             ),
           );
         },
