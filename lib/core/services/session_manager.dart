@@ -13,6 +13,7 @@ import 'package:wms_app/core/utils/widgets/app_restart_widget.dart';
 import 'package:wms_app/features/queue/domain/entities/queue_item_entity.dart';
 import 'package:wms_app/features/queue/domain/repositories/queue_repository_inter.dart';
 import 'package:wms_app/injection_container.dart';
+import 'package:wms_app/src/api/api_request_service.dart';
 import 'package:wms_app/src/presentation/providers/db/database.dart';
 
 /// Punto único de cierre de sesión.
@@ -31,6 +32,9 @@ class SessionManager {
     } catch (e) {
       debugPrint('⚠️ Error al desconectar websocket en logout: $e');
     }
+
+    // Invalida la sesión en Odoo antes de borrar la cookie y el enterprise.
+    await ApiRequestService().destroySession();
 
     if (keepPackingData) await PackingPreservation.markOwner();
     await PrefUtils.clearPrefs();

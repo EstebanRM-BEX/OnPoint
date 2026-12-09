@@ -483,6 +483,41 @@ class ApiRequestService {
     }
   }
 
+  /// Cierra la sesión en Odoo (`/web/session/destroy`) para que la cookie
+  /// copiada deje de servir. Es best-effort: nunca lanza ni muestra diálogos,
+  /// y no guarda la cookie que devuelva el servidor. Debe llamarse ANTES de
+  /// borrar el enterprise y la cookie de las preferencias.
+  Future<bool> destroySession() async {
+    try {
+      final base = await PrefUtils.getEnterprise();
+      final sessionId = _extractSessionId(await PrefUtils.getCookie());
+      if (base.isEmpty || sessionId.isEmpty) return false;
+
+      // Cliente propio: no se mide en Firebase Performance ni pasa por los
+      // diálogos de red del resto de peticiones.
+      final client = http.Client();
+      try {
+        final response = await client
+            .post(
+              Uri.parse('$base/web/session/destroy'),
+              headers: {
+                'Content-Type': 'application/json',
+                'Cookie': sessionId,
+              },
+              body: jsonEncode({'params': {}}),
+            )
+            .timeout(const Duration(seconds: 5));
+        debugPrint('🔒 session/destroy → ${response.statusCode}');
+        return response.statusCode >= 200 && response.statusCode < 300;
+      } finally {
+        client.close();
+      }
+    } catch (e) {
+      debugPrint('⚠️ No se pudo destruir la sesión en el servidor: $e');
+      return false;
+    }
+  }
+
   Future<http.Response> postPicking({
     required String endpoint,
     required Map<String, dynamic>? body,
