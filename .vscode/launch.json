@@ -5,20 +5,29 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "appwms (asistente IA)",
+            "request": "launch",
+            "type": "dart",
+            "toolArgs": ["--dart-define-from-file=asistente.local.json"]
+        },
+        {
             "name": "appwms",
             "request": "launch",
-            "type": "dart"
+            "type": "dart",
+            "toolArgs": ["--dart-define-from-file=asistente.local.json"]
         },
         {
             "name": "appwms (profile mode)",
             "request": "launch",
             "type": "dart",
+            "toolArgs": ["--dart-define-from-file=asistente.local.json"],
             "flutterMode": "profile"
         },
         {
             "name": "appwms (release mode)",
             "request": "launch",
             "type": "dart",
+            "toolArgs": ["--dart-define-from-file=asistente.local.json"],
             "flutterMode": "release"
         }
     ]
