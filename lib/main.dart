@@ -57,6 +57,7 @@ import 'package:wms_app/features/websocket/presentation/bloc/websocket_bloc.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:wms_app/core/utils/diagnostics/bloc_registry.dart';
+import 'package:wms_app/features/asistente_cx/presentation/widgets/asistente_cx_overlay.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get/get.dart';
 import 'package:wms_app/presentation/global/blocs/network/connection_status_cubit.dart';
@@ -304,8 +305,11 @@ class MyApp extends StatelessWidget {
             onSessionExpired: logOut,
             // Chat global desactivado en desarrollo. Para reactivarlo, envolver
             // de nuevo el navigator con GlobalChatOverlay.
-            child: NetworkQualityOverlay(
-              child: navigator ?? const SizedBox.shrink(),
+            child: AsistenteCxOverlay(
+              navigatorKey: navigatorKey,
+              child: NetworkQualityOverlay(
+                child: navigator ?? const SizedBox.shrink(),
+              ),
             ),
           );
         },

@@ -1,0 +1,82 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<style>
+:root{--p:#0769A6;--p2:#0A86CF;--ink:#0F2233;--mut:#5B6B7A;--bg:#F4F7FA;--card:#fff;--line:#E2E8EE}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;background:var(--bg);font-family:-apple-system,"SF Pro Display","Helvetica Neue",Arial,sans-serif;color:var(--ink);overflow:hidden}
+header{height:168px;background:linear-gradient(120deg,#05507F 0%,var(--p) 55%,var(--p2) 100%);color:#fff;padding:36px 64px;display:flex;align-items:center;justify-content:space-between}
+header h1{font-size:54px;font-weight:800;letter-spacing:-.5px}
+header p{font-size:22px;opacity:.88;margin-top:8px}
+.badges{display:flex;gap:14px}
+.badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:16px;padding:14px 22px;text-align:center}
+.badge b{display:block;font-size:40px;line-height:1}
+.badge span{font-size:15px;opacity:.9}
+main{padding:34px 64px 0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:26px;height:772px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 30px;box-shadow:0 2px 10px rgba(7,105,166,.06)}
+.card h2{display:flex;align-items:center;gap:14px;font-size:29px;font-weight:750;color:var(--p);margin-bottom:16px}
+.ic{width:50px;height:50px;border-radius:12px;background:#E6F1F8;display:grid;place-items:center}
+.ic svg{width:28px;height:28px;stroke:var(--p);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.n{margin-left:auto;font-size:15px;font-weight:700;color:var(--p);background:#E6F1F8;border-radius:20px;padding:4px 12px}
+ul{list-style:none}
+li{font-size:21.5px;line-height:1.38;padding:7px 0 7px 22px;position:relative;color:#26384A}
+li:before{content:"";position:absolute;left:2px;top:18px;width:8px;height:8px;border-radius:50%;background:var(--p2)}
+li em{font-style:normal;color:var(--mut);font-size:18px}
+.conf{display:inline-block;font-size:14px;font-weight:700;color:#8A5A00;background:#FFF1D6;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+footer{position:absolute;left:64px;right:64px;bottom:30px;display:flex;gap:16px}
+.pill{flex:1;background:#fff;border:1px solid var(--line);border-left:5px solid var(--p);border-radius:14px;padding:14px 18px}
+.pill b{font-size:20px;color:var(--ink);display:block}
+.pill span{font-size:16.5px;color:var(--mut)}
+</style></head><body>
+<header>
+  <div><h1>Asistente OnPoint · Funciones del agente</h1>
+  <p>Consulta, opera y navega el WMS desde un chat — por texto, voz o captura de pantalla</p></div>
+  <div class="badges">
+    <div class="badge"><b>36</b><span>herramientas</span></div>
+    <div class="badge"><b>6</b><span>áreas</span></div>
+    <div class="badge"><b>16</b><span>tipos de documento</span></div>
+  </div>
+</header>
+<main>
+  <section class="card"><h2><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>Consultas de inventario<span class="n">9</span></h2><ul>
+    <li>Buscar producto por nombre, referencia o código de barras</li>
+    <li>Stock por ubicación, lotes y vencimientos</li>
+    <li>Ubicaciones y la más cercana con stock</li>
+    <li>Resumen de productos del catálogo</li>
+    <li>Novedades y tipos de empaque</li></ul></section>
+
+  <section class="card"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>Documentos y operaciones<span class="n">7</span></h2><ul>
+    <li>Buscar y filtrar picking, packing, recepción, devolución, transferencia e inventario <em>— con avance</em></li>
+    <li>Detalle de un documento y abrirlo en su pantalla</li>
+    <li>Pedidos de un cliente · documentos asignados</li>
+    <li>Informes y gráficas de operación</li>
+    <li>Terminar recepción <span class="conf">CONFIRMA</span></li></ul></section>
+
+  <section class="card"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7h13v10H3zM16 10h3l2 3v4h-5"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg></span>Expedición<span class="n">3</span></h2><ul>
+    <li>Buscar por cliente, zona, placa, secuencia o estado</li>
+    <li>Avance de paquetes y sueltos, ficha de detalle</li>
+    <li>Validar paquetes uno a uno o todos <span class="conf">CONFIRMA</span></li>
+    <li>Confirmar con o sin backorder · vencidos <span class="conf">CONFIRMA</span></li></ul></section>
+
+  <section class="card"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></span>Transferencias<span class="n">7</span></h2><ul>
+    <li>Armar una transferencia conversando</li>
+    <li>Ubicación origen y destino, agregar y quitar productos</li>
+    <li>Cargar todo lo de una ubicación origen</li>
+    <li>Crear o descartar el borrador <span class="conf">CONFIRMA</span></li></ul></section>
+
+  <section class="card"><h2><span class="ic"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>Conteo y edición<span class="n">5</span></h2><ul>
+    <li>Registrar conteo físico con lote <span class="conf">CONFIRMA</span></li>
+    <li>Códigos y lotes del conteo</li>
+    <li>Actualizar datos de producto <span class="conf">CONFIRMA</span></li>
+    <li>Actualizar datos de ubicación <span class="conf">CONFIRMA</span></li></ul></section>
+
+  <section class="card"><h2><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Usuario y equipo<span class="n">5</span></h2><ul>
+    <li>Descargar productos, ubicaciones, novedades, terceros y empaques <span class="conf">CONFIRMA</span></li>
+    <li>Mis permisos, mis bodegas, datos del equipo</li>
+    <li>Opciones como botones para elegir rápido</li></ul></section>
+</main>
+<footer>
+  <div class="pill"><b>Voz y captura con recorte</b><span>Habla o recorta la pantalla para preguntar</span></div>
+  <div class="pill"><b>Confirmación antes de cambiar</b><span>Tarjeta con Confirmar / Cancelar</span></div>
+  <div class="pill"><b>Respeta permisos y responsable</b><span>Rol, bodega y asignación del usuario</span></div>
+  <div class="pill"><b>Límites de uso</b><span>Tope diario, frecuencia y capturas</span></div>
+</footer>
+</body></html>

@@ -290,6 +290,17 @@ class PrefUtils {
     return prefs.getBool(PrefKeys.networkOverlayVisible) ?? false;
   }
 
+  static Future<void> setAsistenteCxVisible(bool visible) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(PrefKeys.asistenteCxVisible, visible);
+  }
+
+  /// Burbuja flotante del asistente IA. Visible por defecto.
+  static Future<bool> getAsistenteCxVisible() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(PrefKeys.asistenteCxVisible) ?? true;
+  }
+
   static Future<void> clearSession() async {
     await SecureStorage.deleteUserPass();
     await SecureStorage.deleteCookie();

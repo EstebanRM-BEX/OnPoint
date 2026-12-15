@@ -34,11 +34,9 @@
     <!-- Cámara: fotos de temperatura y novedades en recepción/packing. -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <!-- READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE se removieron: solo los usaba
-         el chat (galería), hoy desactivado. RECORD_AUDIO lo reinyecta el plugin
-         `record` (notas de voz del chat); lo removemos del manifest final porque
-         el chat está desactivado. Reactivar junto con GlobalChatOverlay. -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO"
-        tools:node="remove" />
+         el chat (galería), hoy desactivado. -->
+    <!-- Micrófono: dictado por voz en el asistente OnPoint (speech_to_text). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
 
     <application
         android:usesCleartextTraffic="false"
@@ -89,6 +87,13 @@
 
          In particular, this is used by the Flutter engine in io.flutter.plugin.text.ProcessTextPlugin. -->
     <queries>
+        <!-- Dictado y lectura en voz alta del asistente (Android 11+). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

@@ -56,3 +56,6 @@ app.*.map.json
 # Notas de sesión y documentos locales
 CONTEXTO_SESION_*.md
 docs/*.pdf
+
+# Token temporal del asistente CX (no se versiona)
+*.local.json

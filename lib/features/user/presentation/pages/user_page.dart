@@ -1,3 +1,4 @@
+import 'package:wms_app/features/asistente_cx/presentation/widgets/asistente_cx_card.dart';
 import 'package:flutter/material.dart';
 import 'package:wms_app/shared/utils/app_navigation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -213,6 +214,7 @@ class _UserPageState extends State<UserPage> {
           const SizedBox(height: 14),
           const NetworkIndicatorCard(),
           const SizedBox(height: 14),
+          const AsistenteCxCard(),
           const SizedBox(height: 24),
           DangerZoneButton(onPressed: _showDeleteDatabaseConfirmation),
         ],

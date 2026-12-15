@@ -15,9 +15,15 @@ import java.net.NetworkInterface
 
 class MainActivity: FlutterActivity() {
     private val CHANNEL = "device_info/custom"
+    private var asistenteTts: AsistenteTts? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        asistenteTts = AsistenteTts(this).also {
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "onpoint/asistente_tts")
+                .setMethodCallHandler(it)
+        }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
@@ -82,6 +88,12 @@ class MainActivity: FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    override fun onDestroy() {
+        asistenteTts?.liberar()
+        asistenteTts = null
+        super.onDestroy()
     }
 
     /** Últimas salidas del proceso según ApplicationExitInfo (API 30+). */
