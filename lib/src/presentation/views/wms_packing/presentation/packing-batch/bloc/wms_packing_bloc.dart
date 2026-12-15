@@ -51,6 +51,32 @@ class WmsPackingBloc extends Bloc<WmsPackingEvent, WmsPackingState> with SafeBlo
   List<PedidoPacking> listOfPedidos = [];
   List<PedidoPacking> listOfPedidosFilters = [];
 
+  /// Origin del batch por id de pedido: trae secuencia_wms / placa_wms de
+  /// cada pedido (vienen en `origin` del encabezado, no en el pedido).
+  Map<int, Origin> originsPorPedido = {};
+
+  Origin? originDePedido(PedidoPacking pedido) => originsPorPedido[pedido.id];
+
+  /// Dirección del orden por secuencia WMS (menor primero por defecto).
+  bool secuenciaAscendente = true;
+
+  /// Secuencia WMS (numérica si se puede) en la dirección de
+  /// [secuenciaAscendente]; sin secuencia siempre al final.
+  /// Empate → order_tms, que era el orden anterior.
+  int _cmpPedidosPorSecuencia(PedidoPacking a, PedidoPacking b) {
+    final sA = originDePedido(a)?.secuenciaWms?.trim() ?? '';
+    final sB = originDePedido(b)?.secuenciaWms?.trim() ?? '';
+    if (sA.isEmpty != sB.isEmpty) return sA.isEmpty ? 1 : -1;
+    if (sA.isNotEmpty) {
+      final nA = num.tryParse(sA);
+      final nB = num.tryParse(sB);
+      final r = (nA != null && nB != null) ? nA.compareTo(nB) : sA.compareTo(sB);
+      if (r != 0) return secuenciaAscendente ? r : -r;
+    }
+    return (int.tryParse(a.orderTms ?? '') ?? 0)
+        .compareTo(int.tryParse(b.orderTms ?? '') ?? 0);
+  }
+
   //*lista de productos de un pedido
   List<ProductoPedido> listOfProductos = []; //lista de productos de un pedido
   List<ProductoPedido> listOfProductosProgress =
@@ -209,6 +235,7 @@ class WmsPackingBloc extends Bloc<WmsPackingEvent, WmsPackingState> with SafeBlo
     on<SendTemperaturePackingEvent>(_onSendTemperaturePackingEvent);
 
     on<LoadDocOriginsEvent>(_onLoadDocOriginsEvent);
+    on<OrdenarPedidosPorSecuenciaEvent>(_onOrdenarPedidosPorSecuencia);
 
     //evento para eliminar un producto del paquete temporal
     on<DeleteProductFromTemporaryPackageEvent>(
@@ -992,6 +1019,15 @@ class WmsPackingBloc extends Bloc<WmsPackingEvent, WmsPackingState> with SafeBlo
         .join();
   }
 
+  void _onOrdenarPedidosPorSecuencia(
+      OrdenarPedidosPorSecuenciaEvent event, Emitter<WmsPackingState> emit) {
+    secuenciaAscendente = event.ascendente;
+    listOfPedidos = List.of(listOfPedidos)..sort(_cmpPedidosPorSecuencia);
+    listOfPedidosFilters = List.of(listOfPedidosFilters)
+      ..sort(_cmpPedidosPorSecuencia);
+    emit(WmsPackingLoaded(listOfBatchs: listOfBatchsDB));
+  }
+
   void _onSearchPedidoEvent(
       SearchPedidoPackingEvent event, Emitter<WmsPackingState> emit) async {
     try {
@@ -1007,11 +1043,16 @@ class WmsPackingBloc extends Bloc<WmsPackingEvent, WmsPackingState> with SafeBlo
           final referencia = normalizeText(pedido.referencia ?? '');
           final contactoName = normalizeText(pedido.contactoName ?? '');
           final zonaName = normalizeText(pedido.zonaEntrega ?? '');
+          final placa = normalizeText(originDePedido(pedido)?.placaWms ?? '');
+          final consolidado =
+              normalizeText(originDePedido(pedido)?.consolidadoWms ?? '');
 
           return name.contains(normalizedQuery) ||
               referencia.contains(normalizedQuery) ||
               contactoName.contains(normalizedQuery) ||
-              zonaName.contains(normalizedQuery);
+              zonaName.contains(normalizedQuery) ||
+              placa.contains(normalizedQuery) ||
+              consolidado.contains(normalizedQuery);
         }).toList();
       }
 
@@ -1406,10 +1447,18 @@ class WmsPackingBloc extends Bloc<WmsPackingEvent, WmsPackingState> with SafeBlo
           .getAllPedidosBatch(event.batchId);
       if (response != null && response is List) {
         debugPrint('response pedidos: ${response.length}');
+        final origins = await db.docOriginRepository
+            .getAllOriginsByIdBatch(event.batchId, 'packing');
+        originsPorPedido = {
+          for (final o in origins)
+            if (o.id != null) o.id!: o,
+        };
+        final ordenados = List<PedidoPacking>.from(response)
+          ..sort(_cmpPedidosPorSecuencia);
         listOfPedidos.clear();
         listOfPedidosFilters.clear();
-        listOfPedidosFilters = response;
-        listOfPedidos = response;
+        listOfPedidosFilters = ordenados;
+        listOfPedidos = ordenados;
         debugPrint('pedidosToInsert: ${response.length}');
         emit(LoadAllPedidosFromBatchLoaded(
           listOfPedidos: listOfPedidos,
@@ -1652,7 +1701,14 @@ class WmsPackingBloc extends Bloc<WmsPackingEvent, WmsPackingState> with SafeBlo
     return batches.expand((batch) {
       final origins = batch.origin ?? [];
       return origins.where((p) => p.id != null && p.name != null).map((p) {
-        return Origin(id: p.id!, name: p.name!, idBatch: batch.id);
+        return Origin(
+          id: p.id!,
+          name: p.name!,
+          idBatch: batch.id,
+          secuenciaWms: p.secuenciaWms,
+          placaWms: p.placaWms,
+          consolidadoWms: p.consolidadoWms,
+        );
       });
     });
   }

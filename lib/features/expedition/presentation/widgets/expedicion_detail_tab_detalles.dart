@@ -256,6 +256,8 @@ class _ExpedicionDetailTabDetallesState
               row('Secuencia de cargue: ', pedido.secuenciaWms!),
             if (pedido.placaWms?.isNotEmpty ?? false)
               row('Placa vehiculo: ', pedido.placaWms!),
+            if (pedido.consolidadoWms?.isNotEmpty ?? false)
+              row('Consolidado: ', pedido.consolidadoWms!),
             Visibility(
               visible: pedido.manejoPropietario == true,
               child: row('Propietario: ',

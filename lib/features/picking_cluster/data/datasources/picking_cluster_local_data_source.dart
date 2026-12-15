@@ -339,6 +339,9 @@ extension BatchMapping on PickingBatch {
       propietario: propietario,
       manejoPropietario: manejoPropietario,
       pendingPhase: pendingPhase,
+      secuenciaWms: secuenciaWms,
+      placaWms: placaWms,
+      consolidadoWms: consolidadoWms,
       listItems: listItems.map((item) => item.toProductsBatch()).toList(),
     );
   }
@@ -381,6 +384,9 @@ extension BatchModelToEntityMapping on BatchsModel {
       propietario: propietario,
       manejoPropietario: manejoPropietario,
       pendingPhase: pendingPhase,
+      secuenciaWms: secuenciaWms ?? '',
+      placaWms: placaWms ?? '',
+      consolidadoWms: consolidadoWms ?? '',
       listItems: [],
     );
   }

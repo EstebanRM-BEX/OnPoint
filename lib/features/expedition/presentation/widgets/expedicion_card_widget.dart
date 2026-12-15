@@ -57,6 +57,16 @@ class ExpedicionCardWidget extends StatelessWidget {
                         style: const TextStyle(fontSize: 12, color: black)),
                   ],
                 ),
+              if (expedicion.consolidadoWms != null &&
+                  expedicion.consolidadoWms!.isNotEmpty)
+                Row(
+                  children: [
+                    Text('Consolidado: ',
+                        style: const TextStyle(fontSize: 12, color: primaryColorApp)),
+                    Text(expedicion.consolidadoWms!,
+                        style: const TextStyle(fontSize: 12, color: black)),
+                  ],
+                ),
               Visibility(
                 visible: expedicion.manejoPropietario == true,
                 child: Text(

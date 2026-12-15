@@ -17,6 +17,11 @@ class FetchOrdenesCompraOfBd extends RecepcionEvent {}
 
 class FetchDevolucionesOfDB extends RecepcionEvent {}
 
+class FiltrosDevolucionCambiados extends RecepcionEvent {
+  final FiltrosDevolucion filtros;
+  FiltrosDevolucionCambiados(this.filtros);
+}
+
 class CurrentOrdenesCompra extends RecepcionEvent {
   ResultEntrada resultEntrada;
   CurrentOrdenesCompra(this.resultEntrada);

@@ -74,3 +74,7 @@ class PropietarioPackFiltrado extends PackingPedidoListEvent {
   @override
   List<Object?> get props => [propietario];
 }
+
+class FiltrosPackLimpiados extends PackingPedidoListEvent {
+  const FiltrosPackLimpiados();
+}

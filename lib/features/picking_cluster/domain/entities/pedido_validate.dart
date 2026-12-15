@@ -11,6 +11,7 @@ class PedidoValidate extends Equatable {
   final bool? isValidated;
   final String? secuenciaWms;
   final String? placaWms;
+  final String? consolidadoWms;
 
   const PedidoValidate({
     this.batchId,
@@ -23,6 +24,7 @@ class PedidoValidate extends Equatable {
     this.isValidated,
     this.secuenciaWms,
     this.placaWms,
+    this.consolidadoWms,
   });
 
   @override
@@ -37,5 +39,6 @@ class PedidoValidate extends Equatable {
         isValidated,
         secuenciaWms,
         placaWms,
+        consolidadoWms,
       ];
 }

@@ -57,6 +57,8 @@ class PackingEntorno {
       scanProduct: c.scanProduct ?? true,
       showPhotoTemperature: c.showPhotoTemperature ?? false,
       hideValidatePacking: c.hideValidatePacking ?? false,
+      manejaTipoEmpaque: c.manejaTipoEmpaquePacking ?? false,
+      manejaPeso: c.manejaPesoEmpaquePacking ?? false,
     );
   }
 

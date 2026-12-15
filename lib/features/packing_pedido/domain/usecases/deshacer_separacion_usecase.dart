@@ -14,11 +14,13 @@ class DeshacerSeparacionParams {
     int? pedidoId,
     List<ProductoPacking>? productos,
     ProductoPacking? producto,
-  })  : pedidoId = pedidoId ?? producto?.pedidoId ?? 0,
-        productos =
-            productos ?? (producto != null ? [producto] : const <ProductoPacking>[]);
+  }) : pedidoId = pedidoId ?? producto?.pedidoId ?? 0,
+       productos =
+           productos ??
+           (producto != null ? [producto] : const <ProductoPacking>[]);
 
-  ProductoPacking? get producto => productos.isNotEmpty ? productos.first : null;
+  ProductoPacking? get producto =>
+      productos.isNotEmpty ? productos.first : null;
 }
 
 /// Devuelve líneas de "Listos" a "Por hacer" (antes de empacarlas) vía Odoo.

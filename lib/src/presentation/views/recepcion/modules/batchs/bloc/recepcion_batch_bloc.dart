@@ -17,6 +17,8 @@ import 'package:wms_app/src/presentation/providers/db/others/tbl_ubicaciones/ubi
 import 'package:wms_app/features/inventario/domain/usecases/get_url_imagen_producto.dart';
 import 'package:wms_app/injection_container.dart';
 import 'package:wms_app/src/presentation/views/recepcion/data/recepcion_repository.dart';
+import 'package:wms_app/src/presentation/views/recepcion/filtros_devolucion/datos_devolucion_mappers.dart';
+import 'package:wms_app/src/presentation/views/recepcion/filtros_devolucion/filtros_devolucion.dart';
 import 'package:wms_app/src/presentation/views/recepcion/models/recepcion_response_batch_model.dart';
 import 'package:wms_app/src/presentation/views/recepcion/models/repcion_requets_model.dart';
 import 'package:wms_app/src/presentation/views/recepcion/models/response_lotes_product_model.dart';
@@ -41,6 +43,9 @@ class RecepcionBatchBloc
 
   List<ReceptionBatch> listReceptionBatch = [];
   List<ReceptionBatch> listReceptionBatchFilter = [];
+
+  /// Orden y filtros del menú "⋮": se conservan al volver de una devolución.
+  FiltrosDevolucion filtrosDevolucion = const FiltrosDevolucion();
 
   List<LineasRecepcionBatch> listProductsEntrada = [];
   List<LineasRecepcionBatch> listOfProductsName = [];
@@ -120,6 +125,10 @@ class RecepcionBatchBloc
 
     //* buscar una orden de compra
     on<SearchReceptionEvent>(_onSearchOrderEvent);
+    on<FiltrosDevolucionBatchCambiados>((event, emit) {
+      filtrosDevolucion = event.filtros;
+      emit(FiltrosDevolucionBatchActualizados());
+    });
 
     //*asignar un usuario a una orden de compra
     on<AssignUserToReception>(_onAssignUserToOrder);
@@ -1083,21 +1092,11 @@ class RecepcionBatchBloc
   void _onSearchOrderEvent(
       SearchReceptionEvent event, Emitter<RecepcionBatchState> emit) async {
     try {
-      listReceptionBatchFilter = [];
-      listReceptionBatchFilter = listReceptionBatch;
-      final query = event.query.toLowerCase();
-      if (query.isEmpty) {
-        listReceptionBatchFilter = listReceptionBatch;
-      } else {
-        listReceptionBatchFilter = listReceptionBatchFilter.where((element) {
-          // Filtrar por nombre o proveedor (si el proveedor no es nulo o vacío)
-          return element.name!.toLowerCase().contains(query) ||
-              (element.proveedor != null &&
-                  element.proveedor!.toLowerCase().contains(query)) ||
-              (element.purchaseOrderName != null &&
-                  element.purchaseOrderName!.toLowerCase().contains(query));
-        }).toList();
-      }
+      listReceptionBatchFilter = buscarDevoluciones(
+        listReceptionBatch,
+        event.query,
+        datosDeDevolucionBatch,
+      );
 
       emit(SearchOrdenCompraSuccess(listReceptionBatchFilter));
     } catch (e, s) {
@@ -1115,6 +1114,7 @@ class RecepcionBatchBloc
       //limpiamos la tabla de recepcion por batch
       await db.deleReceptionBatch();
       listReceptionBatch.clear();
+      listReceptionBatchFilter = [];
 
       final response = await _recepcionRepository
           .fetchAllBatchReceptions(event.isLoadinDialog);

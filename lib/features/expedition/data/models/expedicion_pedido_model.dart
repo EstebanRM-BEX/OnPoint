@@ -39,6 +39,7 @@ class ExpedicionPedidoModel extends ExpedicionPedido {
     super.itemsPendientes = const [],
     super.secuenciaWms,
     super.placaWms,
+    super.consolidadoWms,
   });
 
   factory ExpedicionPedidoModel.fromJson(Map<String, dynamic> json) {
@@ -102,6 +103,7 @@ class ExpedicionPedidoModel extends ExpedicionPedido {
       itemsPendientes: itemsSueltosPendientes,
       secuenciaWms: dynamicToString(json['secuencia_wms']),
       placaWms: dynamicToString(json['placa_wms']),
+      consolidadoWms: dynamicToString(json['consolidado_wms']),
     );
   }
 
@@ -145,6 +147,8 @@ class ExpedicionPedidoModel extends ExpedicionPedido {
       backorderName: map[ExpedicionPedidosTable.columnBackorderName] as String?,
       secuenciaWms: map[ExpedicionPedidosTable.columnSecuenciaWms] as String?,
       placaWms: map[ExpedicionPedidosTable.columnPlacaWms] as String?,
+      consolidadoWms:
+          map[ExpedicionPedidosTable.columnConsolidadoWms] as String?,
     );
   }
 
@@ -179,6 +183,7 @@ class ExpedicionPedidoModel extends ExpedicionPedido {
       ExpedicionPedidosTable.columnBackorderName: backorderName,
       ExpedicionPedidosTable.columnSecuenciaWms: secuenciaWms,
       ExpedicionPedidosTable.columnPlacaWms: placaWms,
+      ExpedicionPedidosTable.columnConsolidadoWms: consolidadoWms,
     };
     data.removeWhere((key, value) => value == null);
     return data;

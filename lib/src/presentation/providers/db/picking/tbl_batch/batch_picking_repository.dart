@@ -47,6 +47,7 @@ class BatchPickingRepository {
                 : (batchItem.manejoPropietario ?? 0),
             BatchPickingTable.columnSecuenciaWms: batchItem.secuenciaWms,
             BatchPickingTable.columnPlacaWms: batchItem.placaWms,
+            BatchPickingTable.columnConsolidadoWms: batchItem.consolidadoWms,
           };
 
           // Elimina si existe (por ID y tipo), y luego inserta
@@ -132,6 +133,7 @@ class BatchPickingRepository {
           BatchPickingTable.columnPendingPhase,
           BatchPickingTable.columnSecuenciaWms,
           BatchPickingTable.columnPlacaWms,
+          BatchPickingTable.columnConsolidadoWms,
         ],
         where:
             '${BatchPickingTable.columnUserId} = ? AND ${BatchPickingTable.columnType} = ?',

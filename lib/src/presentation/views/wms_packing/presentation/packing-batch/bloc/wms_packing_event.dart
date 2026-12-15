@@ -41,6 +41,13 @@ class SearchPedidoPackingEvent extends WmsPackingEvent {
   SearchPedidoPackingEvent(this.query, this.idBatch);
 }
 
+/// Ordena los pedidos del batch por secuencia WMS.
+class OrdenarPedidosPorSecuenciaEvent extends WmsPackingEvent {
+  final bool ascendente;
+
+  OrdenarPedidosPorSecuenciaEvent(this.ascendente);
+}
+
 class ValidateFieldsPackingEvent extends WmsPackingEvent {
   final String field;
   final bool isOk;

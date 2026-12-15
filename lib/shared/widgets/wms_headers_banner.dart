@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:wms_app/core/constants/colors.dart';
 
 /// Banner con secuencia_wms / placa_wms (encabezados de la respuesta).
 /// No pinta nada si ambos vienen vacíos.
@@ -55,15 +56,23 @@ class WmsHeadersBanner extends StatelessWidget {
 class WmsHeadersInline extends StatelessWidget {
   final String secuencia;
   final String placa;
+  final String consolidado;
   final Color labelColor;
   final Color valueColor;
+  final String secuenciaLabel;
+  final String placaLabel;
+  final String consolidadoLabel;
 
   const WmsHeadersInline({
     super.key,
     required this.secuencia,
     required this.placa,
     this.labelColor = const Color(0xFF0369A1),
-    this.valueColor = Colors.black,
+    this.valueColor = black,
+    this.secuenciaLabel = 'Secuencia de carga:',
+    this.placaLabel = 'Placa vehiculo:',
+    this.consolidado = '',
+    this.consolidadoLabel = 'Consolidado:',
   });
 
   Widget _row(String label, String value) => Row(
@@ -76,7 +85,6 @@ class WmsHeadersInline extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 color: valueColor,
-                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -85,12 +93,15 @@ class WmsHeadersInline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (secuencia.isEmpty && placa.isEmpty) return const SizedBox.shrink();
+    if (secuencia.isEmpty && placa.isEmpty && consolidado.isEmpty) {
+      return const SizedBox.shrink();
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (secuencia.isNotEmpty) _row('Secuencia WMS:', secuencia),
-        if (placa.isNotEmpty) _row('Placa WMS:', placa),
+        if (secuencia.isNotEmpty) _row(secuenciaLabel, secuencia),
+        if (placa.isNotEmpty) _row(placaLabel, placa),
+        if (consolidado.isNotEmpty) _row(consolidadoLabel, consolidado),
       ],
     );
   }

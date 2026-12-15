@@ -1,23 +1,175 @@
+import 'package:wms_app/core/utils/apertura_documento.dart';
 import 'package:flutter/material.dart';
 import 'package:wms_app/shared/utils/app_navigation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import 'package:wms_app/core/constants/colors.dart';
-import 'package:wms_app/core/network/network_info.dart';
+import 'package:wms_app/core/interfaces/i_audio_service.dart';
+import 'package:wms_app/core/interfaces/i_vibration_service.dart';
+import 'package:wms_app/core/utils/prefs/pref_utils.dart';
+import 'package:wms_app/features/expedition/presentation/widgets/expedicion_list_header_widget.dart';
+import 'package:wms_app/features/packing_pedido/presentation/widgets/list/filtro_propietario_sheet.dart';
+import 'package:wms_app/features/picking_cluster/presentation/screens/picking_cluster/widgets/cluster_search_dock.dart';
+import 'package:wms_app/features/picking_cluster/presentation/widgets/cluster_palette.dart';
+import 'package:wms_app/injection_container.dart';
+import 'package:wms_app/shared/widgets/barcode_scanner_widget.dart';
+import 'package:wms_app/src/presentation/views/recepcion/filtros_devolucion/datos_devolucion_mappers.dart';
+import 'package:wms_app/src/presentation/views/recepcion/filtros_devolucion/filtros_devolucion.dart';
+import 'package:wms_app/src/presentation/views/recepcion/filtros_devolucion/widgets/orden_devoluciones_menu.dart';
 import 'package:wms_app/core/utils/widgets/dialog_dispositivo_no_autorizado_widget.dart';
-import 'package:wms_app/presentation/global/blocs/network/connection_status_cubit.dart';
-import 'package:wms_app/src/presentation/providers/network/cubit/warning_widget_cubit.dart';
+import 'package:wms_app/src/presentation/views/recepcion/models/recepcion_response_batch_model.dart';
 import 'package:wms_app/src/presentation/views/recepcion/modules/batchs/bloc/recepcion_batch_bloc.dart';
 import 'package:wms_app/src/presentation/views/recepcion/modules/individual/screens/widgets/others/dialog_start_picking_widget.dart';
-import 'package:wms_app/features/user/presentation/bloc/user_bloc.dart';
 import 'package:wms_app/features/user/presentation/widgets/dialog_info_widget.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/modules/Batchs/screens/widgets/others/dialog_loadingPorduct_widget.dart';
 import 'package:wms_app/src/presentation/widgets/dialog_error_widget.dart';
-import 'package:wms_app/src/presentation/widgets/dynamic_SearchBar_widget.dart';
 
-class ListRecepctionBatchScreen extends StatelessWidget {
+class ListRecepctionBatchScreen extends StatefulWidget {
   const ListRecepctionBatchScreen({super.key});
+
+  @override
+  State<ListRecepctionBatchScreen> createState() =>
+      _ListRecepctionBatchScreenState();
+}
+
+class _ListRecepctionBatchScreenState extends State<ListRecepctionBatchScreen> {
+  final _searchFocus = FocusNode();
+  final _scanController = TextEditingController();
+  final _scanFocus = FocusNode();
+
+  /// Usuario de la sesión, para el filtro "Mis devoluciones".
+  int _userId = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // Documento pedido desde el asistente: se abre con el mismo flujo del escaneo.
+    AperturaDocumento.esperar(
+      'devolucion_batch',
+      listo: () => _visibles().isNotEmpty,
+      abrir: (n) => _onEscaneo(n),
+      vivo: () => mounted,
+    );
+    PrefUtils.getUserId().then((id) {
+      if (mounted) setState(() => _userId = id);
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchFocus.dispose();
+    _scanController.dispose();
+    _scanFocus.dispose();
+    super.dispose();
+  }
+
+  RecepcionBatchBloc get _bloc => context.read<RecepcionBatchBloc>();
+
+  Iterable<ReceptionBatch> _pendientes(Iterable<ReceptionBatch> lista) =>
+      lista.where((e) => e.isFinish == 0 || e.isFinish == null);
+
+  /// Lo que se ve en pantalla: búsqueda + filtros + orden.
+  List<ReceptionBatch> _visibles() => filtrarYOrdenarDevoluciones(
+    _pendientes(_bloc.listReceptionBatchFilter),
+    filtros: _bloc.filtrosDevolucion,
+    userId: _userId,
+    leer: datosDeDevolucionBatch,
+  );
+
+  void _cambiarFiltros(FiltrosDevolucion filtros) =>
+      _bloc.add(FiltrosDevolucionBatchCambiados(filtros));
+
+  void _filtrarPropietario() {
+    showFiltroPropietarioSheet(
+      context,
+      propietarios: propietariosDe(
+        _pendientes(_bloc.listReceptionBatch),
+        datosDeDevolucionBatch,
+      ),
+      actual: _bloc.filtrosDevolucion.propietario,
+      onElegido: (p) =>
+          _cambiarFiltros(_bloc.filtrosDevolucion.conPropietario(p)),
+    );
+  }
+
+  void _limpiarBusqueda() {
+    _bloc.searchControllerRecepcionBatch.clear();
+    _bloc.add(SearchReceptionEvent(''));
+  }
+
+  void _volver() {
+    _limpiarBusqueda();
+    _cambiarFiltros(const FiltrosDevolucion());
+    goToScreen(context, '/home');
+  }
+
+  void _refrescar() {
+    _limpiarBusqueda();
+    _bloc.add(FetchRecepcionBatchEvent(isLoadinDialog: false));
+  }
+
+  void _onEscaneo(String valor) {
+    // Con un diálogo encima no se abre otra devolución.
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    final coincidencias = coincidenciasDeEscaneo(
+      _visibles(),
+      valor,
+      datosDeDevolucionBatch,
+    );
+    if (coincidencias.isEmpty) {
+      getIt<IAudioService>().playErrorSound();
+      getIt<IVibrationService>().vibrate();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Devolución no encontrada en la lista')),
+      );
+      return;
+    }
+    // Código compartido por varias: se filtran para que el operario elija.
+    if (coincidencias.length > 1) {
+      _bloc.searchControllerRecepcionBatch.text = valor;
+      _bloc.add(SearchReceptionEvent(valor));
+      return;
+    }
+    _onTapDevolucion(coincidencias.first);
+  }
+
+  /// Sin responsable → confirmar y asignar; si no, se abre directo.
+  void _onTapDevolucion(ReceptionBatch devolucion) {
+    final bloc = _bloc;
+    //cargamos los permisos del usuario
+    bloc.add(LoadConfigurationsUserReception());
+
+    debugPrint('ordenCompra: ${devolucion.toMap()}');
+    //validamos si tiene responsable
+    if (devolucion.responsableId == 0 || devolucion.responsableId == null) {
+      //no tiene responsable
+      showDialog(
+        context: context,
+        barrierDismissible:
+            false, // No permitir que el usuario cierre el diálogo manualmente
+        builder: (dialogContext) => DialogAsignUserWidget(
+          title:
+              'Esta seguro de tomar esta recepcion por batch, una vez aceptada no podrá ser cancelada desde la app, una vez asignada se registrará el tiempo de inicio de la operación.',
+          onCancel: () {
+            Navigator.pop(dialogContext);
+            _scanFocus.requestFocus();
+          },
+          onAccepted: () async {
+            _limpiarBusqueda();
+            //asignamos el responsable a esa orden de entrada
+            bloc.add(AssignUserToReception(devolucion));
+            Navigator.pop(dialogContext);
+          },
+        ),
+      );
+    } else {
+      //tiene ya un responsable
+      bloc.add(GetPorductsToEntradaBatch(devolucion.id ?? 0));
+      bloc.add(CurrentOrdenesCompraBatch(devolucion));
+      goToScreen(context, 'recepcion-batch', arguments: [devolucion, 0]);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -87,41 +239,53 @@ class ListRecepctionBatchScreen extends StatelessWidget {
           }
         },
         builder: (context, state) {
-          final bloc = context.read<RecepcionBatchBloc>();
-
-          final recepcionBatch = bloc.listReceptionBatchFilter
-              .where(
-                (element) => element.isFinish == 0 || element.isFinish == null,
-              )
-              .toList();
+          final recepcionBatch = _visibles();
+          final filtros = _bloc.filtrosDevolucion;
           return Scaffold(
-            backgroundColor: primaryColorApp,
+            backgroundColor: ClusterPalette.surface,
             body: SafeArea(
-              child: Container(
-                color: Colors.white,
+              top: false,
+              child: SizedBox(
                 width: size.width * 1,
                 height: size.height * 1,
                 child: Column(
                   children: [
                     //* appbar
-                    AppBar(size: size),
+                    ExpedicionListHeaderWidget(
+                      title: 'DEVOLUCIONES BATCH',
+                      onBack: _volver,
+                      onRefresh: _refrescar,
+                      onPropietarioActivoTap: filtros.propietario == null
+                          ? null
+                          : _filtrarPropietario,
+                      menu: OrdenDevolucionesMenu(
+                        filtros: filtros,
+                        onCambiado: _cambiarFiltros,
+                        onFiltrarPropietario: _filtrarPropietario,
+                        mostrarBackorder: false,
+                      ),
+                    ),
 
                     //*barra buscar
-                    DynamicSearchBar(
-                      controller: context
-                          .read<RecepcionBatchBloc>()
-                          .searchControllerRecepcionBatch,
-                      hintText: "Buscar devolución por batch",
-                      onSearchChanged: (value) {
-                        context.read<RecepcionBatchBloc>().add(
-                          SearchReceptionEvent(value),
-                        );
+                    ClusterSearchDock(
+                      controller: _bloc.searchControllerRecepcionBatch,
+                      searchFocusNode: _searchFocus,
+                      scannerFocusNode: _scanFocus,
+                      hintText: 'Escanear o buscar devolución',
+                      scanner: BarcodeScannerField(
+                        controller: _scanController,
+                        focusNode: _scanFocus,
+                        clearOnScan: true,
+                        refocusOnScan: true,
+                        onBarcodeScanned: (value, _) => _onEscaneo(value),
+                      ),
+                      onChanged: (value) =>
+                          _bloc.add(SearchReceptionEvent(value)),
+                      onCleared: () {
+                        _limpiarBusqueda();
+                        _scanFocus.requestFocus();
                       },
-                      onSearchCleared: () {
-                        final recepcionBloc = context
-                            .read<RecepcionBatchBloc>();
-                        recepcionBloc.add(SearchReceptionEvent(''));
-                      },
+                      onActivateScanner: () => _scanFocus.requestFocus(),
                     ),
                     (recepcionBatch.isEmpty)
                         ? Expanded(
@@ -251,18 +415,17 @@ class ListRecepctionBatchScreen extends StatelessWidget {
                                                 Text(
                                                   recepcionBatch[index]
                                                               .priority ==
-                                                          '0'
-                                                      ? 'Normal'
-                                                      : 'Alta'
-                                                            "",
+                                                          '1'
+                                                      ? 'Alta'
+                                                      : 'Normal',
                                                   style: TextStyle(
                                                     fontSize: 12,
                                                     color:
                                                         recepcionBatch[index]
                                                                 .priority ==
-                                                            '0'
-                                                        ? black
-                                                        : red,
+                                                            '1'
+                                                        ? red
+                                                        : black,
                                                   ),
                                                 ),
                                               ],
@@ -402,79 +565,9 @@ class ListRecepctionBatchScreen extends StatelessWidget {
                                           ),
                                         ],
                                       ),
-                                      onTap: () async {
-                                        bloc.add(
-                                          LoadConfigurationsUserReception(),
-                                        );
-
-                                        debugPrint(
-                                          'ordenCompra: ${recepcionBatch[index].toMap()}',
-                                        );
-                                        //validamos si tiene responsable
-
-                                        if (recepcionBatch[index]
-                                                    .responsableId ==
-                                                0 ||
-                                            recepcionBatch[index]
-                                                    .responsableId ==
-                                                null) {
-                                          //no tiene responsable
-                                          showDialog(
-                                            context: context,
-                                            barrierDismissible:
-                                                false, // No permitir que el usuario cierre el diálogo manualmente
-                                            builder: (context) => DialogAsignUserWidget(
-                                              title:
-                                                  'Esta seguro de tomar esta recepcion por batch, una vez aceptada no podrá ser cancelada desde la app, una vez asignada se registrará el tiempo de inicio de la operación.',
-                                              onCancel: () {
-                                                // Future.microtask(() =>
-                                                //     focusNodeBuscar
-                                                //         .requestFocus());
-                                                Navigator.pop(context);
-                                              },
-                                              onAccepted: () async {
-                                                bloc.searchControllerRecepcionBatch
-                                                    .clear();
-
-                                                bloc.add(
-                                                  SearchReceptionEvent(''),
-                                                );
-
-                                                //asignamos el responsable a esa orden de entrada
-                                                bloc.add(
-                                                  AssignUserToReception(
-                                                    recepcionBatch[index],
-                                                  ),
-                                                );
-                                                Navigator.pop(context);
-                                              },
-                                            ),
-                                          );
-                                        } else {
-                                          //tiene ya un responsable
-                                          bloc.add(
-                                            GetPorductsToEntradaBatch(
-                                              recepcionBatch[index].id ?? 0,
-                                            ),
-                                          );
-                                          bloc.add(
-                                            CurrentOrdenesCompraBatch(
-                                              recepcionBatch[index],
-                                            ),
-                                          );
-
-                                          goToScreen(
-                                            context,
-                                            'recepcion-batch',
-                                            arguments: [
-                                              recepcionBatch[index],
-                                              0,
-                                            ],
-                                          );
-                                        }
-
-                                        //cargamos los permisos del usuario
-                                      },
+                                      onTap: () => _onTapDevolucion(
+                                        recepcionBatch[index],
+                                      ),
                                     ),
                                   ),
                                 );
@@ -485,86 +578,6 @@ class ListRecepctionBatchScreen extends StatelessWidget {
                 ),
               ),
             ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class AppBar extends StatelessWidget {
-  const AppBar({super.key, required this.size});
-
-  final Size size;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: primaryColorApp,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(20),
-          bottomRight: Radius.circular(20),
-        ),
-      ),
-      width: double.infinity,
-      child: BlocBuilder<ConnectionStatusCubit, ConnectionStatus>(
-        builder: (context, status) {
-          return Column(
-            children: [
-              const WarningWidgetCubit(),
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back, color: white),
-                    onPressed: () {
-                      context
-                          .read<RecepcionBatchBloc>()
-                          .searchControllerRecepcionBatch
-                          .clear();
-
-                      context.read<RecepcionBatchBloc>().add(
-                        SearchReceptionEvent(''),
-                      );
-
-                      goToScreen(context, '/home');
-                    },
-                  ),
-                  Padding(
-                    padding: EdgeInsets.only(left: size.width * 0.1),
-                    child: GestureDetector(
-                      onTap: () async {
-                        context
-                            .read<RecepcionBatchBloc>()
-                            .searchControllerRecepcionBatch
-                            .clear();
-
-                        context.read<RecepcionBatchBloc>().add(
-                          SearchReceptionEvent(''),
-                        );
-
-                        // await DataBaseSqlite().deleRecepcion();
-                        context.read<RecepcionBatchBloc>().add(
-                          FetchRecepcionBatchEvent(isLoadinDialog: false),
-                        );
-                      },
-                      child: Row(
-                        children: [
-                          const Text(
-                            "DEVOLUCIONES BATCH",
-                            style: TextStyle(color: white, fontSize: 18),
-                          ),
-
-                          ///icono de refresh
-                          const SizedBox(width: 5),
-                          Icon(Icons.refresh, color: white, size: 20),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
           );
         },
       ),

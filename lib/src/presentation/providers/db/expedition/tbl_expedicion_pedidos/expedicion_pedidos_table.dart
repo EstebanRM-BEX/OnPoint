@@ -28,6 +28,7 @@ class ExpedicionPedidosTable {
   static const String columnBackorderName = 'backorder_name';
   static const String columnSecuenciaWms = 'secuencia_wms';
   static const String columnPlacaWms = 'placa_wms';
+  static const String columnConsolidadoWms = 'consolidado_wms';
 
   static String createTable() {
     return '''
@@ -58,7 +59,8 @@ class ExpedicionPedidosTable {
         $columnBackorderId INTEGER DEFAULT 0,
         $columnBackorderName TEXT,
         $columnSecuenciaWms TEXT,
-        $columnPlacaWms TEXT
+        $columnPlacaWms TEXT,
+        $columnConsolidadoWms TEXT
       );
   ''';
   }

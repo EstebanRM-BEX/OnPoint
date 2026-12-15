@@ -168,6 +168,13 @@ class _PedidoRow extends StatelessWidget {
                     text: 'Placa: ${pedido.placaWms}',
                   ),
                 ],
+                if (pedido.consolidadoWms != null) ...[
+                  const SizedBox(height: 2),
+                  _InfoLine(
+                    icon: Icons.inventory_2_outlined,
+                    text: 'Consolidado: ${pedido.consolidadoWms}',
+                  ),
+                ],
               ],
             ),
           ),

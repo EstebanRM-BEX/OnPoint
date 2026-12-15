@@ -42,6 +42,7 @@ class EntradaBatchRepository {
             EntradaBatchTable.columnNumeroLineas: entrada.numeroLineas ?? 0,
             EntradaBatchTable.columnNumeroItems: entrada.numeroItems ?? 0,
             EntradaBatchTable.columnState: entrada.state ?? "",
+            EntradaBatchTable.columnPriority: entrada.priority ?? "",
             EntradaBatchTable.columnWarehouseName: entrada.warehouseName ?? "",
             EntradaBatchTable.columnLocationId: entrada.locationId ?? 0,
             EntradaBatchTable.columnLocationName: entrada.locationName ?? "",

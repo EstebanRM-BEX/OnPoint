@@ -1,3 +1,4 @@
+import 'package:wms_app/core/utils/apertura_documento.dart';
 import 'package:wms_app/core/interfaces/i_vibration_service.dart';
 import 'package:wms_app/shared/utils/app_navigation.dart';
 import 'package:wms_app/core/interfaces/i_audio_service.dart';
@@ -34,6 +35,18 @@ class ListOrdenesCompraScreen extends StatefulWidget {
 }
 
 class _ListOrdenesCompraScreenState extends State<ListOrdenesCompraScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Documento pedido desde el asistente: se abre con el mismo flujo del escaneo.
+    AperturaDocumento.esperar(
+      'recepcion_individual',
+      listo: () => context.read<RecepcionBloc>().listOrdenesCompra.isNotEmpty,
+      abrir: (n) => validateBarcode(n, context),
+      vivo: () => mounted,
+    );
+  }
+
   final IAudioService _audioService = getIt<IAudioService>();
 
   final IVibrationService _vibrationService = getIt<IVibrationService>();

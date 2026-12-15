@@ -2,29 +2,40 @@ import 'package:flutter/material.dart';
 import 'package:wms_app/core/constants/colors.dart';
 import 'package:wms_app/features/packing_pedido/presentation/bloc/list/packing_pedido_list_bloc.dart';
 
-/// Menú "⋮" de la lista: orden y filtros por responsable y propietario.
+/// Menú "⋮" de la lista: orden y filtros combinables por responsable, propietario y criterios.
 class OrdenPedidosPackMenu extends StatelessWidget {
-  final OrdenPedidosPack orden;
-  final bool ascendente;
+  final bool? ordenSecuencia;
+  final bool? ordenPrioridad;
+  final bool? ordenFecha;
+  final bool? ordenNombre;
+  final bool? ordenBackorder;
   final String? propietario;
   final bool soloMios;
+  final bool tieneFiltroActivo;
   final void Function(OrdenPedidosPack orden, bool ascendente) onOrden;
   final VoidCallback onFiltrarPropietario;
   final VoidCallback onSoloMios;
+  final VoidCallback onLimpiarFiltros;
 
   const OrdenPedidosPackMenu({
     super.key,
-    required this.orden,
-    required this.ascendente,
+    this.ordenSecuencia,
+    this.ordenPrioridad,
+    this.ordenFecha,
+    this.ordenNombre,
+    this.ordenBackorder,
     required this.propietario,
     required this.soloMios,
+    this.tieneFiltroActivo = true,
     required this.onOrden,
     required this.onFiltrarPropietario,
     required this.onSoloMios,
+    required this.onLimpiarFiltros,
   });
 
   static const _valorPropietario = -1;
   static const _valorSoloMios = -2;
+  static const _valorLimpiarFiltros = -3;
 
   static const _opciones = <(String, OrdenPedidosPack, bool, String, IconData)>[
     (
@@ -65,13 +76,61 @@ class OrdenPedidosPackMenu extends StatelessWidget {
       'Sin backorder primero',
       Icons.file_copy_outlined,
     ),
+    (
+      'SECUENCIA WMS',
+      OrdenPedidosPack.secuencia,
+      true,
+      'Menor secuencia primero',
+      Icons.format_list_numbered,
+    ),
+    (
+      '',
+      OrdenPedidosPack.secuencia,
+      false,
+      'Mayor secuencia primero',
+      Icons.format_list_numbered_rtl,
+    ),
   ];
+
+  bool _isOpcionActiva(OrdenPedidosPack ord, bool asc) {
+    return switch (ord) {
+      OrdenPedidosPack.secuencia => ordenSecuencia == asc,
+      OrdenPedidosPack.prioridad => ordenPrioridad == asc,
+      OrdenPedidosPack.fecha => ordenFecha == asc,
+      OrdenPedidosPack.nombre => ordenNombre == asc,
+      OrdenPedidosPack.backorder => ordenBackorder == asc,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
     return PopupMenuButton<int>(
-      icon: const Icon(Icons.more_vert, color: white),
+      tooltip: 'Filtros y ordenamiento',
+      icon: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Icon(Icons.more_vert, color: white),
+          if (tieneFiltroActivo)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Container(
+                width: 9,
+                height: 9,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF00E676),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: primaryColorApp,
+                    width: 1.5,
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
       onSelected: (i) {
+        if (i == _valorLimpiarFiltros) return onLimpiarFiltros();
         if (i == _valorSoloMios) return onSoloMios();
         if (i == _valorPropietario) return onFiltrarPropietario();
         final o = _opciones[i];
@@ -85,7 +144,7 @@ class OrdenPedidosPackMenu extends StatelessWidget {
             if (items.isNotEmpty) items.add(const PopupMenuDivider());
             items.add(_titulo(seccion));
           }
-          final activo = ord == orden && asc == ascendente;
+          final activo = _isOpcionActiva(ord, asc);
           items.add(
             PopupMenuItem<int>(
               value: i,
@@ -179,6 +238,34 @@ class OrdenPedidosPackMenu extends StatelessWidget {
               ),
             ),
           );
+        if (tieneFiltroActivo) {
+          items
+            ..add(const PopupMenuDivider())
+            ..add(
+              const PopupMenuItem<int>(
+                value: _valorLimpiarFiltros,
+                height: 40,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.filter_alt_off_outlined,
+                      size: 16,
+                      color: Colors.redAccent,
+                    ),
+                    SizedBox(width: 8),
+                    Text(
+                      'Limpiar filtros',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.redAccent,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+        }
         return items;
       },
     );

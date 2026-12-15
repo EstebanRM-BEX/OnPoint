@@ -51,6 +51,9 @@ class PackingPedidoListBloc
     on<SoloMisPedidosPackCambiado>(
       (e, emit) => emit(state.copyWith(soloMios: e.soloMios)),
     );
+    on<FiltrosPackLimpiados>(
+      (e, emit) => emit(state.resetFiltros()),
+    );
     on<ResponsablePackAsignado>(_onAsignar, transformer: droppable());
     on<InicioPedidoPackRegistrado>(_onInicio, transformer: droppable());
   }
@@ -133,7 +136,50 @@ class PackingPedidoListBloc
   void _onOrden(
     OrdenPedidosPackCambiado event,
     Emitter<PackingPedidoListState> emit,
-  ) => emit(state.copyWith(orden: event.orden, ascendente: event.ascendente));
+  ) {
+    switch (event.orden) {
+      case OrdenPedidosPack.secuencia:
+        final yaActivo = state.ordenSecuencia == event.ascendente;
+        emit(
+          state.copyWith(
+            ordenSecuencia: yaActivo ? null : event.ascendente,
+            limpiarOrdenSecuencia: yaActivo,
+          ),
+        );
+      case OrdenPedidosPack.prioridad:
+        final yaActivo = state.ordenPrioridad == event.ascendente;
+        emit(
+          state.copyWith(
+            ordenPrioridad: yaActivo ? null : event.ascendente,
+            limpiarOrdenPrioridad: yaActivo,
+          ),
+        );
+      case OrdenPedidosPack.fecha:
+        final yaActivo = state.ordenFecha == event.ascendente;
+        emit(
+          state.copyWith(
+            ordenFecha: yaActivo ? null : event.ascendente,
+            limpiarOrdenFecha: yaActivo,
+          ),
+        );
+      case OrdenPedidosPack.nombre:
+        final yaActivo = state.ordenNombre == event.ascendente;
+        emit(
+          state.copyWith(
+            ordenNombre: yaActivo ? null : event.ascendente,
+            limpiarOrdenNombre: yaActivo,
+          ),
+        );
+      case OrdenPedidosPack.backorder:
+        final yaActivo = state.ordenBackorder == event.ascendente;
+        emit(
+          state.copyWith(
+            ordenBackorder: yaActivo ? null : event.ascendente,
+            limpiarOrdenBackorder: yaActivo,
+          ),
+        );
+    }
+  }
 
   Future<void> _onAsignar(
     ResponsablePackAsignado event,

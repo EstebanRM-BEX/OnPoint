@@ -122,22 +122,18 @@ class PackingPedidoRepositoryImpl implements PackingPedidoRepository {
   @override
   Future<Either<Failure, PedidoPackDetalle>> refrescarDetalleRemoto(
     int pedidoId,
-  ) => _run(
-    'refrescarDetalleRemoto',
-    () async {
-      final deviceId = await entorno.deviceId();
-      final versionApp = await entorno.versionApp();
-      final api = await remote.fetchDetallePedido(
-        pedidoId: pedidoId,
-        deviceId: deviceId,
-        versionApp: versionApp,
-      );
-      await local.ensureOwner(await entorno.owner());
-      await local.sincronizarDetalleRemoto(api);
-      return local.getDetalle(pedidoId);
-    },
-    requiereRed: true,
-  );
+  ) => _run('refrescarDetalleRemoto', () async {
+    final deviceId = await entorno.deviceId();
+    final versionApp = await entorno.versionApp();
+    final api = await remote.fetchDetallePedido(
+      pedidoId: pedidoId,
+      deviceId: deviceId,
+      versionApp: versionApp,
+    );
+    await local.ensureOwner(await entorno.owner());
+    await local.sincronizarDetalleRemoto(api);
+    return local.getDetalle(pedidoId);
+  }, requiereRed: true);
 
   // ── Escaneo y separación ──────────────────────────────────────────────────
 
@@ -280,37 +276,33 @@ class PackingPedidoRepositoryImpl implements PackingPedidoRepository {
   Future<Either<Failure, String>> cancelarPreparados({
     required int pedidoId,
     required List<ProductoPacking> productos,
-  }) => _run(
-    'cancelarPreparados',
-    () async {
-      final deviceId = await entorno.deviceId();
-      final versionApp = await entorno.versionApp();
-      final items = [
-        for (final p in productos)
-          ItemCanceladoPreparadoApi(
-            idPreparado: p.idPreparado ?? 0,
-            idMove: p.idMove,
-          ),
-      ];
+  }) => _run('cancelarPreparados', () async {
+    final deviceId = await entorno.deviceId();
+    final versionApp = await entorno.versionApp();
+    final items = [
+      for (final p in productos)
+        ItemCanceladoPreparadoApi(
+          idPreparado: p.idPreparado ?? 0,
+          idMove: p.idMove,
+        ),
+    ];
 
-      final msg = await remote.cancelarPreparados(
-        pedidoId: pedidoId,
-        deviceId: deviceId,
-        items: items,
-      );
+    final msg = await remote.cancelarPreparados(
+      pedidoId: pedidoId,
+      deviceId: deviceId,
+      items: items,
+    );
 
-      final api = await remote.fetchDetallePedido(
-        pedidoId: pedidoId,
-        deviceId: deviceId,
-        versionApp: versionApp,
-      );
-      await local.ensureOwner(await entorno.owner());
-      await local.sincronizarDetalleRemoto(api);
+    final api = await remote.fetchDetallePedido(
+      pedidoId: pedidoId,
+      deviceId: deviceId,
+      versionApp: versionApp,
+    );
+    await local.ensureOwner(await entorno.owner());
+    await local.sincronizarDetalleRemoto(api);
 
-      return msg;
-    },
-    requiereRed: true,
-  );
+    return msg;
+  }, requiereRed: true);
 
   // ── Paquetes ──────────────────────────────────────────────────────────────
 

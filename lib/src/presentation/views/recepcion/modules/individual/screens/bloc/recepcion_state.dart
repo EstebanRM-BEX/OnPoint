@@ -5,6 +5,8 @@ sealed class RecepcionState {}
 
 final class RecepcionInitial extends RecepcionState {}
 
+class FiltrosDevolucionActualizados extends RecepcionState {}
+
 //estados para obtener todas las orndes de compras
 class FetchOrdenesCompraLoading extends RecepcionState {}
 

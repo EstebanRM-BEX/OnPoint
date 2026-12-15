@@ -440,13 +440,41 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                         ),
                                         const Spacer(),
                                         PopupMenuButton<String>(
-                                          icon: const Icon(
-                                            Icons.more_vert,
-                                            color: white,
-                                            size: 24,
+                                          tooltip: 'Filtros y ordenamiento',
+                                          icon: Stack(
+                                            clipBehavior: Clip.none,
+                                            children: [
+                                              const Icon(
+                                                Icons.more_vert,
+                                                color: white,
+                                                size: 24,
+                                              ),
+                                              if (bloc.tieneFiltroActivo ||
+                                                  _selectedPropietario != null)
+                                                Positioned(
+                                                  top: 0,
+                                                  right: 0,
+                                                  child: Container(
+                                                    width: 9,
+                                                    height: 9,
+                                                    decoration: BoxDecoration(
+                                                      color: const Color(0xFF00E676),
+                                                      shape: BoxShape.circle,
+                                                      border: Border.all(
+                                                        color: primaryColorApp,
+                                                        width: 1.5,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                            ],
                                           ),
                                           onSelected: (value) {
                                             switch (value) {
+                                              case 'clear_filters':
+                                                setState(() => _selectedPropietario = null);
+                                                bloc.add(ResetSortAndFiltersPickListEvent());
+                                                break;
                                               case 'priority_high':
                                                 bloc.add(
                                                   SortPickListEvent(
@@ -537,15 +565,39 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                             }
                                           },
                                           itemBuilder: (BuildContext context) {
-                                            final currentKey =
-                                                bloc.currentFilterKey;
                                             const Color activeColor =
                                                 primaryColorApp;
                                             const Color inactiveColor = black;
 
+                                            bool isOptionActive(String key) {
+                                              return switch (key) {
+                                                'priority_high' =>
+                                                  bloc.ordenPrioridad == false,
+                                                'priority_normal' =>
+                                                  bloc.ordenPrioridad == true,
+                                                'date_asc' =>
+                                                  bloc.ordenFecha == true,
+                                                'date_desc' =>
+                                                  bloc.ordenFecha == false,
+                                                'name_asc' =>
+                                                  bloc.ordenNombre == true,
+                                                'name_desc' =>
+                                                  bloc.ordenNombre == false,
+                                                'backorder_desc' =>
+                                                  bloc.ordenBackorder == false,
+                                                'backorder_asc' =>
+                                                  bloc.ordenBackorder == true,
+                                                'secuencia_asc' =>
+                                                  bloc.ordenSecuencia == true,
+                                                'secuencia_desc' =>
+                                                  bloc.ordenSecuencia == false,
+                                                _ => false,
+                                              };
+                                            }
+
                                             TextStyle getStyle(String key) {
                                               final isSelected =
-                                                  currentKey == key;
+                                                  isOptionActive(key);
                                               return TextStyle(
                                                 fontSize: 13,
                                                 fontWeight: isSelected
@@ -558,7 +610,9 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                             }
 
                                             Color getIconColor(String key) {
-                                              return currentKey == key
+                                              final isSelected =
+                                                  isOptionActive(key);
+                                              return isSelected
                                                   ? activeColor
                                                   : Colors.grey;
                                             }
@@ -584,9 +638,7 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                     Icon(
                                                       Icons.warning,
                                                       size: 16,
-                                                      color:
-                                                          currentKey ==
-                                                              'priority_high'
+                                                      color: isOptionActive('priority_high')
                                                           ? Colors.red
                                                           : Colors.grey,
                                                     ),
@@ -597,8 +649,8 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                         'priority_high',
                                                       ),
                                                     ),
-                                                    if (currentKey ==
-                                                        'priority_high') ...[
+                                                    if (isOptionActive(
+                                                        'priority_high')) ...[
                                                       const Spacer(),
                                                       const Icon(
                                                         Icons.check,
@@ -628,8 +680,8 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                         'priority_normal',
                                                       ),
                                                     ),
-                                                    if (currentKey ==
-                                                        'priority_normal') ...[
+                                                    if (isOptionActive(
+                                                        'priority_normal')) ...[
                                                       const Spacer(),
                                                       const Icon(
                                                         Icons.check,
@@ -673,8 +725,8 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                         'date_asc',
                                                       ),
                                                     ),
-                                                    if (currentKey ==
-                                                        'date_asc') ...[
+                                                    if (isOptionActive(
+                                                        'date_asc')) ...[
                                                       const Spacer(),
                                                       const Icon(
                                                         Icons.check,
@@ -705,8 +757,8 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                         'date_desc',
                                                       ),
                                                     ),
-                                                    if (currentKey ==
-                                                        'date_desc') ...[
+                                                    if (isOptionActive(
+                                                        'date_desc')) ...[
                                                       const Spacer(),
                                                       const Icon(
                                                         Icons.check,
@@ -749,8 +801,8 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                         'name_asc',
                                                       ),
                                                     ),
-                                                    if (currentKey ==
-                                                        'name_asc') ...[
+                                                    if (isOptionActive(
+                                                        'name_asc')) ...[
                                                       const Spacer(),
                                                       const Icon(
                                                         Icons.check,
@@ -780,8 +832,8 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                         'name_desc',
                                                       ),
                                                     ),
-                                                    if (currentKey ==
-                                                        'name_desc') ...[
+                                                    if (isOptionActive(
+                                                        'name_desc')) ...[
                                                       const Spacer(),
                                                       const Icon(
                                                         Icons.check,
@@ -824,8 +876,8 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                         'backorder_desc',
                                                       ),
                                                     ),
-                                                    if (currentKey ==
-                                                        'backorder_desc') ...[
+                                                    if (isOptionActive(
+                                                        'backorder_desc')) ...[
                                                       const Spacer(),
                                                       const Icon(
                                                         Icons.check,
@@ -855,8 +907,8 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                         'backorder_asc',
                                                       ),
                                                     ),
-                                                    if (currentKey ==
-                                                        'backorder_asc') ...[
+                                                    if (isOptionActive(
+                                                        'backorder_asc')) ...[
                                                       const Spacer(),
                                                       const Icon(
                                                         Icons.check,
@@ -899,8 +951,8 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                         'secuencia_asc',
                                                       ),
                                                     ),
-                                                    if (currentKey ==
-                                                        'secuencia_asc') ...[
+                                                    if (isOptionActive(
+                                                        'secuencia_asc')) ...[
                                                       const Spacer(),
                                                       const Icon(
                                                         Icons.check,
@@ -930,8 +982,8 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                         'secuencia_desc',
                                                       ),
                                                     ),
-                                                    if (currentKey ==
-                                                        'secuencia_desc') ...[
+                                                    if (isOptionActive(
+                                                        'secuencia_desc')) ...[
                                                       const Spacer(),
                                                       const Icon(
                                                         Icons.check,
@@ -991,6 +1043,36 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
                                                   ],
                                                 ),
                                               ),
+                                              if (bloc.tieneFiltroActivo ||
+                                                  _selectedPropietario !=
+                                                      null) ...[
+                                                const PopupMenuDivider(),
+                                                const PopupMenuItem<String>(
+                                                  value: 'clear_filters',
+                                                  height: 40,
+                                                  child: Row(
+                                                    children: [
+                                                      Icon(
+                                                        Icons
+                                                            .filter_alt_off_outlined,
+                                                        size: 16,
+                                                        color: Colors.redAccent,
+                                                      ),
+                                                      SizedBox(width: 8),
+                                                      Text(
+                                                        'Limpiar filtros',
+                                                        style: TextStyle(
+                                                          fontSize: 13,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          color:
+                                                              Colors.redAccent,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
                                             ];
                                           },
                                         ),

@@ -249,9 +249,15 @@ class _ProductScannerWidgetState extends State<ProductScannerWidget> {
                       const SizedBox(width: 5),
                       const Text("Doc. origen: ",
                           style: TextStyle(fontSize: 12, color: grey)),
-                      Text(widget.origin!,
-                          style:
-                              TextStyle(fontSize: 12, color: primaryColorApp)),
+                      // Flexible: origins largos pasan a 2 líneas en vez de
+                      // desbordar la fila.
+                      Flexible(
+                        child: Text(widget.origin!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                fontSize: 12, color: primaryColorApp)),
+                      ),
                     ],
                   ),
                 widget.expiryWidget,

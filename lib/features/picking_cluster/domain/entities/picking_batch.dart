@@ -38,6 +38,7 @@ class PickingBatch extends Equatable {
   // Encabezados WMS
   final String secuenciaWms;
   final String placaWms;
+  final String consolidadoWms;
 
   const PickingBatch({
     this.id,
@@ -72,6 +73,7 @@ class PickingBatch extends Equatable {
     this.zonasTrabajo = const [],
     this.secuenciaWms = '',
     this.placaWms = '',
+    this.consolidadoWms = '',
   });
 
   PickingBatch copyWith({
@@ -105,6 +107,9 @@ class PickingBatch extends Equatable {
    dynamic? manejoPropietario,
     String? pendingPhase,
     List<ZonaTrabajo>? zonasTrabajo,
+    String? secuenciaWms,
+    String? placaWms,
+    String? consolidadoWms,
   }) {
     return PickingBatch(
       id: id ?? this.id,
@@ -137,6 +142,9 @@ class PickingBatch extends Equatable {
       manejoPropietario: manejoPropietario ?? this.manejoPropietario,
       pendingPhase: pendingPhase ?? this.pendingPhase,
       zonasTrabajo: zonasTrabajo ?? this.zonasTrabajo,
+      secuenciaWms: secuenciaWms ?? this.secuenciaWms,
+      placaWms: placaWms ?? this.placaWms,
+      consolidadoWms: consolidadoWms ?? this.consolidadoWms,
     );
   }
 

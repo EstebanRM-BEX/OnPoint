@@ -1,3 +1,4 @@
+import 'package:wms_app/core/utils/apertura_documento.dart';
 import 'package:wms_app/core/interfaces/i_vibration_service.dart';
 import 'package:wms_app/shared/utils/app_navigation.dart';
 import 'package:wms_app/core/interfaces/i_audio_service.dart';
@@ -50,6 +51,13 @@ class _ListTransferenciasScreenState extends State<ListTransferenciasScreen>
   @override
   void initState() {
     super.initState();
+    // Documento pedido desde el asistente: se abre con el mismo flujo del escaneo.
+    AperturaDocumento.esperar(
+      'transferencia_interna',
+      listo: () => context.read<TransferenciaBloc>().transferenciasDB.isNotEmpty,
+      abrir: (n) => validateBarcode(n, context),
+      vivo: () => mounted,
+    );
     PrefUtils.getUserId().then((id) {
       if (mounted) setState(() => _userId = id);
     });

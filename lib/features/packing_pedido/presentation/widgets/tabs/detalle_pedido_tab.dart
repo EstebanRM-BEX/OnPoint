@@ -38,18 +38,24 @@ class DetallePedidoTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-          InfoLineaPack(
-            etiqueta: 'Secuencia de cargue',
-            valor: p.secuenciaWms,
-            negrita: true,
-            colorValor: primaryColorApp,
-          ),
-          InfoLineaPack(
-            etiqueta: 'Placa vehiculo',
-            valor: p.placaWms,
-            negrita: true,
-            colorValor: primaryColorApp,
-          ),
+        InfoLineaPack(
+          etiqueta: 'Secuencia de cargue',
+          valor: p.secuenciaWms,
+          negrita: true,
+          colorValor: primaryColorApp,
+        ),
+        InfoLineaPack(
+          etiqueta: 'Placa vehiculo',
+          valor: p.placaWms,
+          negrita: true,
+          colorValor: primaryColorApp,
+        ),
+        InfoLineaPack(
+          etiqueta: 'Consolidado',
+          valor: p.consolidadoWms,
+          negrita: true,
+          colorValor: primaryColorApp,
+        ),
         InfoLineaPack(
           etiqueta: 'Prioridad',
           valor: p.esPrioritario ? 'Alta' : 'Normal',

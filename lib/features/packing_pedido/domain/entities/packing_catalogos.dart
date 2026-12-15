@@ -57,6 +57,11 @@ class ConfigPackingUsuario extends Equatable {
   /// Ocultar el botón de validar pedido.
   final bool hideValidatePacking;
 
+  /// Al crear el paquete, pedir tipo de empaque / peso
+  /// (maneja_{tipo,peso}_empaque_packing).
+  final bool manejaTipoEmpaque;
+  final bool manejaPeso;
+
   /// Usuario de la sesión (0 = desconocido): filtro "Mis pedidos".
   final int userId;
 
@@ -67,6 +72,8 @@ class ConfigPackingUsuario extends Equatable {
     this.scanProduct = true,
     this.showPhotoTemperature = false,
     this.hideValidatePacking = false,
+    this.manejaTipoEmpaque = false,
+    this.manejaPeso = false,
     this.userId = 0,
   });
 
@@ -78,6 +85,8 @@ class ConfigPackingUsuario extends Equatable {
     scanProduct,
     showPhotoTemperature,
     hideValidatePacking,
+    manejaTipoEmpaque,
+    manejaPeso,
     userId,
   ];
 }

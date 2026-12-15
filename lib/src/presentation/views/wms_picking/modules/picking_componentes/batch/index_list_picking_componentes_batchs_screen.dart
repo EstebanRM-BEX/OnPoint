@@ -1,3 +1,4 @@
+import 'package:wms_app/core/utils/apertura_documento.dart';
 import 'package:wms_app/core/interfaces/i_vibration_service.dart';
 import 'package:wms_app/shared/utils/app_navigation.dart';
 import 'package:wms_app/core/interfaces/i_audio_service.dart';
@@ -36,6 +37,18 @@ class PickingCompoBatchScreen extends StatefulWidget {
 }
 
 class _PickingCompoBatchScreenState extends State<PickingCompoBatchScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Documento pedido desde el asistente: se abre con el mismo flujo del escaneo.
+    AperturaDocumento.esperar(
+      'picking_componentes_batch',
+      listo: () => context.read<WMSPickingBloc>().listOfBatchsByComponents.isNotEmpty,
+      abrir: (n) => validateBarcode(n, context),
+      vivo: () => mounted,
+    );
+  }
+
   final IAudioService _audioService = getIt<IAudioService>();
   final IVibrationService _vibrationService = getIt<IVibrationService>();
   FocusNode focusNodeBuscar = FocusNode();

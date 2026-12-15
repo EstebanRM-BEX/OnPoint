@@ -166,7 +166,81 @@ class PickingPickBloc extends Bloc<PickingPickEvent, PickingPickState> with Safe
   bool isProcessing = false; // Bandera para controlar el estado del proceso
   bool viewQuantity = false;
 
-  String currentFilterKey = 'priority_high';
+  String currentFilterKey = '';
+  bool? ordenPrioridad = false;
+  bool? ordenFecha;
+  bool? ordenNombre;
+  bool? ordenBackorder;
+  bool? ordenSecuencia = true;
+
+  bool get tieneFiltroActivo =>
+      ordenPrioridad != null ||
+      ordenFecha != null ||
+      ordenNombre != null ||
+      ordenBackorder != null ||
+      ordenSecuencia != null;
+
+  void _applySorting() {
+    final comparadores = <int Function(ResultPick, ResultPick)>[];
+
+    if (ordenSecuencia != null) {
+      comparadores.add((a, b) {
+        final sA = a.secuenciaWms?.trim() ?? '';
+        final sB = b.secuenciaWms?.trim() ?? '';
+        if (sA.isEmpty || sB.isEmpty) {
+          return sA.isEmpty ? (sB.isEmpty ? 0 : 1) : -1;
+        }
+        final nA = num.tryParse(sA);
+        final nB = num.tryParse(sB);
+        final r = (nA != null && nB != null) ? nA.compareTo(nB) : sA.compareTo(sB);
+        return ordenSecuencia! ? r : -r;
+      });
+    }
+
+    if (ordenPrioridad != null) {
+      comparadores.add((a, b) {
+        final pA = a.priority ?? '0';
+        final pB = b.priority ?? '0';
+        return ordenPrioridad! ? pA.compareTo(pB) : pB.compareTo(pA);
+      });
+    }
+
+    if (ordenFecha != null) {
+      comparadores.add((a, b) {
+        final dateA = DateTime.tryParse(a.fechaCreacion ?? '') ?? DateTime(1900);
+        final dateB = DateTime.tryParse(b.fechaCreacion ?? '') ?? DateTime(1900);
+        final r = dateA.compareTo(dateB);
+        return ordenFecha! ? r : -r;
+      });
+    }
+
+    if (ordenNombre != null) {
+      comparadores.add((a, b) {
+        final nameA = a.name ?? '';
+        final nameB = b.name ?? '';
+        final r = nameA.toLowerCase().compareTo(nameB.toLowerCase());
+        return ordenNombre! ? r : -r;
+      });
+    }
+
+    if (ordenBackorder != null) {
+      comparadores.add((a, b) {
+        final hasA = (a.backorderName != null && a.backorderName!.isNotEmpty) ? 1 : 0;
+        final hasB = (b.backorderName != null && b.backorderName!.isNotEmpty) ? 1 : 0;
+        return ordenBackorder! ? hasA.compareTo(hasB) : hasB.compareTo(hasA);
+      });
+    }
+
+    if (comparadores.isNotEmpty) {
+      listOfPickFiltered.sort((a, b) {
+        for (final cmp in comparadores) {
+          final res = cmp(a, b);
+          if (res != 0) return res;
+        }
+        return 0;
+      });
+    }
+  }
 
   //repositorio de inventario
 
@@ -275,83 +349,79 @@ class PickingPickBloc extends Bloc<PickingPickEvent, PickingPickState> with Safe
     on<ViewProductImageEvent>(_onViewProductImageEvent);
 
     on<SortPickListEvent>((event, emit) {
-      List<ResultPick> sortedList = List.from(listOfPickFiltered);
-      sortedList.sort((a, b) {
-        switch (event.field) {
-          case 'priority':
-            // Asumimos '1' = Alta, '0' = Normal.
-            final String pA = a.priority ?? '0';
-            final String pB = b.priority ?? '0';
-            // Si es ascendente: 0 -> 1 (Normal primero).
-            // Si es descendente: 1 -> 0 (Alta primero).
-            currentFilterKey = event.ascending
-                ? 'priority_normal'
-                : 'priority_high';
+      switch (event.field) {
+        case 'priority':
+          ordenPrioridad =
+              ordenPrioridad == event.ascending ? null : event.ascending;
+          break;
+        case 'backorder':
+          ordenBackorder =
+              ordenBackorder == event.ascending ? null : event.ascending;
+          break;
+        case 'date':
+          ordenFecha = ordenFecha == event.ascending ? null : event.ascending;
+          break;
+        case 'name':
+          ordenNombre = ordenNombre == event.ascending ? null : event.ascending;
+          break;
+        case 'secuencia':
+          ordenSecuencia =
+              ordenSecuencia == event.ascending ? null : event.ascending;
+          break;
+      }
 
-            return event.ascending ? pA.compareTo(pB) : pB.compareTo(pA);
+      final query = searchPickController.text.trim().toLowerCase();
+      if (query.isEmpty) {
+        listOfPickFiltered = List.from(listOfPick);
+      } else {
+        listOfPickFiltered = listOfPick.where((batch) {
+          final name = batch.name?.toLowerCase() ?? '';
+          final origin = batch.referencia?.toLowerCase() ?? '';
+          final proveedor = batch.proveedor?.toLowerCase() ?? '';
+          final backorder = batch.backorderName?.toLowerCase() ?? '';
+          final zona = batch.zonaEntrega?.toLowerCase() ?? '';
+          final placa = batch.placaWms?.toLowerCase() ?? '';
+          return name.contains(query) ||
+              origin.contains(query) ||
+              proveedor.contains(query) ||
+              backorder.contains(query) ||
+              zona.contains(query) ||
+              placa.contains(query);
+        }).toList();
+      }
 
-          case 'backorder':
-            // Verificamos si tienen nombre de backorder (no nulo y no vacío)
-            final bool hasBackorderA =
-                a.backorderName != null && a.backorderName!.isNotEmpty;
-            final bool hasBackorderB =
-                b.backorderName != null && b.backorderName!.isNotEmpty;
+      _applySorting();
+      emit(PickingPickSuccess(listOfPickFiltered));
+    });
 
-            // Convertimos a números para poder comparar:
-            // 1 = Tiene Backorder
-            // 0 = No tiene
-            final int valA = hasBackorderA ? 1 : 0;
-            final int valB = hasBackorderB ? 1 : 0;
-            currentFilterKey = event.ascending
-                ? 'backorder_asc'
-                : 'backorder_desc';
-            // Si es ascendente (true): 0 va primero (Sin backorder -> Con backorder)
-            // Si es descendente (false): 1 va primero (Con backorder -> Sin backorder)
-            return event.ascending
-                ? valA.compareTo(valB)
-                : valB.compareTo(valA);
+    on<ResetSortAndFiltersPickListEvent>((event, emit) {
+      ordenPrioridad = null;
+      ordenFecha = null;
+      ordenNombre = null;
+      ordenBackorder = null;
+      ordenSecuencia = null;
 
-          case 'date':
-            // Parseo seguro de fechas
-            DateTime dateA =
-                DateTime.tryParse(a.fechaCreacion ?? '') ?? DateTime(1900);
-            DateTime dateB =
-                DateTime.tryParse(b.fechaCreacion ?? '') ?? DateTime(1900);
+      final query = searchPickController.text.trim().toLowerCase();
+      if (query.isEmpty) {
+        listOfPickFiltered = List.from(listOfPick);
+      } else {
+        listOfPickFiltered = listOfPick.where((batch) {
+          final name = batch.name?.toLowerCase() ?? '';
+          final origin = batch.referencia?.toLowerCase() ?? '';
+          final proveedor = batch.proveedor?.toLowerCase() ?? '';
+          final backorder = batch.backorderName?.toLowerCase() ?? '';
+          final zona = batch.zonaEntrega?.toLowerCase() ?? '';
+          final placa = batch.placaWms?.toLowerCase() ?? '';
+          return name.contains(query) ||
+              origin.contains(query) ||
+              proveedor.contains(query) ||
+              backorder.contains(query) ||
+              zona.contains(query) ||
+              placa.contains(query);
+        }).toList();
+      }
 
-            int resultDate = dateA.compareTo(dateB);
-            currentFilterKey = event.ascending ? 'date_asc' : 'date_desc';
-            return event.ascending ? resultDate : -resultDate;
-
-          case 'name':
-            final nameA = a.name ?? '';
-            final nameB = b.name ?? '';
-            currentFilterKey = event.ascending ? 'name_asc' : 'name_desc';
-            int resultName = nameA.toLowerCase().compareTo(nameB.toLowerCase());
-            return event.ascending ? resultName : -resultName;
-
-          case 'secuencia':
-            // Numérica cuando se puede; los picks sin secuencia van al final.
-            currentFilterKey =
-                event.ascending ? 'secuencia_asc' : 'secuencia_desc';
-            final sA = a.secuenciaWms?.trim() ?? '';
-            final sB = b.secuenciaWms?.trim() ?? '';
-            if (sA.isEmpty || sB.isEmpty) {
-              return sA.isEmpty ? (sB.isEmpty ? 0 : 1) : -1;
-            }
-            final nA = num.tryParse(sA);
-            final nB = num.tryParse(sB);
-            final resultSeq = (nA != null && nB != null)
-                ? nA.compareTo(nB)
-                : sA.compareTo(sB);
-            return event.ascending ? resultSeq : -resultSeq;
-
-          default:
-            return 0;
-        }
-      });
-
-      listOfPickFiltered = sortedList;
-      emit(PickingPickSuccess(sortedList));
+      emit(PickingPickSuccess(listOfPickFiltered));
     });
 
     //*evento para reenviar productos guardados sin conexion
@@ -801,7 +871,8 @@ class PickingPickBloc extends Bloc<PickingPickEvent, PickingPickState> with Safe
           filtersHistoryPicks = [];
           filtersHistoryPicks = historyPicks;
           listOfPickFiltered = [];
-          listOfPickFiltered = listOfPick;
+          listOfPickFiltered = List.from(listOfPick);
+          _applySorting();
         }
       } else {
         if (event.isComponentes) {
@@ -832,6 +903,7 @@ class PickingPickBloc extends Bloc<PickingPickEvent, PickingPickState> with Safe
                 zona.contains(query) ||
                 placa.contains(query);
           }).toList();
+          _applySorting();
 
           filtersHistoryPicks = historyPicks.where((batch) {
             final name = batch.name?.toLowerCase() ?? '';
@@ -2556,13 +2628,8 @@ class PickingPickBloc extends Bloc<PickingPickEvent, PickingPickState> with Safe
 
       if (result.isNotEmpty) {
         listOfPick = result;
-        listOfPickFiltered = result;
-
-        listOfPickFiltered.sort((a, b) {
-          final String pA = a.priority ?? '0';
-          final String pB = b.priority ?? '0';
-          return pB.compareTo(pA); // Descendente
-        });
+        listOfPickFiltered = List.from(result);
+        _applySorting();
 
         emit(PickingPickLoadedBD(listOfPickFiltered));
         return;

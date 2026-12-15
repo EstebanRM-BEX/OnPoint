@@ -383,6 +383,7 @@ class WMSPickingBloc extends Bloc<PickingEvent, PickingState> with SafeBlocMixin
           idBatch: batch.id,
           secuenciaWms: p.secuenciaWms,
           placaWms: p.placaWms,
+          consolidadoWms: p.consolidadoWms,
         );
       });
     });

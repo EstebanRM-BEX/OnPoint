@@ -198,6 +198,9 @@ class _DetailBatchSummaryCardState extends State<DetailBatchSummaryCard> {
         if (batch.placaWms.isNotEmpty)
           _labelValue('Placa vehiculo: ', batch.placaWms,
               valueColor: ClusterPalette.brand700),
+        if (batch.consolidadoWms.isNotEmpty)
+          _labelValue('Consolidado: ', batch.consolidadoWms,
+              valueColor: ClusterPalette.brand700),
         if (_handlesOwner)
           _labelValue(
             'Propietario: ',

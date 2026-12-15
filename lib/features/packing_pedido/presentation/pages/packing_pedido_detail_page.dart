@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:injectable/injectable.dart';
 import 'package:wms_app/core/constants/colors.dart';
 import 'package:wms_app/features/inventario/domain/usecases/get_url_imagen_producto.dart';
 import 'package:wms_app/features/packing_pedido/domain/entities/packing_catalogos.dart';
@@ -161,8 +160,9 @@ class _DetailViewState extends State<_DetailView>
       builder: (_) => ConfirmarPaqueteDialog(
         cantidadProductos: cantidad,
         certificado: certificado,
-        manejaPeso: pedido.esCluster,
-        manejaTipoEmpaque: pedido.esCluster,
+        // Permisos de /api/configurations (antes: solo pedidos cluster).
+        manejaPeso: s.config.manejaPeso,
+        manejaTipoEmpaque: s.config.manejaTipoEmpaque,
         onConfirm: (tipo, peso) => _detail.add(
           PaquetePackCreado(
             certificado: certificado,

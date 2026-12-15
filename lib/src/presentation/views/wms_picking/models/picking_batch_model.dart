@@ -110,6 +110,7 @@ class BatchsModel {
 
   final String? secuenciaWms;
   final String? placaWms;
+  final String? consolidadoWms;
 
   List<ProductsBatch>? listItems;
 
@@ -149,6 +150,7 @@ class BatchsModel {
     this.pendingPhase,
     this.secuenciaWms,
     this.placaWms,
+    this.consolidadoWms,
   });
 
   factory BatchsModel.fromJson(String str) =>
@@ -198,6 +200,7 @@ class BatchsModel {
     pendingPhase: json["pending_phase"] is String ? json["pending_phase"] : null,
     secuenciaWms: json["secuencia_wms"]?.toString(),
     placaWms: json["placa_wms"]?.toString(),
+    consolidadoWms: json["consolidado_wms"]?.toString(),
   );
 
   Map<String, dynamic> toMap() => {
@@ -240,6 +243,7 @@ class BatchsModel {
     "pending_phase": pendingPhase,
     "secuencia_wms": secuenciaWms,
     "placa_wms": placaWms,
+    "consolidado_wms": consolidadoWms,
   };
 }
 
@@ -249,6 +253,7 @@ class Origin {
   final int? idBatch;
   final String? secuenciaWms;
   final String? placaWms;
+  final String? consolidadoWms;
 
   Origin({
     this.id,
@@ -256,6 +261,7 @@ class Origin {
     this.idBatch,
     this.secuenciaWms,
     this.placaWms,
+    this.consolidadoWms,
   });
 
   factory Origin.fromJson(String str) => Origin.fromMap(json.decode(str));
@@ -266,6 +272,7 @@ class Origin {
         idBatch: json['id_batch'],
         secuenciaWms: json['secuencia_wms']?.toString(),
         placaWms: json['placa_wms']?.toString(),
+        consolidadoWms: json['consolidado_wms']?.toString(),
       );
 
   Map<String, dynamic> toMap() => {
@@ -274,6 +281,7 @@ class Origin {
         'id_batch': idBatch,
         'secuencia_wms': secuenciaWms,
         'placa_wms': placaWms,
+        'consolidado_wms': consolidadoWms,
       };
 }
 

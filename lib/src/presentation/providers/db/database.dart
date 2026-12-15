@@ -111,7 +111,7 @@ class DataBaseSqlite {
 
     _database = await openDatabase(
       'wmsapp.db',
-      version: 80,
+      version: 85,
       onConfigure: (db) async {
         try {
           // ✅ CORRECCIÓN: Usamos rawQuery porque este PRAGMA devuelve el valor "wal"
@@ -245,6 +245,7 @@ class DataBaseSqlite {
         is_validated INTEGER,
         secuencia_wms TEXT,
         placa_wms TEXT,
+        consolidado_wms TEXT,
         FOREIGN KEY (batch_id) REFERENCES tblbatchs (id)
       )
     ''');
@@ -1501,6 +1502,75 @@ class DataBaseSqlite {
         debugPrint("Error actualizando a v80 (tblbatchs/tblbatch_products): $e");
       }
     }
+
+    if (oldVersion < 81) {
+      // consolidado_wms por pedido en los origins de batch (picking y packing)
+      try {
+        await db.execute(
+          'ALTER TABLE tbldoc_origin ADD COLUMN consolidado_wms TEXT',
+        );
+      } catch (e) {
+        debugPrint("Error actualizando a v81 (consolidado_wms): $e");
+      }
+    }
+
+    if (oldVersion < 82) {
+      // Encabezados WMS en expediciones. secuencia/placa se agregaron al
+      // CREATE TABLE sin migración: si ya existen el ALTER falla y se ignora.
+      for (final col in ['secuencia_wms', 'placa_wms', 'consolidado_wms']) {
+        try {
+          await db.execute(
+            'ALTER TABLE ${ExpedicionPedidosTable.tableName} ADD COLUMN $col TEXT',
+          );
+        } catch (e) {
+          debugPrint("Error actualizando a v82 (expedicion $col): $e");
+        }
+      }
+    }
+
+    if (oldVersion < 83) {
+      // consolidado_wms en batch (picking/cluster) y por pedido en cluster
+      for (final table in [
+        BatchPickingTable.tableName,
+        'tblbatch_pedidos_validate',
+      ]) {
+        try {
+          await db.execute(
+            'ALTER TABLE $table ADD COLUMN consolidado_wms TEXT',
+          );
+        } catch (e) {
+          debugPrint("Error actualizando a v83 ($table): $e");
+        }
+      }
+    }
+
+    if (oldVersion < 84) {
+      // La prioridad de la recepción por batch no se guardaba
+      try {
+        await db.execute(
+          'ALTER TABLE ${EntradaBatchTable.tableName} '
+          'ADD COLUMN ${EntradaBatchTable.columnPriority} TEXT',
+        );
+      } catch (e) {
+        debugPrint("Error actualizando a v84 (prioridad batch): $e");
+      }
+    }
+
+    if (oldVersion < 85) {
+      // /api/configurations: maneja_{tipo,peso}_empaque_packing
+      for (final col in [
+        ConfigurationsTable.columnManejaTipoEmpaquePacking,
+        ConfigurationsTable.columnManejaPesoEmpaquePacking,
+      ]) {
+        try {
+          await db.execute(
+            'ALTER TABLE ${ConfigurationsTable.tableName} ADD COLUMN $col INTEGER',
+          );
+        } catch (e) {
+          debugPrint("Error actualizando a v85 ($col): $e");
+        }
+      }
+    }
   }
 
   //todo repositorios de las tablas
@@ -1948,6 +2018,7 @@ class DataBaseSqlite {
               "is_validated": p.isValidated == true ? 1 : 0,
               "secuencia_wms": p.secuenciaWms,
               "placa_wms": p.placaWms,
+              "consolidado_wms": p.consolidadoWms,
             },
             conflictAlgorithm: ConflictAlgorithm.replace,
           );

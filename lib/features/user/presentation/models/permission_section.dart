@@ -204,6 +204,20 @@ class PermissionSection {
           infoBody:
               'Permite seleccionar de manera masiva los productos a empacar directamente sin certificar la cantidad en el procesos de packing',
         ),
+        PermissionItem(
+          label: 'Tipo de empaque',
+          value: p.manejaTipoEmpaquePacking ?? false,
+          infoTitle: 'Tipo de empaque',
+          infoBody:
+              'Pide el tipo de empaque del paquete al crearlo en el packing',
+        ),
+        PermissionItem(
+          label: 'Peso del paquete',
+          value: p.manejaPesoEmpaquePacking ?? false,
+          infoTitle: 'Peso del paquete',
+          infoBody:
+              'Pide el peso del paquete al crearlo en el packing',
+        ),
       ],
     ),
     PermissionSection(

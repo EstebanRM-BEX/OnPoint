@@ -1,3 +1,4 @@
+import 'package:wms_app/core/utils/apertura_documento.dart';
 import 'package:wms_app/core/interfaces/i_vibration_service.dart';
 import 'package:wms_app/core/interfaces/i_audio_service.dart';
 import 'package:wms_app/features/picking/presentation/bloc/list/picking_list_bloc.dart';
@@ -42,6 +43,13 @@ class _IndexListPickScreenState extends State<IndexListPickScreen>
   @override
   void initState() {
     super.initState();
+    // Documento pedido desde el asistente: se abre con el mismo flujo del escaneo.
+    AperturaDocumento.esperar(
+      'picking_pedido',
+      listo: () => context.read<PickingListBloc>().listOfPick.isNotEmpty,
+      abrir: (n) => validateBarcode(n, context),
+      vivo: () => mounted,
+    );
     Future.microtask(() => focusNodeBuscar.requestFocus());
   }
 

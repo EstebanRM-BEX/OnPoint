@@ -59,7 +59,7 @@ class BatchPackingRepository {
             conflictAlgorithm: ConflictAlgorithm.replace,
           );
 
-          // Guardar origins con secuencia_wms y placa_wms
+          // Guardar origins con secuencia_wms, placa_wms y consolidado_wms
           batch.delete(
             DocOriginTable.tableName,
             where: '${DocOriginTable.columnIdBatch} = ? AND ${DocOriginTable.columnOriginType} = ?',
@@ -77,6 +77,7 @@ class BatchPackingRepository {
                   DocOriginTable.columnOriginType: 'packing',
                   DocOriginTable.columnSecuenciaWms: origin.secuenciaWms,
                   DocOriginTable.columnPlacaWms: origin.placaWms,
+                  DocOriginTable.columnConsolidadoWms: origin.consolidadoWms,
                 },
                 conflictAlgorithm: ConflictAlgorithm.replace,
               );

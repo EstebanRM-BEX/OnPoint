@@ -22,6 +22,7 @@ class DocOriginRepository {
               DocOriginTable.columnOriginType: originType,
               DocOriginTable.columnSecuenciaWms: batchItem.secuenciaWms,
               DocOriginTable.columnPlacaWms: batchItem.placaWms,
+              DocOriginTable.columnConsolidadoWms: batchItem.consolidadoWms,
             };
 
             // Elimina si existe (por ID), y luego inserta
@@ -62,6 +63,8 @@ class DocOriginRepository {
                   DocOriginTable.columnSecuenciaWms: batchItem.secuenciaWms,
                 if (batchItem.placaWms != null)
                   DocOriginTable.columnPlacaWms: batchItem.placaWms,
+                if (batchItem.consolidadoWms != null)
+                  DocOriginTable.columnConsolidadoWms: batchItem.consolidadoWms,
               };
 
               batch.delete(
@@ -92,7 +95,7 @@ class DocOriginRepository {
     try {
       final db = await DataBaseSqlite().getDatabaseInstance();
 
-      // Consulta optimizada: incluir secuencia_wms y placa_wms
+      // Consulta optimizada: incluir secuencia_wms, placa_wms y consolidado_wms
       final List<Map<String, dynamic>> maps = await db.query(
         DocOriginTable.tableName,
         columns: [
@@ -102,6 +105,7 @@ class DocOriginRepository {
           DocOriginTable.columnOriginType,
           DocOriginTable.columnSecuenciaWms,
           DocOriginTable.columnPlacaWms,
+          DocOriginTable.columnConsolidadoWms,
         ],
         where:
             '${DocOriginTable.columnIdBatch} = ? AND ${DocOriginTable.columnOriginType} = ?',

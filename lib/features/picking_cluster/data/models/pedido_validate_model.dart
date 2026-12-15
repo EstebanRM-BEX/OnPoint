@@ -11,6 +11,7 @@ class PedidoValidateModel {
   final bool? isValidated;
   final String? secuenciaWms;
   final String? placaWms;
+  final String? consolidadoWms;
 
   PedidoValidateModel({
     this.batchId,
@@ -23,6 +24,7 @@ class PedidoValidateModel {
     this.isValidated,
     this.secuenciaWms,
     this.placaWms,
+    this.consolidadoWms,
   });
 
   factory PedidoValidateModel.fromJson(Map<String, dynamic> json) =>
@@ -39,6 +41,7 @@ class PedidoValidateModel {
             : (json["is_validated"] == 1 || json["is_validated"] == "true"),
         secuenciaWms: json["secuencia_wms"]?.toString(),
         placaWms: json["placa_wms"]?.toString(),
+        consolidadoWms: json["consolidado_wms"]?.toString(),
       );
 
   Map<String, dynamic> toJson() => {
@@ -52,6 +55,7 @@ class PedidoValidateModel {
         "is_validated": isValidated,
         "secuencia_wms": secuenciaWms,
         "placa_wms": placaWms,
+        "consolidado_wms": consolidadoWms,
       };
 
   PedidoValidate toEntity() => PedidoValidate(
@@ -65,6 +69,7 @@ class PedidoValidateModel {
         isValidated: isValidated,
         secuenciaWms: secuenciaWms,
         placaWms: placaWms,
+        consolidadoWms: consolidadoWms,
       );
 
   factory PedidoValidateModel.fromEntity(PedidoValidate entity) =>
@@ -79,5 +84,6 @@ class PedidoValidateModel {
         isValidated: entity.isValidated,
         secuenciaWms: entity.secuenciaWms,
         placaWms: entity.placaWms,
+        consolidadoWms: entity.consolidadoWms,
       );
 }

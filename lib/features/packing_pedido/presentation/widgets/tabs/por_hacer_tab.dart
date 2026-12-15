@@ -63,7 +63,9 @@ class _PorHacerTabState extends State<PorHacerTab> with WidgetsBindingObserver {
   void didUpdateWidget(covariant PorHacerTab old) {
     super.didUpdateWidget(old);
     // Solo cuando la pestaña está a la vista y el modo escáner está activo
-    if (widget.activo && (!old.activo || _modoScanner) && !_searchFocus.hasFocus) {
+    if (widget.activo &&
+        (!old.activo || _modoScanner) &&
+        !_searchFocus.hasFocus) {
       _enfocarLector();
     }
   }

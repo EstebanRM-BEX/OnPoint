@@ -75,6 +75,7 @@ class PedidoPackApi {
       isTerminate: OdooParse.boolean(json['is_terminate']),
       secuenciaWms: OdooParse.str(json['secuencia_wms']),
       placaWms: OdooParse.str(json['placa_wms']),
+      consolidadoWms: OdooParse.str(json['consolidado_wms']),
     );
 
     final productosJson = OdooParse.maps(json['lista_productos']);

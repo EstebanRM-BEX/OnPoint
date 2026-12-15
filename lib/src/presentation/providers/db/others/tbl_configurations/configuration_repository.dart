@@ -218,6 +218,10 @@ class ConfigurationsRepository {
           _boolToInt(res?.hideValidateItemExpedition),
       ConfigurationsTable.columnAllowValidateReceiptMulti:
           _boolToInt(res?.allowValidateReceiptMulti),
+      ConfigurationsTable.columnManejaTipoEmpaquePacking:
+          _boolToInt(res?.manejaTipoEmpaquePacking),
+      ConfigurationsTable.columnManejaPesoEmpaquePacking:
+          _boolToInt(res?.manejaPesoEmpaquePacking),
       ConfigurationsTable.columnAccessStockInfoPicking:
           _boolToInt(res?.accessStockInfoPicking),
       ConfigurationsTable.columnAccessStockInfoPacking:
@@ -336,6 +340,10 @@ class ConfigurationsRepository {
               map[ConfigurationsTable.columnHideValidateItemExpedition]),
           allowValidateReceiptMulti: _intToBool(
               map[ConfigurationsTable.columnAllowValidateReceiptMulti]),
+          manejaTipoEmpaquePacking:
+              _intToBool(map[ConfigurationsTable.columnManejaTipoEmpaquePacking]),
+          manejaPesoEmpaquePacking:
+              _intToBool(map[ConfigurationsTable.columnManejaPesoEmpaquePacking]),
           accessStockInfoPicking: _intToBool(
               map[ConfigurationsTable.columnAccessStockInfoPicking]),
           accessStockInfoPacking: _intToBool(

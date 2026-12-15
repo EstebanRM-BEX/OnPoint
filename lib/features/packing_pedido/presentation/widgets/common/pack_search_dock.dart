@@ -56,10 +56,7 @@ class PackSearchDock extends StatelessWidget {
           Row(
             children: [
               Expanded(child: _buildSearchField()),
-              if (action != null) ...[
-                const SizedBox(width: 8),
-                action!,
-              ],
+              if (action != null) ...[const SizedBox(width: 8), action!],
               const SizedBox(width: 8),
               _buildScannerButton(),
             ],
@@ -85,10 +82,7 @@ class PackSearchDock extends StatelessWidget {
           decoration: InputDecoration(
             isDense: true,
             hintText: hintText,
-            hintStyle: const TextStyle(
-              fontSize: 13,
-              color: Color(0xFF94A3B8),
-            ),
+            hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
             filled: true,
             fillColor: const Color(0xFFF1F5F9),
             contentPadding: const EdgeInsets.symmetric(vertical: 12),
@@ -114,10 +108,7 @@ class PackSearchDock extends StatelessWidget {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(
-                color: primaryColorApp,
-                width: 2,
-              ),
+              borderSide: const BorderSide(color: primaryColorApp, width: 2),
             ),
           ),
         );

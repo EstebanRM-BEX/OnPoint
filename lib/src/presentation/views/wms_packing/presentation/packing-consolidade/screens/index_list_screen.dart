@@ -1,3 +1,4 @@
+import 'package:wms_app/core/utils/apertura_documento.dart';
 import 'package:wms_app/src/presentation/views/wms_packing/presentation/packing-consolidade/screens/widgets/show_packing_consolidate_dialog.dart';
 import 'package:wms_app/core/interfaces/i_vibration_service.dart';
 import 'package:wms_app/core/interfaces/i_audio_service.dart';
@@ -36,6 +37,18 @@ class ListPackingConsolidadeScreen extends StatefulWidget {
 
 class _ListPackingConsolidadeScreenState
     extends State<ListPackingConsolidadeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Documento pedido desde el asistente: se abre con el mismo flujo del escaneo.
+    AperturaDocumento.esperar(
+      'packing_consolidado',
+      listo: () => context.read<PackingConsolidateBloc>().listOfBatchs.isNotEmpty,
+      abrir: (n) => validateBarcode(n, context),
+      vivo: () => mounted,
+    );
+  }
+
   NotchBottomBarController controller = NotchBottomBarController();
   final IAudioService _audioService = getIt<IAudioService>();
   final IVibrationService _vibrationService = getIt<IVibrationService>();

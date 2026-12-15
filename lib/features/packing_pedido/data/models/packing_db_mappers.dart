@@ -59,6 +59,7 @@ class PackingDbMappers {
     'is_terminate': _b(p.isTerminate),
     'secuencia_wms': p.secuenciaWms,
     'placa_wms': p.placaWms,
+    'consolidado_wms': p.consolidadoWms,
   };
 
   static PedidoPack pedidoFromRow(Map<String, Object?> r) => PedidoPack(
@@ -105,6 +106,7 @@ class PackingDbMappers {
     isTerminate: _bool(r['is_terminate']),
     secuenciaWms: _s(r['secuencia_wms']),
     placaWms: _s(r['placa_wms']),
+    consolidadoWms: _s(r['consolidado_wms']),
   );
 
   // ── Producto ──────────────────────────────────────────────────────────────

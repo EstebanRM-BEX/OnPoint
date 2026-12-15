@@ -22,9 +22,100 @@ class ExpedicionListBloc
 
   List<ExpedicionPedido> _todasLasExpediciones = [];
   List<ExpedicionPedido> _expedicionesFiltradas = [];
-  String currentFilterKey = 'fecha_desc';
+  String currentFilterKey = '';
   String _secuencia = '';
   String _placa = '';
+  String _currentSearchQuery = '';
+
+  bool? ordenSecuencia = true;
+  bool? ordenFecha;
+  bool? ordenNombre;
+  bool? ordenCliente;
+
+  bool get tieneFiltroActivo =>
+      ordenSecuencia != null ||
+      ordenFecha != null ||
+      ordenNombre != null ||
+      ordenCliente != null;
+
+  void _applySorting() {
+    final comparadores = <int Function(ExpedicionPedido, ExpedicionPedido)>[];
+
+    if (ordenSecuencia != null) {
+      comparadores.add((a, b) {
+        final sA = a.secuenciaWms?.trim() ?? '';
+        final sB = b.secuenciaWms?.trim() ?? '';
+        if (sA.isEmpty || sB.isEmpty) {
+          return sA.isEmpty ? (sB.isEmpty ? 0 : 1) : -1;
+        }
+        final nA = num.tryParse(sA);
+        final nB = num.tryParse(sB);
+        final r =
+            (nA != null && nB != null) ? nA.compareTo(nB) : sA.compareTo(sB);
+        return ordenSecuencia! ? r : -r;
+      });
+    }
+
+    if (ordenFecha != null) {
+      comparadores.add((a, b) {
+        final fA = a.fecha ?? DateTime(1900);
+        final fB = b.fecha ?? DateTime(1900);
+        final r = fA.compareTo(fB);
+        return ordenFecha! ? r : -r;
+      });
+    }
+
+    if (ordenNombre != null) {
+      comparadores.add((a, b) {
+        final nA = a.nombre ?? '';
+        final nB = b.nombre ?? '';
+        final r = nA.toLowerCase().compareTo(nB.toLowerCase());
+        return ordenNombre! ? r : -r;
+      });
+    }
+
+    if (ordenCliente != null) {
+      comparadores.add((a, b) {
+        final cA = a.cliente ?? '';
+        final cB = b.cliente ?? '';
+        final r = cA.toLowerCase().compareTo(cB.toLowerCase());
+        return ordenCliente! ? r : -r;
+      });
+    }
+
+    if (comparadores.isNotEmpty) {
+      _expedicionesFiltradas.sort((a, b) {
+        for (final cmp in comparadores) {
+          final res = cmp(a, b);
+          if (res != 0) return res;
+        }
+        return 0;
+      });
+    }
+  }
+
+  void _filterAndSort() {
+    if (_currentSearchQuery.isEmpty) {
+      _expedicionesFiltradas = List.from(_todasLasExpediciones);
+    } else {
+      final normalizedQuery = _normalizeText(_currentSearchQuery);
+      _expedicionesFiltradas = _todasLasExpediciones.where((expedicion) {
+        final nombre = _normalizeText(expedicion.nombre ?? '');
+        final cliente = _normalizeText(expedicion.cliente ?? '');
+        final documentoOrigen = _normalizeText(
+          expedicion.documentoOrigen ?? '',
+        );
+        final placa = _normalizeText(expedicion.placaWms ?? '');
+        final consolidado = _normalizeText(expedicion.consolidadoWms ?? '');
+        return nombre.contains(normalizedQuery) ||
+            cliente.contains(normalizedQuery) ||
+            documentoOrigen.contains(normalizedQuery) ||
+            placa.contains(normalizedQuery) ||
+            consolidado.contains(normalizedQuery);
+      }).toList();
+    }
+    _applySorting();
+  }
 
   /// Lista completa sin filtrar por búsqueda — usada por el escaneo de
   /// ListExpeditionScreen para matchear aunque haya un texto de búsqueda
@@ -39,6 +130,7 @@ class ExpedicionListBloc
     on<FetchExpedicionesFromDbEvent>(_onFetchExpedicionesFromDb);
     on<SearchExpedicionEvent>(_onSearchExpedicion);
     on<SortExpedicionListEvent>(_onSortExpedicionList);
+    on<ResetSortAndFiltersExpedicionListEvent>(_onResetSortAndFilters);
   }
 
   Future<void> _onFetchExpediciones(
@@ -55,9 +147,9 @@ class ExpedicionListBloc
       (failure) => emit(ExpedicionListError(_mapFailureMessage(failure))),
       (fetchResult) {
         _todasLasExpediciones = fetchResult.expediciones;
-        _expedicionesFiltradas = List.from(_todasLasExpediciones);
         _secuencia = fetchResult.secuencia;
         _placa = fetchResult.placa;
+        _filterAndSort();
         if (fetchResult.needsUpdate) {
           emit(const NeedUpdateVersionExpedicionState());
         }
@@ -82,7 +174,7 @@ class ExpedicionListBloc
       (failure) => emit(ExpedicionListError(_mapFailureMessage(failure))),
       (expediciones) {
         _todasLasExpediciones = expediciones;
-        _expedicionesFiltradas = List.from(_todasLasExpediciones);
+        _filterAndSort();
         emit(ExpedicionesLoaded(
           _expedicionesFiltradas,
           secuencia: _secuencia,
@@ -96,24 +188,8 @@ class ExpedicionListBloc
     SearchExpedicionEvent event,
     Emitter<ExpedicionListState> emit,
   ) {
-    final query = event.query.trim();
-
-    if (query.isEmpty) {
-      _expedicionesFiltradas = List.from(_todasLasExpediciones);
-    } else {
-      final normalizedQuery = _normalizeText(query);
-      _expedicionesFiltradas = _todasLasExpediciones.where((expedicion) {
-        final nombre = _normalizeText(expedicion.nombre ?? '');
-        final cliente = _normalizeText(expedicion.cliente ?? '');
-        final documentoOrigen = _normalizeText(
-          expedicion.documentoOrigen ?? '',
-        );
-        return nombre.contains(normalizedQuery) ||
-            cliente.contains(normalizedQuery) ||
-            documentoOrigen.contains(normalizedQuery);
-      }).toList();
-    }
-
+    _currentSearchQuery = event.query.trim();
+    _filterAndSort();
     emit(ExpedicionesLoaded(
       _expedicionesFiltradas,
       secuencia: _secuencia,
@@ -126,45 +202,42 @@ class ExpedicionListBloc
     Emitter<ExpedicionListState> emit,
   ) {
     switch (event.field) {
+      case 'secuencia':
+        ordenSecuencia =
+            ordenSecuencia == event.ascending ? null : event.ascending;
+        break;
       case 'fecha':
-        currentFilterKey = event.ascending ? 'fecha_asc' : 'fecha_desc';
+        ordenFecha =
+            ordenFecha == event.ascending ? null : event.ascending;
         break;
       case 'nombre':
-        currentFilterKey = event.ascending ? 'nombre_asc' : 'nombre_desc';
+        ordenNombre =
+            ordenNombre == event.ascending ? null : event.ascending;
         break;
       case 'cliente':
-        currentFilterKey = event.ascending ? 'cliente_asc' : 'cliente_desc';
+        ordenCliente =
+            ordenCliente == event.ascending ? null : event.ascending;
         break;
     }
 
-    final sortedList = List<ExpedicionPedido>.from(_expedicionesFiltradas);
-    sortedList.sort((a, b) {
-      switch (event.field) {
-        case 'fecha':
-          final fechaA = a.fecha ?? DateTime(1900);
-          final fechaB = b.fecha ?? DateTime(1900);
-          final resultFecha = fechaA.compareTo(fechaB);
-          return event.ascending ? resultFecha : -resultFecha;
-        case 'nombre':
-          final nombreA = a.nombre ?? '';
-          final nombreB = b.nombre ?? '';
-          final resultNombre = nombreA.toLowerCase().compareTo(
-            nombreB.toLowerCase(),
-          );
-          return event.ascending ? resultNombre : -resultNombre;
-        case 'cliente':
-          final clienteA = a.cliente ?? '';
-          final clienteB = b.cliente ?? '';
-          final resultCliente = clienteA.toLowerCase().compareTo(
-            clienteB.toLowerCase(),
-          );
-          return event.ascending ? resultCliente : -resultCliente;
-        default:
-          return 0;
-      }
-    });
+    _filterAndSort();
+    emit(ExpedicionesLoaded(
+      _expedicionesFiltradas,
+      secuencia: _secuencia,
+      placa: _placa,
+    ));
+  }
 
-    _expedicionesFiltradas = sortedList;
+  void _onResetSortAndFilters(
+    ResetSortAndFiltersExpedicionListEvent event,
+    Emitter<ExpedicionListState> emit,
+  ) {
+    ordenSecuencia = null;
+    ordenFecha = null;
+    ordenNombre = null;
+    ordenCliente = null;
+
+    _filterAndSort();
     emit(ExpedicionesLoaded(
       _expedicionesFiltradas,
       secuencia: _secuencia,

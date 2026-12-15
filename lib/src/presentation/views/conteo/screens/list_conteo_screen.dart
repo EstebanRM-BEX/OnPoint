@@ -1,3 +1,4 @@
+import 'package:wms_app/core/utils/apertura_documento.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
@@ -12,8 +13,27 @@ import 'package:wms_app/features/user/presentation/bloc/user_bloc.dart';
 class ListConteoScreen extends StatelessWidget {
   const ListConteoScreen({super.key});
 
+  /// Abre la orden de conteo [nombre] igual que al tocarla en la lista.
+  void _abrirPorNombre(BuildContext context, String nombre) {
+    final conteo = context
+        .read<ConteoBloc>()
+        .ordenesDeConteo
+        .where((c) => (c?.name ?? '').toLowerCase() == nombre.toLowerCase())
+        .firstOrNull;
+    if (conteo == null) return;
+    context.read<ConteoBloc>().add(LoadConteoAndProductsEvent(ordenConteoId: conteo.id ?? 0));
+    Navigator.pushReplacementNamed(context, 'conteo-detail', arguments: [0, conteo]);
+  }
+
   @override
   Widget build(BuildContext context) {
+    // Documento pedido desde el asistente: se abre con el mismo flujo del escaneo.
+    AperturaDocumento.esperar(
+      'conteo_fisico',
+      listo: () => context.read<ConteoBloc>().ordenesDeConteo.isNotEmpty,
+      abrir: (n) => _abrirPorNombre(context, n),
+      vivo: () => context.mounted,
+    );
     final size = MediaQuery.sizeOf(context);
     return WillPopScope(
       onWillPop: () async {

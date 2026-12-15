@@ -28,7 +28,8 @@ part 'packing_scan_state.dart';
 /// (completa o parcial con novedad) o dividir. Si el producto maneja
 /// temperatura, al terminar queda pendiente registrarla.
 @injectable
-class PackingScanBloc extends Bloc<PackingScanEvent, PackingScanState> with SafeBlocMixin<PackingScanEvent, PackingScanState> {
+class PackingScanBloc extends Bloc<PackingScanEvent, PackingScanState>
+    with SafeBlocMixin<PackingScanEvent, PackingScanState> {
   final GetBarcodesProductoPackUseCase getBarcodes;
   final GetConfigPackingUseCase getConfig;
   final GetNovedadesPackUseCase getNovedades;
@@ -227,11 +228,8 @@ class PackingScanBloc extends Bloc<PackingScanEvent, PackingScanState> with Safe
     ),
   );
 
-  void _errorPermiso(Emitter<PackingScanState> emit, String mensaje) => emit(
-    state.copyWith(
-      operacion: state.operacion.error('manual', mensaje),
-    ),
-  );
+  void _errorPermiso(Emitter<PackingScanState> emit, String mensaje) =>
+      emit(state.copyWith(operacion: state.operacion.error('manual', mensaje)));
 
   void _onErrorLimpiado(
     ErrorScanPackLimpiado event,

@@ -113,6 +113,9 @@ class UserProfileModel extends UserProfile {
     super.hideValidateItemExpedition,
     // allow_validate_receipt_multi
     super.allowValidateReceiptMulti,
+    // maneja_*_empaque_packing_batch (Odoo): permiso general para todo el packing
+    super.manejaTipoEmpaquePacking,
+    super.manejaPesoEmpaquePacking,
     // access_stock_info_*
     super.accessStockInfoPicking,
     super.accessStockInfoPacking,
@@ -189,6 +192,8 @@ class UserProfileModel extends UserProfile {
           _asBool(json['hide_validate_item_expedition']),
       allowValidateReceiptMulti:
           _asBool(json['allow_validate_receipt_multi']),
+      manejaTipoEmpaquePacking: _asBool(json['maneja_tipo_empaque_packing_batch']),
+      manejaPesoEmpaquePacking: _asBool(json['maneja_peso_empaque_packing_batch']),
       accessStockInfoPicking: _asBool(json['access_stock_info_picking']),
       accessStockInfoPacking: _asBool(json['access_stock_info_packing']),
       accessStockInfoReception: _asBool(json['access_stock_info_reception']),
@@ -253,6 +258,8 @@ class UserProfileModel extends UserProfile {
       "allow_validate_multiple": allowValidateMultiple,
       "hide_validate_item_expedition": hideValidateItemExpedition,
       "allow_validate_receipt_multi": allowValidateReceiptMulti,
+      "maneja_tipo_empaque_packing_batch": manejaTipoEmpaquePacking,
+      "maneja_peso_empaque_packing_batch": manejaPesoEmpaquePacking,
       "access_stock_info_picking": accessStockInfoPicking,
       "access_stock_info_packing": accessStockInfoPacking,
       "access_stock_info_reception": accessStockInfoReception,

@@ -77,6 +77,10 @@ class UserProfile {
   final bool? hideValidateItemExpedition;
   // allow_validate_receipt_multi: permite validar la recepción multiusuario.
   final bool? allowValidateReceiptMulti;
+  // maneja_{tipo,peso}_empaque_packing_batch (Odoo): al crear el paquete se pide tipo de
+  // empaque / peso (general para todo el packing: batch, pedido, consolidado).
+  final bool? manejaTipoEmpaquePacking;
+  final bool? manejaPesoEmpaquePacking;
   // access_stock_info_*: muestra el ícono de ubicaciones (POST
   // /api/product/stock_info) en el scan de producto de cada módulo.
   final bool? accessStockInfoPicking;
@@ -138,6 +142,8 @@ class UserProfile {
     this.allowValidateMultiple,
     this.hideValidateItemExpedition,
     this.allowValidateReceiptMulti,
+    this.manejaTipoEmpaquePacking,
+    this.manejaPesoEmpaquePacking,
     this.accessStockInfoPicking,
     this.accessStockInfoPacking,
     this.accessStockInfoReception,
@@ -196,6 +202,8 @@ class UserProfile {
         allowValidateMultiple,
         hideValidateItemExpedition,
         allowValidateReceiptMulti,
+        manejaTipoEmpaquePacking,
+        manejaPesoEmpaquePacking,
         accessStockInfoPicking,
         accessStockInfoPacking,
         accessStockInfoReception,

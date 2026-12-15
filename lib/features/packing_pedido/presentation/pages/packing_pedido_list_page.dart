@@ -1,3 +1,4 @@
+import 'package:wms_app/core/utils/apertura_documento.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get/get.dart';
@@ -18,7 +19,6 @@ import 'package:wms_app/features/picking_cluster/presentation/widgets/cluster_pa
 import 'package:wms_app/injection_container.dart';
 import 'package:wms_app/shared/utils/app_navigation.dart';
 import 'package:wms_app/shared/widgets/barcode_scanner_widget.dart';
-import 'package:wms_app/shared/widgets/wms_headers_banner.dart';
 import 'package:wms_app/src/presentation/views/recepcion/modules/individual/screens/widgets/others/dialog_start_picking_widget.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/modules/Batchs/screens/widgets/others/dialog_start_picking_widget.dart';
 
@@ -44,6 +44,18 @@ class _PackingPedidoListView extends StatefulWidget {
 }
 
 class _PackingPedidoListViewState extends State<_PackingPedidoListView> {
+  @override
+  void initState() {
+    super.initState();
+    // Documento pedido desde el asistente: se abre con el mismo flujo del escaneo.
+    AperturaDocumento.esperar(
+      'packing_pedido',
+      listo: () => _bloc.state.visibles.isNotEmpty,
+      abrir: (n) => _onEscaneo(n),
+      vivo: () => mounted,
+    );
+  }
+
   final _searchController = TextEditingController();
   final _searchFocus = FocusNode();
   final _scanController = TextEditingController();
@@ -121,9 +133,7 @@ class _PackingPedidoListViewState extends State<_PackingPedidoListView> {
     _bloc.add(const BusquedaPedidoPackCambiada(''));
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => PackingPedidoDetailPage(
-          pedidoId: pedido.id,
-        ),
+        builder: (_) => PackingPedidoDetailPage(pedidoId: pedido.id),
       ),
     );
     if (!mounted) return;
@@ -186,10 +196,14 @@ class _PackingPedidoListViewState extends State<_PackingPedidoListView> {
                         ? null
                         : () => _filtrarPropietario(state),
                     menu: OrdenPedidosPackMenu(
-                      orden: state.orden,
-                      ascendente: state.ascendente,
+                      ordenSecuencia: state.ordenSecuencia,
+                      ordenPrioridad: state.ordenPrioridad,
+                      ordenFecha: state.ordenFecha,
+                      ordenNombre: state.ordenNombre,
+                      ordenBackorder: state.ordenBackorder,
                       propietario: state.propietario,
                       soloMios: state.soloMios,
+                      tieneFiltroActivo: state.tieneFiltroActivo,
                       onOrden: (o, asc) => _bloc.add(
                         OrdenPedidosPackCambiado(o, ascendente: asc),
                       ),
@@ -197,13 +211,15 @@ class _PackingPedidoListViewState extends State<_PackingPedidoListView> {
                       onSoloMios: () => _bloc.add(
                         SoloMisPedidosPackCambiado(!state.soloMios),
                       ),
+                      onLimpiarFiltros: () =>
+                          _bloc.add(const FiltrosPackLimpiados()),
                     ),
                   ),
                   ClusterSearchDock(
                     controller: _searchController,
                     searchFocusNode: _searchFocus,
                     scannerFocusNode: _scanFocus,
-                    hintText: 'Buscar pedido',
+                    hintText: 'Buscar pedido o placa',
                     scanner: BarcodeScannerField(
                       controller: _scanController,
                       focusNode: _scanFocus,
@@ -220,7 +236,7 @@ class _PackingPedidoListViewState extends State<_PackingPedidoListView> {
                     onActivateScanner: () => _scanFocus.requestFocus(),
                   ),
                   if (state.sincronizando) const LinearProgressIndicator(),
-                 
+
                   Expanded(
                     child: RefreshIndicator(
                       onRefresh: () async =>

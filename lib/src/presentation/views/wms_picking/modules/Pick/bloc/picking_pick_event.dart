@@ -259,3 +259,5 @@ class SortPickListEvent extends PickingPickEvent {
   final bool ascending;
   SortPickListEvent(this.field, this.ascending);
 }
+
+class ResetSortAndFiltersPickListEvent extends PickingPickEvent {}

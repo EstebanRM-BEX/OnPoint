@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:wms_app/core/interfaces/i_vibration_service.dart';
 import 'package:wms_app/core/interfaces/i_audio_service.dart';
 import 'package:wms_app/injection_container.dart';
@@ -13,6 +14,7 @@ import 'package:wms_app/presentation/global/blocs/network/connection_status_cubi
 import 'package:wms_app/src/presentation/providers/network/cubit/warning_widget_cubit.dart';
 import 'package:wms_app/features/user/presentation/bloc/user_bloc.dart';
 import 'package:wms_app/src/presentation/views/wms_packing/models/packing_response_model.dart';
+import 'package:wms_app/src/presentation/views/wms_packing/presentation/packing-batch/screens/widgets/orden_secuencia_pedidos_menu.dart';
 import 'package:wms_app/src/presentation/views/wms_packing/presentation/packing-batch/bloc/wms_packing_bloc.dart';
 import 'package:wms_app/src/presentation/views/wms_packing/widgets/packing_origins_dialog.dart';
 import 'package:wms_app/src/presentation/views/wms_picking/modules/Batchs/screens/widgets/others/dialog_loadingPorduct_widget.dart';
@@ -109,10 +111,147 @@ class _PakingListScreenState extends State<PakingListScreen>
     }
   }
 
-  // Tu método _handlePedidoTap corregido
+  bool _isSecuenciaIncorrecta(WmsPackingBloc bloc, PedidoPacking pedido) {
+    if (pedido.isTerminate == 1) return false;
+
+    // Obtenemos todos los pedidos pendientes del batch
+    final pendingPedidos =
+        bloc.listOfPedidos.where((p) => p.isTerminate != 1).toList();
+
+    // Verificamos si al menos un pedido pendiente tiene secuencia WMS asignada
+    final anyHasSecuencia = pendingPedidos.any((p) {
+      final sec = bloc.originDePedido(p)?.secuenciaWms?.trim() ?? '';
+      return sec.isNotEmpty;
+    });
+
+    // Si ningún pedido pendiente tiene secuencia, se omite la validación
+    if (!anyHasSecuencia) return false;
+
+    final pedidoSec = bloc.originDePedido(pedido)?.secuenciaWms?.trim() ?? '';
+
+    // Si este pedido no tiene secuencia pero hay otros pendientes que sí tienen,
+    // el que no tiene secuencia debe realizarse de último -> advertencia
+    if (pedidoSec.isEmpty) return true;
+
+    final ascendente = bloc.secuenciaAscendente;
+
+    int compareSec(String a, String b) {
+      final nA = num.tryParse(a);
+      final nB = num.tryParse(b);
+      if (nA != null && nB != null) {
+        return nA.compareTo(nB);
+      }
+      return a.compareTo(b);
+    }
+
+    // Comparamos contra todos los demás pedidos pendientes que tengan secuencia
+    for (final p in pendingPedidos) {
+      if (p.id == pedido.id) continue;
+      final pSec = bloc.originDePedido(p)?.secuenciaWms?.trim() ?? '';
+      if (pSec.isEmpty) continue;
+
+      final cmp = compareSec(pSec, pedidoSec);
+      if (ascendente) {
+        // En orden ascendente (menor primero), si existe un pedido pendiente con secuencia menor -> advertencia
+        if (cmp < 0) return true;
+      } else {
+        // En orden descendente (mayor primero), si existe un pedido pendiente con secuencia mayor -> advertencia
+        if (cmp > 0) return true;
+      }
+    }
+
+    return false;
+  }
+
+  void _showSecuenciaIncorrectaDialog(
+      BuildContext context, PedidoPacking pedido) {
+    _audioService.playErrorSound();
+    _vibrationService.vibrate();
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogCtx) {
+        return BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+          child: AlertDialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+            title: Row(
+              children: [
+                const Icon(Icons.warning_amber_rounded,
+                    color: Colors.orange, size: 28),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Secuencia de carga incorrecta',
+                    style: TextStyle(
+                      color: primaryColorApp,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            content: const Text(
+              'Está seleccionando un pedido que no corresponde al orden de la secuencia de carga. ¿Desea continuar?',
+              style: TextStyle(fontSize: 14, color: black),
+            ),
+            actions: [
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.of(dialogCtx).pop();
+                  Future.microtask(() => focusNodeBuscar.requestFocus());
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: grey,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                child: const Text(
+                  'Cancelar',
+                  style: TextStyle(color: white),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.of(dialogCtx).pop();
+                  _navigateToPedido(context, pedido);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: primaryColorApp,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+                child: const Text(
+                  'Seguir',
+                  style: TextStyle(color: white),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   void _handlePedidoTap(BuildContext context, PedidoPacking pedido,
-      BuildContext contextBuilder) async {
+      BuildContext contextBuilder) {
+    final packingBloc = context.read<WmsPackingBloc>();
+
+    if (_isSecuenciaIncorrecta(packingBloc, pedido)) {
+      _showSecuenciaIncorrectaDialog(context, pedido);
+      return;
+    }
+
+    _navigateToPedido(context, pedido);
+  }
+
+  void _navigateToPedido(BuildContext context, PedidoPacking pedido) async {
     final packingBloc = context.read<WmsPackingBloc>();
 
     packingBloc.add(ShowDetailvent(true));
@@ -228,6 +367,16 @@ class _PakingListScreenState extends State<PakingListScreen>
                                                 color: white, fontSize: 18)),
                                       ),
                                       const Spacer(),
+                                      OrdenSecuenciaPedidosMenu(
+                                        ascendente: context
+                                            .read<WmsPackingBloc>()
+                                            .secuenciaAscendente,
+                                        onOrden: (asc) => context
+                                            .read<WmsPackingBloc>()
+                                            .add(
+                                                OrdenarPedidosPorSecuenciaEvent(
+                                                    asc)),
+                                      ),
                                     ],
                                   ),
                                 ],
@@ -470,7 +619,7 @@ class _PakingListScreenState extends State<PakingListScreen>
                                     controller: context
                                         .read<WmsPackingBloc>()
                                         .searchControllerPedido,
-                                    hintText: "Buscar pedido",
+                                    hintText: "Buscar pedido o placa",
 
                                     // 2. LÓGICA DE BÚSQUEDA (onChanged)
                                     onSearchChanged: (value) {
@@ -523,15 +672,12 @@ class _PakingListScreenState extends State<PakingListScreen>
                                       final packingBloc =
                                           context.read<WmsPackingBloc>();
 
-                                      // Ordenamos la lista de pedidos
-                                      final sortedPedidos = List.from(packingBloc
-                                          .listOfPedidosFilters); // Copiamos la lista para no modificarla directamente
-                                      sortedPedidos.sort((a, b) {
-                                        // Si 'isTerminate' es diferente de 1, debe ir primero
-                                        return (a.isTerminate == 1 ? 1 : 0)
-                                            .compareTo(
-                                                b.isTerminate == 1 ? 1 : 0);
-                                      });
+                                      // Pendientes, en el orden del bloc
+                                      // (secuencia WMS → order_tms).
+                                      final sortedPedidos = packingBloc
+                                          .listOfPedidosFilters
+                                          .where((p) => p.isTerminate == 0)
+                                          .toList();
 
                                       return Container(
                                         width: size.width * 1,
@@ -568,30 +714,13 @@ class _PakingListScreenState extends State<PakingListScreen>
                                                 ),
                                               )
                                             : ListView.builder(
-                                                itemCount: packingBloc
-                                                    .listOfPedidosFilters
-                                                    .where((batch) =>
-                                                        batch.isTerminate == 0)
-                                                    .length,
+                                                itemCount:
+                                                    sortedPedidos.length,
                                                 itemBuilder: (context, index) {
-                                                  // Asegúrate de que 'sortedPedidos' esté ordenado por 'orderTms'
-                                                  sortedPedidos.sort((a, b) {
-                                                    var orderA = a.orderTms;
-                                                    var orderB = b.orderTms;
-
-                                                    // Comprobamos si 'orderTms' es un número representado como String
-                                                    return (int.tryParse(
-                                                                orderA ??
-                                                                    '0') ??
-                                                            0)
-                                                        .compareTo(int.tryParse(
-                                                                orderB ??
-                                                                    '0') ??
-                                                            0);
-                                                  });
-
                                                   final PedidoPacking packing =
                                                       sortedPedidos[index];
+                                                  final origin = packingBloc
+                                                      .originDePedido(packing);
 
                                                   return GestureDetector(
                                                     onTap: () {
@@ -661,10 +790,17 @@ class _PakingListScreenState extends State<PakingListScreen>
                                                               ],
                                                             ),
                                                             WmsHeadersInline(
-                                                              secuencia: packingBloc
-                                                                  .secuencia,
-                                                              placa: packingBloc
-                                                                  .placa,
+                                                              secuencia: origin
+                                                                      ?.secuenciaWms ??
+                                                                  packingBloc
+                                                                      .secuencia,
+                                                              placa: origin
+                                                                      ?.placaWms ??
+                                                                  packingBloc
+                                                                      .placa,
+                                                              consolidado: origin
+                                                                      ?.consolidadoWms ??
+                                                                  '',
                                                               labelColor:
                                                                   primaryColorApp,
                                                             ),

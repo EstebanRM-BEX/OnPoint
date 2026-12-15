@@ -5,6 +5,8 @@ sealed class RecepcionBatchState {}
 
 final class RecepcionBatchInitial extends RecepcionBatchState {}
 
+class FiltrosDevolucionBatchActualizados extends RecepcionBatchState {}
+
 class FetchRecepcionBatchLoading extends RecepcionBatchState {}
 
 class NeedUpdateVersionState extends RecepcionBatchState {}

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wms_app/core/constants/colors.dart';
+import 'package:wms_app/core/utils/registro_errores_app.dart';
+import 'package:wms_app/features/asistente_cx/presentation/utils/asistente_accesos.dart';
 import 'package:wms_app/main.dart'; // Acceso al navigatorKey global
 
 /// Muestra un diálogo de error con contenido scrolleable.
@@ -11,10 +13,15 @@ import 'package:wms_app/main.dart'; // Acceso al navigatorKey global
 /// operaciones que fallan por la misma causa en ráfaga (p. ej. todas las
 /// consultas a una base local que no abre) apilaban N diálogos idénticos y el
 /// operario tenía que cerrarlos uno a uno con la flecha de atrás.
+///
+/// El mensaje queda en [RegistroErroresApp] (contexto para el asistente) y,
+/// si el asistente está activo, el diálogo ofrece "Preguntar al asistente".
 Future<void> showScrollableErrorDialog(String errorMessage) async {
   final context = navigatorKey.currentContext;
   if (context == null) return;
+  RegistroErroresApp.registrar(errorMessage);
   if (!_mensajesAbiertos.add(errorMessage)) return;
+  final conAsistente = AsistenteAccesos.instance.puedePreguntar;
 
   return showDialog<void>(
     context: context,
@@ -45,7 +52,19 @@ Future<void> showScrollableErrorDialog(String errorMessage) async {
         ),
       ),
       actionsAlignment: MainAxisAlignment.center,
+      actionsOverflowAlignment: OverflowBarAlignment.center,
       actions: [
+        if (conAsistente)
+          TextButton.icon(
+            onPressed: () => AsistenteAccesos.instance.preguntarPorError(
+              errorMessage,
+              () {
+                if (Navigator.of(dialogContext).canPop()) Navigator.of(dialogContext).pop();
+              },
+            ),
+            icon: Icon(Icons.support_agent_rounded, color: primaryColorApp, size: 20),
+            label: Text('Preguntar al asistente', style: TextStyle(color: primaryColorApp)),
+          ),
         ElevatedButton(
           onPressed: () {
             Navigator.of(dialogContext).pop(); // Cierra el diálogo

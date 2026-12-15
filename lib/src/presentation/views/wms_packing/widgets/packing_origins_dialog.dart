@@ -165,6 +165,25 @@ class _OriginCard extends StatelessWidget {
               ],
             ),
           ],
+          if (origin.consolidadoWms != null) ...[
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                const Text(
+                  'Consolidado: ',
+                  style: TextStyle(fontSize: 12, color: Colors.grey),
+                ),
+                Text(
+                  origin.consolidadoWms ?? '-',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black,
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

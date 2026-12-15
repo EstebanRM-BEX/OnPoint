@@ -82,6 +82,10 @@ class PedidoPackCard extends StatelessWidget {
                         etiqueta: 'Placa vehiculo',
                         valor: p.placaWms,
                       ),
+                      InfoLineaPack(
+                        etiqueta: 'Consolidado',
+                        valor: p.consolidadoWms,
+                      ),
                       const Divider(color: black, thickness: 1, height: 8),
                       InfoLineaPack(
                         icono: Icons.calendar_month_sharp,

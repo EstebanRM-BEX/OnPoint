@@ -7,6 +7,7 @@ class EntradaBatchTable {
   static const String columnOrderPicking = 'order_picking';
   static const String columnFechaCreacion = 'fecha_creacion';
   static const String columnState = 'state';
+  static const String columnPriority = 'priority';
   static const String columnPickingType = 'picking_type';
   static const String columnLocationId = 'location_id';
   static const String columnLocationName = 'location_name';
@@ -43,6 +44,7 @@ class EntradaBatchTable {
     $columnOrderPicking TEXT,
     $columnFechaCreacion TEXT,
     $columnState TEXT,
+    $columnPriority TEXT,
     $columnPickingType TEXT,
     $columnLocationId INTEGER,
     $columnLocationName TEXT,

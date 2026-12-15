@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
+import 'package:wms_app/core/utils/apertura_documento.dart';
 import 'package:get/get.dart';
 import 'package:wms_app/shared/utils/app_navigation.dart';
 import 'package:wms_app/features/picking_cluster/domain/entities/picking_batch.dart';
@@ -46,6 +47,16 @@ class _PickingClusterScreenState extends State<PickingClusterScreen> {
   @override
   void initState() {
     super.initState();
+    // Documento pedido desde el asistente: se abre con el mismo flujo del escaneo.
+    AperturaDocumento.esperar(
+      'picking_cluster',
+      listo: () => switch (context.read<PickingClusterListBloc>().state) {
+        ClustersLoadedState(:final batches) => batches.isNotEmpty,
+        _ => false,
+      },
+      abrir: (n) => _onBarcodeScanned(n),
+      vivo: () => mounted,
+    );
     // Carga local inmediata al entrar a la pantalla.
     // Si el usuario quiere datos frescos de red usa el botón de refresh.
     WidgetsBinding.instance.addPostFrameCallback((_) {

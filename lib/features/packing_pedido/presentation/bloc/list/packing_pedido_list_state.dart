@@ -2,7 +2,7 @@ part of 'packing_pedido_list_bloc.dart';
 
 enum ListaPackStatus { inicial, cargando, listo, error }
 
-enum OrdenPedidosPack { prioridad, backorder, fecha, nombre }
+enum OrdenPedidosPack { prioridad, backorder, fecha, nombre, secuencia }
 
 class PackingPedidoListState extends Equatable {
   final ListaPackStatus status;
@@ -14,8 +14,16 @@ class PackingPedidoListState extends Equatable {
 
   /// Solo los pedidos cuyo responsable es el usuario de la sesión.
   final bool soloMios;
-  final OrdenPedidosPack orden;
-  final bool ascendente;
+
+  /// Criterios combinables de ordenamiento/filtro (null = no activo).
+  /// true = ascendente / normal / sin backorder / menor secuencia / más antiguos / A-Z.
+  /// false = descendente / alta prioridad / con backorder / mayor secuencia / más recientes / Z-A.
+  final bool? ordenSecuencia;
+  final bool? ordenPrioridad;
+  final bool? ordenFecha;
+  final bool? ordenNombre;
+  final bool? ordenBackorder;
+
   final bool sincronizando;
   final bool needUpdateVersion;
   final ConfigPackingUsuario config;
@@ -31,8 +39,11 @@ class PackingPedidoListState extends Equatable {
     this.query = '',
     this.propietario,
     this.soloMios = false,
-    this.orden = OrdenPedidosPack.prioridad,
-    this.ascendente = false,
+    this.ordenSecuencia = true,
+    this.ordenPrioridad = false,
+    this.ordenFecha,
+    this.ordenNombre,
+    this.ordenBackorder,
     this.sincronizando = false,
     this.needUpdateVersion = false,
     this.config = const ConfigPackingUsuario(),
@@ -40,35 +51,120 @@ class PackingPedidoListState extends Equatable {
     this.operacion = PackingOperacion.ninguna,
   });
 
-  /// Pedidos filtrados por [query] (sin tildes) y ordenados por [orden].
+  /// Compatibilidad con UI existente.
+  OrdenPedidosPack get orden {
+    if (ordenSecuencia != null) return OrdenPedidosPack.secuencia;
+    if (ordenPrioridad != null) return OrdenPedidosPack.prioridad;
+    if (ordenBackorder != null) return OrdenPedidosPack.backorder;
+    if (ordenFecha != null) return OrdenPedidosPack.fecha;
+    if (ordenNombre != null) return OrdenPedidosPack.nombre;
+    return OrdenPedidosPack.prioridad;
+  }
+
+  bool get ascendente {
+    if (ordenSecuencia != null) return ordenSecuencia!;
+    if (ordenPrioridad != null) return ordenPrioridad!;
+    if (ordenBackorder != null) return ordenBackorder!;
+    if (ordenFecha != null) return ordenFecha!;
+    if (ordenNombre != null) return ordenNombre!;
+    return false;
+  }
+
+  /// Indica si hay al menos un filtro o criterio activo.
+  bool get tieneFiltroActivo =>
+      soloMios ||
+      propietario != null ||
+      ordenSecuencia != null ||
+      ordenPrioridad != null ||
+      ordenFecha != null ||
+      ordenNombre != null ||
+      ordenBackorder != null;
+
+  /// Pedidos filtrados por [query] (sin tildes) y ordenados por los criterios combinados activos.
   List<PedidoPack> get visibles {
     final q = normalizar(query);
     final base = pedidos
         .where((p) => !p.isTerminate)
         .where((p) => propietario == null || p.propietario == propietario)
         .where((p) => !soloMios || p.responsableId == config.userId);
+
     final filtrados = q.isEmpty
         ? base.toList()
         : base.where((p) {
             return normalizar(p.name).contains(q) ||
                 normalizar(p.referencia).contains(q) ||
                 normalizar(p.contactoName).contains(q) ||
-                normalizar(p.backorderName).contains(q);
+                normalizar(p.backorderName).contains(q) ||
+                normalizar(p.placaWms).contains(q) ||
+                normalizar(p.consolidadoWms).contains(q);
           }).toList();
 
-    int cmp(PedidoPack a, PedidoPack b) => switch (orden) {
-      OrdenPedidosPack.prioridad => a.priority.compareTo(b.priority),
-      OrdenPedidosPack.backorder =>
-        (a.tieneBackorder ? 1 : 0) - (b.tieneBackorder ? 1 : 0),
-      OrdenPedidosPack.fecha => (a.fechaCreacion ?? DateTime(1900)).compareTo(
-        b.fechaCreacion ?? DateTime(1900),
-      ),
-      OrdenPedidosPack.nombre => a.name.toLowerCase().compareTo(
-        b.name.toLowerCase(),
-      ),
-    };
-    filtrados.sort((a, b) => ascendente ? cmp(a, b) : cmp(b, a));
+    filtrados.sort((a, b) {
+      // 1. Criterio de Secuencia WMS (si está activo)
+      if (ordenSecuencia != null) {
+        final sinA = a.secuenciaWms.trim().isEmpty;
+        final sinB = b.secuenciaWms.trim().isEmpty;
+        if (sinA != sinB) return sinA ? 1 : -1;
+        if (!sinA && !sinB) {
+          final c = _cmpSecuencia(a.secuenciaWms, b.secuenciaWms);
+          if (c != 0) return ordenSecuencia! ? c : -c;
+        }
+      }
+
+      // 2. Criterio de Backorder (si está activo)
+      if (ordenBackorder != null) {
+        final c = (a.tieneBackorder ? 1 : 0) - (b.tieneBackorder ? 1 : 0);
+        if (c != 0) return ordenBackorder! ? c : -c;
+      }
+
+      // 3. Criterio de Prioridad (si está activo)
+      if (ordenPrioridad != null) {
+        final c = a.priority.compareTo(b.priority);
+        if (c != 0) return ordenPrioridad! ? c : -c;
+      }
+
+      // 4. Criterio de Fecha (si está activo)
+      if (ordenFecha != null) {
+        final fA = a.fechaCreacion ?? DateTime(1900);
+        final fB = b.fechaCreacion ?? DateTime(1900);
+        final c = fA.compareTo(fB);
+        if (c != 0) return ordenFecha! ? c : -c;
+      }
+
+      // 5. Criterio de Nombre (si está activo)
+      if (ordenNombre != null) {
+        final c = a.name.toLowerCase().compareTo(b.name.toLowerCase());
+        if (c != 0) return ordenNombre! ? c : -c;
+      }
+
+      // Desempate por defecto si ninguno de los activos diferenció los elementos:
+      // Alta prioridad primero -> Menor secuencia -> Fecha más reciente
+      if (ordenPrioridad == null) {
+        final cPri = b.priority.compareTo(a.priority);
+        if (cPri != 0) return cPri;
+      }
+      if (ordenSecuencia == null) {
+        final sinA = a.secuenciaWms.trim().isEmpty;
+        final sinB = b.secuenciaWms.trim().isEmpty;
+        if (sinA != sinB) return sinA ? 1 : -1;
+        if (!sinA && !sinB) {
+          final cSeq = _cmpSecuencia(a.secuenciaWms, b.secuenciaWms);
+          if (cSeq != 0) return cSeq;
+        }
+      }
+      return (b.fechaCreacion ?? DateTime(1900)).compareTo(
+        a.fechaCreacion ?? DateTime(1900),
+      );
+    });
     return filtrados;
+  }
+
+  /// Numérica cuando ambas lo son ('2' < '10'); si no, como texto.
+  static int _cmpSecuencia(String a, String b) {
+    final nA = num.tryParse(a.trim());
+    final nB = num.tryParse(b.trim());
+    if (nA != null && nB != null) return nA.compareTo(nB);
+    return a.trim().compareTo(b.trim());
   }
 
   /// Propietarios de los pedidos activos, para el filtro.
@@ -100,8 +196,16 @@ class PackingPedidoListState extends Equatable {
     String? propietario,
     bool limpiarPropietario = false,
     bool? soloMios,
-    OrdenPedidosPack? orden,
-    bool? ascendente,
+    bool? ordenSecuencia,
+    bool limpiarOrdenSecuencia = false,
+    bool? ordenPrioridad,
+    bool limpiarOrdenPrioridad = false,
+    bool? ordenFecha,
+    bool limpiarOrdenFecha = false,
+    bool? ordenNombre,
+    bool limpiarOrdenNombre = false,
+    bool? ordenBackorder,
+    bool limpiarOrdenBackorder = false,
     bool? sincronizando,
     bool? needUpdateVersion,
     ConfigPackingUsuario? config,
@@ -116,13 +220,34 @@ class PackingPedidoListState extends Equatable {
           ? null
           : (propietario ?? this.propietario),
       soloMios: soloMios ?? this.soloMios,
-      orden: orden ?? this.orden,
-      ascendente: ascendente ?? this.ascendente,
+      ordenSecuencia: limpiarOrdenSecuencia
+          ? null
+          : (ordenSecuencia ?? this.ordenSecuencia),
+      ordenPrioridad: limpiarOrdenPrioridad
+          ? null
+          : (ordenPrioridad ?? this.ordenPrioridad),
+      ordenFecha: limpiarOrdenFecha ? null : (ordenFecha ?? this.ordenFecha),
+      ordenNombre: limpiarOrdenNombre ? null : (ordenNombre ?? this.ordenNombre),
+      ordenBackorder: limpiarOrdenBackorder
+          ? null
+          : (ordenBackorder ?? this.ordenBackorder),
       sincronizando: sincronizando ?? this.sincronizando,
       needUpdateVersion: needUpdateVersion ?? this.needUpdateVersion,
       config: config ?? this.config,
       pedidoAbierto: pedidoAbierto ?? this.pedidoAbierto,
       operacion: operacion ?? this.operacion,
+    );
+  }
+
+  PackingPedidoListState resetFiltros() {
+    return copyWith(
+      limpiarPropietario: true,
+      soloMios: false,
+      limpiarOrdenSecuencia: true,
+      limpiarOrdenPrioridad: true,
+      limpiarOrdenFecha: true,
+      limpiarOrdenNombre: true,
+      limpiarOrdenBackorder: true,
     );
   }
 
@@ -133,8 +258,11 @@ class PackingPedidoListState extends Equatable {
     query,
     propietario,
     soloMios,
-    orden,
-    ascendente,
+    ordenSecuencia,
+    ordenPrioridad,
+    ordenFecha,
+    ordenNombre,
+    ordenBackorder,
     sincronizando,
     needUpdateVersion,
     config,

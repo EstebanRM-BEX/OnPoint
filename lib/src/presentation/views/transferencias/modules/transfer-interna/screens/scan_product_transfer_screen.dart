@@ -146,6 +146,12 @@ class _ScanProductTrasnferScreenState extends State<ScanProductTrasnferScreen>
   }
 
   void _handleDependencies() {
+    // No robar foco si hay un diálogo o modal encima (p. ej. el chat del
+    // asistente: al abrir el teclado cambia el MediaQuery y esto le quitaba el
+    // foco). ModalRoute.of además hace que, al cerrarse lo de encima, se vuelva
+    // a llamar didChangeDependencies y el foco regrese aquí.
+    final route = ModalRoute.of(context);
+    if (route == null || !route.isCurrent) return;
     //mostremos que focus estan activos
 
     final bloc = context.read<TransferenciaBloc>();

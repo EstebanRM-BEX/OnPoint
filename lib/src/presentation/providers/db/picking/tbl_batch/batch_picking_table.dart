@@ -41,6 +41,7 @@ class BatchPickingTable {
   // secuencia_wms y placa_wms
   static const String columnSecuenciaWms = 'secuencia_wms';
   static const String columnPlacaWms = 'placa_wms';
+  static const String columnConsolidadoWms = 'consolidado_wms';
 
   // Método para crear la tabla. La PK es (id, type): el mismo batch de Odoo
   // puede estar cacheado a la vez como 'batch' y como 'cluster'.
@@ -80,6 +81,7 @@ class BatchPickingTable {
         $columnPendingPhase TEXT,
         $columnSecuenciaWms TEXT,
         $columnPlacaWms TEXT,
+        $columnConsolidadoWms TEXT,
         PRIMARY KEY ($columnId, $columnType)
       )
     ''';

@@ -54,8 +54,14 @@ class Tab3Screen extends StatelessWidget {
                                     final bloc =
                                         context.read<PackingConsolidateBloc>();
                                     return DialogConfirmatedPacking(
-                                      manejaPeso: false,
-                                      manejaTipoEmpaque: false,
+                                      // Permisos de /api/configurations.
+                                      manejaPeso: bloc.configurations.result
+                                              ?.result?.manejaPesoEmpaquePacking ??
+                                          false,
+                                      manejaTipoEmpaque: bloc.configurations
+                                              .result?.result
+                                              ?.manejaTipoEmpaquePacking ??
+                                          false,
                                       productos: context
                                           .read<PackingConsolidateBloc>()
                                           .productsDone,

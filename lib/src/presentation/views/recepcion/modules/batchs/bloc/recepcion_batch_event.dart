@@ -11,6 +11,11 @@ class FetchRecepcionBatchEvent extends RecepcionBatchEvent {
 
 class FetchRecepcionBatchEventFromBD extends RecepcionBatchEvent {}
 
+class FiltrosDevolucionBatchCambiados extends RecepcionBatchEvent {
+  final FiltrosDevolucion filtros;
+  FiltrosDevolucionBatchCambiados(this.filtros);
+}
+
 class SearchReceptionEvent extends RecepcionBatchEvent {
   final String query;
   SearchReceptionEvent(this.query);

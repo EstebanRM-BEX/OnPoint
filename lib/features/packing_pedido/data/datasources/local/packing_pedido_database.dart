@@ -10,7 +10,7 @@ import 'package:sqflite/sqflite.dart';
 @lazySingleton
 class PackingPedidoDatabase {
   static const fileName = 'packing_pedido_v2.db';
-  static const version = 3;
+  static const version = 4;
 
   static const tPedidos = 'pp_pedidos';
   static const tProductos = 'pp_productos';
@@ -35,6 +35,17 @@ class PackingPedidoDatabase {
     return _opening ??= _open().whenComplete(() => _opening = null);
   }
 
+  static Future<void> _addColumnIfMissing(
+    DatabaseExecutor db,
+    String table,
+    String column,
+    String type,
+  ) async {
+    final cols = await db.rawQuery('PRAGMA table_info($table)');
+    if (cols.any((c) => c['name'] == column)) return;
+    await db.execute('ALTER TABLE $table ADD COLUMN $column $type;');
+  }
+
   Future<Database> _open() async {
     final path = p.join(await getDatabasesPath(), fileName);
     final db = await openDatabase(
@@ -42,19 +53,20 @@ class PackingPedidoDatabase {
       version: version,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = OFF'),
       onCreate: (db, _) => createSchema(db),
+      // Migraciones idempotentes: si la columna ya existe (base de una
+      // instalación de desarrollo, o una migración que falló a medias) un
+      // ADD COLUMN repetido lanzaba "duplicate column", la base no abría y
+      // cada consulta mostraba el error.
       onUpgrade: (db, oldV, newV) async {
         if (oldV < 2) {
-          await db.execute(
-            'ALTER TABLE $tProductos ADD COLUMN id_preparado INTEGER;',
-          );
+          await _addColumnIfMissing(db, tProductos, 'id_preparado', 'INTEGER');
         }
         if (oldV < 3) {
-          await db.execute(
-            'ALTER TABLE $tPedidos ADD COLUMN secuencia_wms TEXT;',
-          );
-          await db.execute(
-            'ALTER TABLE $tPedidos ADD COLUMN placa_wms TEXT;',
-          );
+          await _addColumnIfMissing(db, tPedidos, 'secuencia_wms', 'TEXT');
+          await _addColumnIfMissing(db, tPedidos, 'placa_wms', 'TEXT');
+        }
+        if (oldV < 4) {
+          await _addColumnIfMissing(db, tPedidos, 'consolidado_wms', 'TEXT');
         }
       },
     );
@@ -114,7 +126,8 @@ class PackingPedidoDatabase {
         is_started INTEGER NOT NULL DEFAULT 0,
         is_terminate INTEGER NOT NULL DEFAULT 0,
         secuencia_wms TEXT,
-        placa_wms TEXT
+        placa_wms TEXT,
+        consolidado_wms TEXT
       )''');
 
     // Una fila por parte de un stock.move: al dividir, un mismo id_move queda

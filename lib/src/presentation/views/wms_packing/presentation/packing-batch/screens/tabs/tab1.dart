@@ -146,12 +146,23 @@ class Tab1Screen extends StatelessWidget {
                             ),
                             Align(
                               alignment: Alignment.centerLeft,
-                              child: WmsHeadersInline(
-                                secuencia:
-                                    context.read<WmsPackingBloc>().secuencia,
-                                placa: context.read<WmsPackingBloc>().placa,
-                                labelColor: primaryColorApp,
-                              ),
+                              child: Builder(builder: (context) {
+                                // Datos del pedido (origin del batch); si no
+                                // hay, los encabezados de la respuesta.
+                                final bloc = context.read<WmsPackingBloc>();
+                                final origin = packingModel == null
+                                    ? null
+                                    : bloc.originDePedido(packingModel!);
+                                return WmsHeadersInline(
+                                  secuencia:
+                                      origin?.secuenciaWms ?? bloc.secuencia,
+                                  placa: origin?.placaWms ?? bloc.placa,
+                                  consolidado: origin?.consolidadoWms ?? '',
+                                  labelColor: primaryColorApp,
+                                  secuenciaLabel: 'Secuencia de carga:',
+                                  placaLabel: 'Placa vehículo:',
+                                );
+                              }),
                             ),
 
                             // Contenido colapsable

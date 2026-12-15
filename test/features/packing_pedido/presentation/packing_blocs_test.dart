@@ -281,7 +281,13 @@ void main() {
       expect(s.copyWith(query: 'nandu').visibles, [a]);
       expect(s.visibles.first, b); // prioridad alta primero
       expect(
-        s.copyWith(orden: OrdenPedidosPack.nombre, ascendente: true).visibles,
+        s
+            .copyWith(
+              ordenNombre: true,
+              limpiarOrdenSecuencia: true,
+              limpiarOrdenPrioridad: true,
+            )
+            .visibles,
         [a, b],
       );
     });

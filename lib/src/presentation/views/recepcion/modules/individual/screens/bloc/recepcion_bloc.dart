@@ -19,6 +19,8 @@ import 'package:wms_app/src/presentation/providers/db/others/tbl_ubicaciones/ubi
 import 'package:wms_app/features/inventario/domain/usecases/get_url_imagen_producto.dart';
 import 'package:wms_app/injection_container.dart';
 import 'package:wms_app/src/presentation/views/recepcion/data/recepcion_repository.dart';
+import 'package:wms_app/src/presentation/views/recepcion/filtros_devolucion/datos_devolucion_mappers.dart';
+import 'package:wms_app/src/presentation/views/recepcion/filtros_devolucion/filtros_devolucion.dart';
 import 'package:wms_app/src/presentation/views/recepcion/models/recepcion_response_model.dart';
 import 'package:wms_app/src/presentation/views/recepcion/models/repcion_requets_model.dart';
 import 'package:wms_app/src/presentation/views/recepcion/models/response_image_send_novedad_model.dart';
@@ -39,6 +41,9 @@ class RecepcionBloc extends Bloc<RecepcionEvent, RecepcionState> with SafeBlocMi
   //*listado de devoluciones
   List<ResultEntrada> listDevolutions = [];
   List<ResultEntrada> listFiltersDevolutions = [];
+
+  /// Orden y filtros del menú "⋮": se conservan al volver de una devolución.
+  FiltrosDevolucion filtrosDevolucion = const FiltrosDevolucion();
 
   //*listado de productos de una entrada
   List<LineasTransferencia> listProductsEntrada = [];
@@ -261,6 +266,10 @@ class RecepcionBloc extends Bloc<RecepcionEvent, RecepcionState> with SafeBlocMi
     on<FetchDevoluciones>(_onFetchDevoluciones);
     on<FetchDevolucionesOfDB>(_onFetchDevolucionesOfDB);
     on<SearchDevolucionEvent>(_onSearchDevolucionEvent);
+    on<FiltrosDevolucionCambiados>((event, emit) {
+      filtrosDevolucion = event.filtros;
+      emit(FiltrosDevolucionActualizados());
+    });
   }
 
   void _onViewProductImageEvent(
@@ -382,23 +391,11 @@ class RecepcionBloc extends Bloc<RecepcionEvent, RecepcionState> with SafeBlocMi
     Emitter<RecepcionState> emit,
   ) async {
     try {
-      listFiltersDevolutions = [];
-      listFiltersDevolutions = listDevolutions;
-      final query = event.query.toLowerCase();
-      if (query.isEmpty) {
-        listFiltersDevolutions = listDevolutions;
-      } else {
-        listFiltersDevolutions = listFiltersDevolutions.where((element) {
-          // Filtrar por nombre o proveedor (si el proveedor no es nulo o vacío)
-          return element.name!.toLowerCase().contains(query) ||
-              (element.proveedor != null &&
-                  element.proveedor!.toLowerCase().contains(query)) ||
-              (element.purchaseOrderName != null &&
-                  element.purchaseOrderName!.toLowerCase().contains(query)) ||
-              (element.backorderName != null &&
-                  element.backorderName!.toLowerCase().contains(query));
-        }).toList();
-      }
+      listFiltersDevolutions = buscarDevoluciones(
+        listDevolutions,
+        event.query,
+        datosDeDevolucion,
+      );
 
       emit(SearchDevolucionSuccess(listFiltersDevolutions));
     } catch (e, s) {
@@ -443,7 +440,9 @@ class RecepcionBloc extends Bloc<RecepcionEvent, RecepcionState> with SafeBlocMi
     try {
       emit(FetchDevolucionesLoading());
 
-      listFiltersDevolutions.clear();
+      // La BD se borra a continuación: la memoria no debe conservar lo viejo.
+      listDevolutions = [];
+      listFiltersDevolutions = [];
 
       await db.deleRecepcion('dev');
 

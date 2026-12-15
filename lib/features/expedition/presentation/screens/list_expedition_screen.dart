@@ -1,3 +1,4 @@
+import 'package:wms_app/core/utils/apertura_documento.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -46,6 +47,13 @@ class _ListExpeditionScreenState extends State<ListExpeditionScreen>
   @override
   void initState() {
     super.initState();
+    // Documento pedido desde el asistente: se abre con el mismo flujo del escaneo.
+    AperturaDocumento.esperar(
+      'expedicion',
+      listo: () => context.read<ExpedicionListBloc>().todasLasExpediciones.isNotEmpty,
+      abrir: (n) => _handleScan(n, context),
+      vivo: () => mounted,
+    );
     context.read<ExpedicionListBloc>().add(
       const FetchExpedicionesFromDbEvent(),
     );
@@ -194,7 +202,13 @@ class _ListExpeditionScreenState extends State<ListExpeditionScreen>
                         ? () => setState(() => _selectedPropietario = null)
                         : null,
                     menu: ExpedicionSortMenuWidget(
-                      currentFilterKey: bloc.currentFilterKey,
+                      ordenSecuencia: bloc.ordenSecuencia,
+                      ordenFecha: bloc.ordenFecha,
+                      ordenNombre: bloc.ordenNombre,
+                      ordenCliente: bloc.ordenCliente,
+                      selectedPropietario: _selectedPropietario,
+                      tieneFiltroActivo:
+                          bloc.tieneFiltroActivo || _selectedPropietario != null,
                       onSort: (field, ascending) =>
                           bloc.add(SortExpedicionListEvent(field, ascending)),
                       onFilterPropietario: () =>
@@ -205,6 +219,12 @@ class _ListExpeditionScreenState extends State<ListExpeditionScreen>
                             onSelected: (value) =>
                                 setState(() => _selectedPropietario = value),
                           ),
+                      onClearFilters: () {
+                        bloc.add(
+                          const ResetSortAndFiltersExpedicionListEvent(),
+                        );
+                        setState(() => _selectedPropietario = null);
+                      },
                     ),
                   );
                 },
@@ -213,7 +233,7 @@ class _ListExpeditionScreenState extends State<ListExpeditionScreen>
                 controller: _searchController,
                 searchFocusNode: _searchFocusNode,
                 scannerFocusNode: _scanFocusNode,
-                hintText: 'Buscar expedición...',
+                hintText: 'Buscar expedición o placa...',
                 scanner: BarcodeScannerField(
                   controller: _scanController,
                   focusNode: _scanFocusNode,

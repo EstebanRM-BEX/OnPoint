@@ -240,8 +240,14 @@ class _Tab2ScreenState extends State<Tab2Screen> {
                                     final bloc = context
                                         .read<PackingConsolidateBloc>();
                                     return DialogConfirmatedPacking(
-                                      manejaPeso: false,
-                                      manejaTipoEmpaque: false,
+                                      // Permisos de /api/configurations.
+                                      manejaPeso: bloc.configurations.result
+                                              ?.result?.manejaPesoEmpaquePacking ??
+                                          false,
+                                      manejaTipoEmpaque: bloc.configurations
+                                              .result?.result
+                                              ?.manejaTipoEmpaquePacking ??
+                                          false,
                                       productos: context
                                           .read<PackingConsolidateBloc>()
                                           .listOfProductsForPacking,

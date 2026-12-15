@@ -62,6 +62,7 @@ class PedidoPack extends Equatable {
   // Encabezados WMS
   final String secuenciaWms;
   final String placaWms;
+  final String consolidadoWms;
 
   const PedidoPack({
     required this.id,
@@ -107,6 +108,7 @@ class PedidoPack extends Equatable {
     this.isTerminate = false,
     this.secuenciaWms = '',
     this.placaWms = '',
+    this.consolidadoWms = '',
   });
 
   bool get esCluster => configPacking == 'cluster';
@@ -186,6 +188,7 @@ class PedidoPack extends Equatable {
       isTerminate: isTerminate ?? this.isTerminate,
       placaWms: placaWms,
       secuenciaWms: secuenciaWms,
+      consolidadoWms: consolidadoWms,
     );
   }
 

@@ -87,6 +87,12 @@ class ConfigurationsTable {
   static const String columnAllowValidateReceiptMulti =
       'allow_validate_receipt_multi';
 
+  // maneja_*_empaque_packing (v85)
+  static const String columnManejaTipoEmpaquePacking =
+      'maneja_tipo_empaque_packing';
+  static const String columnManejaPesoEmpaquePacking =
+      'maneja_peso_empaque_packing';
+
   // access_stock_info_* (v66)
   static const String columnAccessStockInfoPicking = 'access_stock_info_picking';
   static const String columnAccessStockInfoPacking = 'access_stock_info_packing';
@@ -160,6 +166,8 @@ class ConfigurationsTable {
         $columnAllowValidateMultiple INTEGER,
         $columnHideValidateItemExpedition INTEGER,
         $columnAllowValidateReceiptMulti INTEGER,
+        $columnManejaTipoEmpaquePacking INTEGER,
+        $columnManejaPesoEmpaquePacking INTEGER,
         $columnAccessStockInfoPicking INTEGER,
         $columnAccessStockInfoPacking INTEGER,
         $columnAccessStockInfoReception INTEGER,

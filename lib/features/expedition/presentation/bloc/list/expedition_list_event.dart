@@ -31,7 +31,7 @@ class SearchExpedicionEvent extends ExpedicionListEvent {
   List<Object> get props => [query];
 }
 
-/// Ordena la lista. field ∈ 'fecha' | 'nombre' | 'cliente'.
+/// Ordena la lista. field ∈ 'fecha' | 'nombre' | 'cliente' | 'secuencia'.
 class SortExpedicionListEvent extends ExpedicionListEvent {
   final String field;
   final bool ascending;
@@ -39,4 +39,9 @@ class SortExpedicionListEvent extends ExpedicionListEvent {
 
   @override
   List<Object> get props => [field, ascending];
+}
+
+/// Restablece todos los ordenamientos y filtros.
+class ResetSortAndFiltersExpedicionListEvent extends ExpedicionListEvent {
+  const ResetSortAndFiltersExpedicionListEvent();
 }

@@ -219,6 +219,22 @@ class PickingBatchCard extends StatelessWidget {
               ),
             ),
           ),
+        if (batch.consolidadoWms.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text.rich(
+              TextSpan(
+                text: 'Consolidado: ',
+                style: labelStyle,
+                children: [
+                  TextSpan(
+                    text: batch.consolidadoWms,
+                    style: const TextStyle(color: ClusterPalette.slate800),
+                  ),
+                ],
+              ),
+            ),
+          ),
         const SizedBox(height: 6),
         Row(
           children: [

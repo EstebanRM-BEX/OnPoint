@@ -85,6 +85,7 @@ class ResultElementModel {
   // Encabezados WMS
   final String? secuenciaWms;
   final String? placaWms;
+  final String? consolidadoWms;
 
   ResultElementModel({
     this.id,
@@ -120,6 +121,7 @@ class ResultElementModel {
     this.listItems,
     this.secuenciaWms,
     this.placaWms,
+    this.consolidadoWms,
   });
   factory ResultElementModel.fromJson(Map<String, dynamic> json) =>
       ResultElementModel(
@@ -170,6 +172,7 @@ class ResultElementModel {
                 json["list_items"]!.map((x) => ListItem.fromJson(x))),
         secuenciaWms: json["secuencia_wms"] is String ? json["secuencia_wms"] : "",
         placaWms: json["placa_wms"] is String ? json["placa_wms"] : "",
+        consolidadoWms: json["consolidado_wms"]?.toString() ?? "",
       );
 
   PickingBatch toEntity() {
@@ -206,6 +209,7 @@ class ResultElementModel {
       listItems: listItems?.map((i) => i.toEntity()).toList() ?? [],
       secuenciaWms: secuenciaWms ?? '',
       placaWms: placaWms ?? '',
+      consolidadoWms: consolidadoWms ?? '',
     );
   }
 
@@ -247,6 +251,7 @@ class ResultElementModel {
             : List<dynamic>.from(listItems!.map((x) => x.toJson())),
         "secuencia_wms": secuenciaWms,
         "placa_wms": placaWms,
+        "consolidado_wms": consolidadoWms,
       };
 }
 

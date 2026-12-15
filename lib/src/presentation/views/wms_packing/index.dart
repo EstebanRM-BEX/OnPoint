@@ -1,3 +1,4 @@
+import 'package:wms_app/core/utils/apertura_documento.dart';
 import 'package:wms_app/core/interfaces/i_vibration_service.dart';
 import 'package:wms_app/core/interfaces/i_audio_service.dart';
 import 'package:wms_app/injection_container.dart';
@@ -30,6 +31,7 @@ class WmsPackingScreen extends StatefulWidget {
 }
 
 class _WmsPackingScreenState extends State<WmsPackingScreen> {
+
   NotchBottomBarController controller = NotchBottomBarController();
 
   final IAudioService _audioService = getIt<IAudioService>();
@@ -119,6 +121,13 @@ class _WmsPackingScreenState extends State<WmsPackingScreen> {
   void initState() {
     controller.index = 0;
     super.initState();
+    // Documento pedido desde el asistente: se abre con el mismo flujo del escaneo.
+    AperturaDocumento.esperar(
+      'packing_batch',
+      listo: () => context.read<WmsPackingBloc>().listOfBatchs.isNotEmpty,
+      abrir: (n) => validateBarcode(n, context),
+      vivo: () => mounted,
+    );
   }
 
   void validateBarcode(String value, BuildContext context) {
@@ -220,10 +229,34 @@ class _WmsPackingScreenState extends State<WmsPackingScreen> {
                     },
                     showCalendar: false,
                     popupMenu: PopupMenuButton<String>(
-                      icon: const Icon(
-                        Icons.more_vert,
-                        color: Colors.white,
-                        size: 24,
+                      tooltip: 'Filtros y ordenamiento',
+                      icon: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          const Icon(
+                            Icons.more_vert,
+                            color: Colors.white,
+                            size: 24,
+                          ),
+                          if (_currentSortKey.isNotEmpty ||
+                              _selectedPropietario != null)
+                            Positioned(
+                              top: 0,
+                              right: 0,
+                              child: Container(
+                                width: 9,
+                                height: 9,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF00E676),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: primaryColorApp,
+                                    width: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                       onSelected: (value) {
                         if (value == 'filter_propietario') {
@@ -479,7 +512,16 @@ class _WmsPackingScreenState extends State<WmsPackingScreen> {
                                                           SizedBox(
                                                         height: 300,
                                                         width: size.width * 0.9,
-                                                        child: ListView.builder(
+                                                        // Se reconstruye cuando
+                                                        // LoadDocOriginsEvent
+                                                        // termina de leer la BD.
+                                                        child: BlocBuilder<
+                                                            WmsPackingBloc,
+                                                            WmsPackingState>(
+                                                          buildWhen: (_, s) => s
+                                                              is LoadDocOriginsState,
+                                                          builder: (context, _) =>
+                                                              ListView.builder(
                                                           itemCount: context
                                                               .read<
                                                                   WmsPackingBloc>()
@@ -579,11 +621,44 @@ class _WmsPackingScreenState extends State<WmsPackingScreen> {
                                                                         ],
                                                                       ),
                                                                     ],
+                                                                    if (origin
+                                                                            .consolidadoWms !=
+                                                                        null) ...[
+                                                                      const SizedBox(
+                                                                          height:
+                                                                              4),
+                                                                      Row(
+                                                                        children: [
+                                                                          const Text(
+                                                                            'Consolidado: ',
+                                                                            style: TextStyle(
+                                                                                fontSize:
+                                                                                    12,
+                                                                                color:
+                                                                                    Colors.grey),
+                                                                          ),
+                                                                          Text(
+                                                                            origin
+                                                                                    .consolidadoWms ??
+                                                                                '-',
+                                                                            style: const TextStyle(
+                                                                                fontSize:
+                                                                                    12,
+                                                                                fontWeight:
+                                                                                    FontWeight
+                                                                                        .w600,
+                                                                                color:
+                                                                                    black),
+                                                                          ),
+                                                                        ],
+                                                                      ),
+                                                                    ],
                                                                   ],
                                                                 ),
                                                               ),
                                                             );
                                                           },
+                                                        ),
                                                         ),
                                                       ),
                                                       actions: [

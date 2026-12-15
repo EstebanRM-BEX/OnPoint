@@ -1,3 +1,4 @@
+import 'package:wms_app/core/utils/apertura_documento.dart';
 import 'package:wms_app/core/interfaces/i_vibration_service.dart';
 import 'package:wms_app/shared/utils/app_navigation.dart';
 import 'package:wms_app/core/interfaces/i_audio_service.dart';
@@ -33,6 +34,18 @@ class WMSPickingPage extends StatefulWidget {
 }
 
 class _PickingPageState extends State<WMSPickingPage> {
+  @override
+  void initState() {
+    super.initState();
+    // Documento pedido desde el asistente: se abre con el mismo flujo del escaneo.
+    AperturaDocumento.esperar(
+      'picking_batch',
+      listo: () => context.read<WMSPickingBloc>().listOfBatchs.isNotEmpty,
+      abrir: (n) => validateBarcode(n, context),
+      vivo: () => mounted,
+    );
+  }
+
   final IAudioService _audioService = getIt<IAudioService>();
   final IVibrationService _vibrationService = getIt<IVibrationService>();
   FocusNode focusNodeBuscar = FocusNode();
@@ -629,7 +642,16 @@ class _PickingPageState extends State<WMSPickingPage> {
                                                                     width:
                                                                         size.width *
                                                                             0.9,
-                                                                    child: ListView
+                                                                    // Se reconstruye cuando
+                                                                    // LoadDocOriginsEvent
+                                                                    // termina de leer la BD.
+                                                                    child: BlocBuilder<
+                                                                        WMSPickingBloc,
+                                                                        PickingState>(
+                                                                      buildWhen: (_, s) =>
+                                                                          s is LoadDocOriginsState,
+                                                                      builder: (context, _) =>
+                                                                          ListView
                                                                         .builder(
                                                                       itemCount: context
                                                                           .read<
@@ -669,11 +691,19 @@ class _PickingPageState extends State<WMSPickingPage> {
                                                                                     Text(origin.placaWms ?? '-', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: black)),
                                                                                   ],
                                                                                 ),
+                                                                                const SizedBox(height: 4),
+                                                                                Row(
+                                                                                  children: [
+                                                                                    const Text('Consolidado: ', style: TextStyle(fontSize: 12, color: Colors.grey)),
+                                                                                    Text(origin.consolidadoWms ?? '-', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: black)),
+                                                                                  ],
+                                                                                ),
                                                                               ],
                                                                             ),
                                                                           ),
                                                                         );
                                                                       },
+                                                                    ),
                                                                     ),
                                                                   ),
                                                                   actions: [
@@ -760,50 +790,8 @@ class _PickingPageState extends State<WMSPickingPage> {
                                                       ],
                                                     ),
                                                   ),
-                                                  Visibility(
-                                                    visible: batch.secuenciaWms !="",
-                                                    child: Row(
-                                                      children: [
-                                                        const Align(
-                                                          alignment: Alignment
-                                                              .centerLeft,
-                                                          child: Text(
-                                                              "Secuencia de cargue:",
-                                                              style: TextStyle(
-                                                                  fontSize: 12,
-                                                                  color: primaryColorApp)),
-                                                        ),
-                                                        Text(
-                                                            batch.secuenciaWms ?? "Sin Secuencia",
-                                                            style: TextStyle(
-                                                                fontSize: 12,
-                                                                color: black)),
-                                                       
-                                                      ],
-                                                    ),
-                                                  ),
-                                                  Visibility(
-                                                    visible: batch.placaWms !="",
-                                                    child: Row(
-                                                      children: [
-                                                        const Align(
-                                                          alignment: Alignment
-                                                              .centerLeft,
-                                                          child: Text(
-                                                              "Placa vehiculo:",
-                                                              style: TextStyle(
-                                                                  fontSize: 12,
-                                                                  color: primaryColorApp)),
-                                                        ),
-                                                        Text(
-                                                            batch.placaWms ?? "Sin placa",
-                                                            style: TextStyle(
-                                                                fontSize: 12,
-                                                                color: black)),
-                                                       
-                                                      ],
-                                                    ),
-                                                  ),
+                                                 
+                                              
                                                   Row(
                                                     children: [
                                                       const Align(
